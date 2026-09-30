@@ -1,0 +1,59 @@
+# Unity: генерируемое редактором
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Сборки (веб-сборка уходит в gh-pages отдельным репозиторием)
+/[Bb]uild/
+/[Bb]uilds/
+
+# Ассеты-артефакты
+/[Aa]ssets/AssetStoreTools*
+/[Aa]ssets/Plugins/Editor/JetBrains*
+/[Aa]ssets/StreamingAssets/aa*
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# Проекты IDE генерирует Unity
+.vs/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Burst
+/[Ll]ibrary/BurstCache/
+*_BurstDebugInformation_DoNotShip/
+
+# Локальные настройки Claude
+.claude/settings.local.json
+
+# ОС
+.DS_Store
+Thumbs.db

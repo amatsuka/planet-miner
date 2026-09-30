@@ -1,0 +1,71 @@
+{
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(unity status:*)",
+      "mcp__unity__editor_status",
+      "mcp__unity__recompile",
+      "mcp__unity__recompile_status",
+      "mcp__unity__codereload_status",
+      "mcp__unity__console",
+      "mcp__unity__console_status",
+      "mcp__unity__runtime_status",
+      "mcp__unity__list_open_scenes",
+      "mcp__unity__get_scene_hierarchy",
+      "mcp__unity__get_selection",
+      "mcp__unity__find_gameobjects",
+      "mcp__unity__find_assets",
+      "mcp__unity__search",
+      "mcp__unity__read_text_file",
+      "mcp__unity__get_serialized_fields",
+      "mcp__unity__get_component_properties",
+      "mcp__unity__get_material_properties",
+      "mcp__unity__get_shader_properties",
+      "mcp__unity__get_import_settings",
+      "mcp__unity__get_animation_clip",
+      "mcp__unity__get_animator_controller",
+      "mcp__unity__get_timeline",
+      "mcp__unity__get_authoring_root",
+      "mcp__unity__get_build_settings",
+      "mcp__unity__get_player_settings",
+      "mcp__unity__get_quality_settings",
+      "mcp__unity__get_graphics_settings",
+      "mcp__unity__get_runtime_pipeline_settings",
+      "mcp__unity__get_lighting_settings",
+      "mcp__unity__get_physics_settings",
+      "mcp__unity__get_time_settings",
+      "mcp__unity__get_audio_settings",
+      "mcp__unity__get_input_settings",
+      "mcp__unity__get_navmesh_settings",
+      "mcp__unity__get_tags_layers",
+      "mcp__unity__get_performance_stats",
+      "mcp__unity__list_build_targets",
+      "mcp__unity__list_build_profiles",
+      "mcp__unity__list_shaders",
+      "mcp__unity__list_tests",
+      "mcp__unity__test_status",
+      "mcp__unity__build_status",
+      "mcp__unity__wait_status",
+      "mcp__unity__audit_status",
+      "mcp__unity__lighting_bake_status",
+      "mcp__unity__navmesh_bake_status",
+      "mcp__unity__occlusion_bake_status",
+      "mcp__unity__switch_build_target_status",
+      "mcp__unity__package_list",
+      "mcp__unity__package_status",
+      "mcp__unity__package_search",
+      "mcp__unity__capture_game_view",
+      "mcp__unity__capture_scene_view"
+    ]
+  }
+}
