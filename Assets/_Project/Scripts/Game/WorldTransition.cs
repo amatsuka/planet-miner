@@ -88,8 +88,8 @@ namespace DeepFrontier.Game
             hills.localScale = Vector3.Scale(hillsScale, Vector3.one - hillsUp * (squash * turn));
             // База уменьшается к устью, пока полоса не влезет в ширину кадра 2D: лифт остаётся над стволом,
             // линия земли на месте, шахта — в своём масштабе.
-            // ponytail: вписываем только по ширине — при полной базе по высоте влезает до пропорций ~3:1;
-            // неполная база (стройка, M3) — добавить предел skyline / высота полосы.
+            // ponytail: вписываем только по ширине — при полной базе ветряк влезает в полосу до пропорций
+            // ~2.2:1, ЦК под таймер HUD — до ~1.9:1; шире или неполная база (стройка, M3) — предел по высоте.
             float scale = Mathf.Lerp(1, Mathf.Min(1, size * view.aspect / surface.Reach), turn);
             Shrink(surface.transform, scale);
             Shrink(location, scale);

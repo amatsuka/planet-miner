@@ -33,15 +33,15 @@ MonoBehaviour:
   - building: {fileID: 11400000, guid: 995edce63267343a284965743783adfa, type: 2}
     position: {x: 7.671772, y: 0, z: -7.665621}
   - building: {fileID: 11400000, guid: 80e0b9365cb6d4aa0b7580529e965649, type: 2}
-    position: {x: -3.3740025, y: 0, z: 5.7932706}
+    position: {x: 10.5, y: 0, z: 6.5}
   - building: {fileID: 11400000, guid: 41db74dae09194421ad27c7f7f2b5cea, type: 2}
-    position: {x: 3.4636664, y: 0, z: 15.149935}
+    position: {x: -3.3740025, y: 0, z: 5.7932706}
   - building: {fileID: 11400000, guid: bdcc13148bbc649dfafacd348dd659e6, type: 2}
-    position: {x: 15.316465, y: 0, z: 8.45327}
+    position: {x: 26, y: 0, z: -2}
   - building: {fileID: 11400000, guid: a61fceead01a44897bd74457f9b8c4a8, type: 2}
     position: {x: 1.5818176, y: 0, z: -19.836336}
   - building: {fileID: 11400000, guid: eb31c5dc3c97f46df9306d4e7ee16e0d, type: 2}
-    position: {x: 25.821371, y: 0, z: -6.53964}
+    position: {x: 11, y: 0, z: 15.5}
   - building: {fileID: 11400000, guid: f89702a4f775c4094a1e32e6322e7359, type: 2}
     position: {x: 23.356922, y: 0, z: -9.797134}
   mineWidth: 32
