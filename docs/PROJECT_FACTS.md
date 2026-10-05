@@ -81,6 +81,9 @@
 - Структура папок и сборки — GDD §16: `Assets/_Project/{Scripts/Core,Scripts/Game,Tests/EditMode,
   Tests/PlayMode,Prefabs,Shaders,Models,Fonts,ScriptableObjects,Scenes}`.
 - Дефы — `ScriptableObjects/<Класс>s/<id>.asset` (`PlanetDefs/mars.asset`, `BuildingDefs/lift.asset`).
+- Префабы зданий — `Prefabs/Buildings/<id>.prefab`, собраны из объектов `MarsBase.fbx` (меши
+  и `M_Palette` — ссылками на FBX): корень — центр bounds на земле, без поворота; участок —
+  `PlanetDef.plots`. Сменились меши в FBX — пересобрать префаб, позиции деталей в нём запечены.
   Папку с именем `Resources` не заводить: Unity кладёт её содержимое в сборку целиком.
 
 ## §9 Бот баланса

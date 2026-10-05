@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: storage
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: storage
-  prefab: {fileID: 0}
+  prefab: {fileID: 8089199783356685299, guid: 23fd7e424d6094a129b09744e8e51975, type: 3}

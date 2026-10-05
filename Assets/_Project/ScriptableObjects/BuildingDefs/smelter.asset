@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: smelter
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: smelter
-  prefab: {fileID: 0}
+  prefab: {fileID: 8212245889451060162, guid: 3b846686822034c35948566e2a684add, type: 3}

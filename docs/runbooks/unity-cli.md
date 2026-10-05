@@ -23,6 +23,10 @@ osascript -e 'tell application "System Events" to set frontmost of (first proces
 
 и затем `set_autotick`.
 
+**Play Mode вне фокуса стоит на втором кадре** (`runInBackground` выключен): `Time.frameCount` 2,
+симуляция не тикает, а eval проходит — выглядит как зависшая логика. `unity command editor_focus`
+возвращает кадры (05.10.2026, когда osascript не разрешён).
+
 ## Аргументы и таймауты
 
 - **Аргументы самой команды — после `--`**:

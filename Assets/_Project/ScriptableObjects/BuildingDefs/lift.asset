@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: lift
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: lift
-  prefab: {fileID: 0}
+  prefab: {fileID: 2623395414545169490, guid: 711504580cdb2412e9a23e90f311d6f7, type: 3}

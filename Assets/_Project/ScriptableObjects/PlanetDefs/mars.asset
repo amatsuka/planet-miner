@@ -27,6 +27,23 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f89702a4f775c4094a1e32e6322e7359, type: 2}
   depthLevels:
   - {fileID: 11400000, guid: 002d5bc6907d04de4970e49fdd5918da, type: 2}
+  plots:
+  - building: {fileID: 11400000, guid: cc9ff09ea79fb488dbcb01aa7cdf2165, type: 2}
+    position: {x: -10.5873, y: 0, z: -7.6739273}
+  - building: {fileID: 11400000, guid: 995edce63267343a284965743783adfa, type: 2}
+    position: {x: 7.671772, y: 0, z: -7.665621}
+  - building: {fileID: 11400000, guid: 80e0b9365cb6d4aa0b7580529e965649, type: 2}
+    position: {x: -3.3740025, y: 0, z: 5.7932706}
+  - building: {fileID: 11400000, guid: 41db74dae09194421ad27c7f7f2b5cea, type: 2}
+    position: {x: 3.4636664, y: 0, z: 15.149935}
+  - building: {fileID: 11400000, guid: bdcc13148bbc649dfafacd348dd659e6, type: 2}
+    position: {x: 15.316465, y: 0, z: 8.45327}
+  - building: {fileID: 11400000, guid: a61fceead01a44897bd74457f9b8c4a8, type: 2}
+    position: {x: 1.5818176, y: 0, z: -19.836336}
+  - building: {fileID: 11400000, guid: eb31c5dc3c97f46df9306d4e7ee16e0d, type: 2}
+    position: {x: 25.821371, y: 0, z: -6.53964}
+  - building: {fileID: 11400000, guid: f89702a4f775c4094a1e32e6322e7359, type: 2}
+    position: {x: 23.356922, y: 0, z: -9.797134}
   mineWidth: 32
   shaftWidth: 2
   chunkWidth: 16

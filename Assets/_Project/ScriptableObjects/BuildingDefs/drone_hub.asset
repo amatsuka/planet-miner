@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: drone_hub
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: drone_hub
-  prefab: {fileID: 0}
+  prefab: {fileID: 7128391220460704614, guid: 616317908eb084c37bff492bf586eafd, type: 3}

@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: command_center
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: command_center
-  prefab: {fileID: 0}
+  prefab: {fileID: 3564407800828899324, guid: db68892ea51e24ba4a429a3e23578fe7, type: 3}

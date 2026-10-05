@@ -1,0 +1,7 @@
+{
+    "name": "DeepFrontier.Game",
+    "rootNamespace": "DeepFrontier.Game",
+    "references": [
+        "DeepFrontier.Core"
+    ]
+}

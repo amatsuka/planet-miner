@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: wind_turbine
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: wind_turbine
-  prefab: {fileID: 0}
+  prefab: {fileID: 1723293477461566861, guid: 822c418c4ed164dfea7c9e9ae1b624b3, type: 3}
