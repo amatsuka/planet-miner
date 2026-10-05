@@ -168,6 +168,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &459728682 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1ca9db2f7df8941c9ae3d08e0d6f1a2d, type: 3}
+  m_PrefabInstance: {fileID: 1831962822}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &670304443
 GameObject:
   m_ObjectHideFlags: 0
@@ -228,7 +233,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -632,12 +637,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DeepFrontier.Game::DeepFrontier.Game.WorldTransition
   view: {fileID: 1967705163}
+  location: {fileID: 459728682}
   hills: {fileID: 1245600048}
   phases: {x: 0.3, y: 0.6, z: 0.5}
   upDuration: 1.2
   zoom: 1.6
   squash: 0.95
-  skyline: 9.2
+  strip: 0.25
 --- !u!4 &1386654937
 Transform:
   m_ObjectHideFlags: 0
@@ -713,7 +719,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1416,7 +1422,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0

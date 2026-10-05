@@ -14,12 +14,13 @@ namespace DeepFrontier.Game
         static readonly int DepthSquash = Shader.PropertyToID("_DF_DepthSquash");
 
         [SerializeField] Camera view;
+        [SerializeField] Transform location; // окружение MarsBase (земля, холмы, дороги): в 2D уменьшается вместе со зданиями
         [SerializeField] Transform hills; // холмы MarsBase: сплющиваются и по высоте, иначе встают перед зданиями
         [SerializeField] Vector3 phases = new(0.3f, 0.6f, 0.5f); // вниз: наезд, поворот, раскрытие, с
         [SerializeField] float upDuration = 1.2f;  // наверх — те же фазы назад, пропорционально
         [SerializeField] float zoom = 1.6f;        // наезд на устье
         [SerializeField] float squash = 0.95f;     // глубина базы в 2D: 1 → 0.05
-        [SerializeField] float skyline = 9.2f;     // верх кадра 2D над землёй: влезает ветряк (8.7 м)
+        [SerializeField] float strip = 0.25f;      // доля кадра 2D над землёй — полоса базы
 
         SurfaceView surface;
         MineView mine;
@@ -77,6 +78,7 @@ namespace DeepFrontier.Game
             float open = Ease((time - phases.x - phases.y) / phases.z);
 
             float size = Mathf.Lerp(baseSize, baseSize / zoom, zoomIn);
+            float skyline = 2 * size * strip; // верх кадра 2D над землёй
             var rotation = Quaternion.Euler(Mathf.Lerp(basePitch, 0, turn), Mathf.Lerp(baseYaw, 360, turn), 0);
             var pivot = Vector3.Lerp(basePivot, mouth, zoomIn) + Vector3.up * ((skyline - size) * open);
             view.transform.SetPositionAndRotation(pivot - rotation * Vector3.forward * distance, rotation);
@@ -84,8 +86,22 @@ namespace DeepFrontier.Game
 
             Shader.SetGlobalFloat(DepthSquash, squash * turn);
             hills.localScale = Vector3.Scale(hillsScale, Vector3.one - hillsUp * (squash * turn));
+            // База уменьшается к устью, пока полоса не влезет в ширину кадра 2D: лифт остаётся над стволом,
+            // линия земли на месте, шахта — в своём масштабе.
+            // ponytail: вписываем только по ширине — при полной базе по высоте влезает до пропорций ~3:1;
+            // неполная база (стройка, M3) — добавить предел skyline / высота полосы.
+            float scale = Mathf.Lerp(1, Mathf.Min(1, size * view.aspect / surface.Reach), turn);
+            Shrink(surface.transform, scale);
+            Shrink(location, scale);
             surface.ToStrip(turn);
             mine.Open(open, 2 * size - skyline); // крышка уходит до низа кадра 2D
+        }
+
+        // Корни базы стоят в нуле: масштаб к устью — сдвиг на mouth · (1 − scale).
+        void Shrink(Transform root, float scale)
+        {
+            root.localScale = Vector3.one * scale;
+            root.position = mouth * (1 - scale);
         }
 
         static float Ease(float t) => Mathf.SmoothStep(0, 1, t);

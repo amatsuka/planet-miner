@@ -20,6 +20,9 @@ namespace DeepFrontier.Game
 
         public IReadOnlyList<Transform> Buildings => buildings;
 
+        /// <summary>Полуширина полосы от оси ствола с зазором на краях, м: по ней база вписывается в кадр 2D.</summary>
+        public float Reach { get; private set; }
+
         public void Bind(GameState state, PlanetDef planet)
         {
             var lift = planet.Lift;
@@ -40,9 +43,9 @@ namespace DeepFrontier.Game
         {
             for (int i = 0; i < buildings.Count; i++)
             {
-                var p = buildings[i].position;
+                var p = buildings[i].localPosition; // корень уменьшается в 2D (WorldTransition)
                 p.x = origins[i] + shifts[i] * t;
-                buildings[i].position = p;
+                buildings[i].localPosition = p;
             }
         }
 
@@ -71,8 +74,9 @@ namespace DeepFrontier.Game
                 int i = order[k], j = order[k + 1];
                 slot[i] = Mathf.Min(slot[i], slot[j] - bounds[j].extents.x - slotGap - bounds[i].extents.x);
             }
-            origins = buildings.Select(b => b.position.x).ToArray();
+            origins = buildings.Select(b => b.localPosition.x).ToArray();
             shifts = Enumerable.Range(0, n).Select(i => slot[i] - bounds[i].center.x).ToArray();
+            Reach = Enumerable.Range(0, n).Max(i => Mathf.Abs(slot[i] - slot[anchor]) + bounds[i].extents.x) + slotGap;
         }
 
         // Горы за полосой 2D (GDD §2) — заглушка: два ряда ромбов далеко за разрезом, в 3D вне кадра.
