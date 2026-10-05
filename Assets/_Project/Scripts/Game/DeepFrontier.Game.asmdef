@@ -2,6 +2,8 @@
     "name": "DeepFrontier.Game",
     "rootNamespace": "DeepFrontier.Game",
     "references": [
-        "DeepFrontier.Core"
+        "DeepFrontier.Core",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ]
 }

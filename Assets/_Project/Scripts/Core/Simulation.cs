@@ -3,7 +3,8 @@ namespace DeepFrontier.Core
     /// <summary>Тикает правила партии фиксированным шагом (GDD §16): тик не зависит от кадра и вида.</summary>
     public sealed class Simulation
     {
-        public const float Step = 0.02f;
+        public const int Rate = 50; // тиков в секунду
+        public const float Step = 1f / Rate;
 
         readonly GameState state;
         double pending;

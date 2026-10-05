@@ -29,6 +29,10 @@ osascript -e 'tell application "System Events" to set frontmost of (first proces
 посреди замера. Для серии eval в одной Play-сессии — `UnityEngine.Application.runInBackground = true`
 eval-ом: действует до выхода из Play, `PlayerSettings` не трогает.
 
+**Редактор может стоять в Play от прошлого сеанса.** `AssetDatabase.ImportPackage` там не идёт, а eval
+всё равно отвечает success — ошибка только в Console. Перед правкой ассетов и сцены —
+`unity command --json editor_status` → `playMode: stopped`, иначе `editor_stop`.
+
 ## Аргументы и таймауты
 
 - **Аргументы самой команды — после `--`**:

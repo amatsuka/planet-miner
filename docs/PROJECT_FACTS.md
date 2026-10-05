@@ -61,6 +61,8 @@
 | `Assets/_Project/Models/MarsBase.fbx` | Окружение сцены MarsBase: изометрическая база, техника, рельеф | Экспорт из `MarsBase_UnityReady.blend` (`~/Desktop/MarsBase_Unity/`) | своя, сделана в Blender |
 | `Assets/_Project/Models/Textures/MarsBase/T_Palette_Albedo.png`, `T_Palette_Emission.png` | Палитра 32×32 (8×8 ячеек) для `M_Palette` | Упакованы в тот же `.blend` | своя |
 | `Assets/_Project/Fonts/Exo2-Regular.ttf`, `Exo2-Bold.ttf` | Шрифт интерфейса: латиница и кириллица, 911 знаков | Google Fonts, Exo 2 v26 (`fonts.gstatic.com`), скачан 05.10.2026 | SIL OFL 1.1, текст — `Fonts/Exo2-OFL.txt` |
+| `Assets/_Project/Fonts/Exo2-Regular SDF.asset`, `Exo2-Bold SDF.asset` | TMP SDF-атласы шрифта: статические, 1024², 72 pt, отступ 7, SDFAA, шейдер Mobile SDF; 172 знака — ASCII, кириллица, `«»—–…№°×’“”`. Атлас заполнен почти до края: новые знаки — атлас 2048 или кегль ниже | Собраны из `Exo2-*.ttf` 05.10.2026; настройки и набор знаков — в Creation Settings ассета, пересборка — Font Asset Creator | SIL OFL 1.1 (производное от шрифта) |
+| `Assets/TextMesh Pro/**` | TMP Essential Resources: шейдеры, `TMP Settings` (дефолтный шрифт — Exo 2 Regular SDF), стиль и таблицы переносов. LiberationSans удалён | `com.unity.ugui` 2.5.0, `Package Resources/TMP Essential Resources.unitypackage`, импорт 05.10.2026 | Unity Companion License |
 
 Экспорт FBX из Blender — общее (проверено на удалённом `scene1` и на MarsBase):
 - FBX, `-Z Forward`/`Y Up`, `FBX Units Scale`, только видимое. Apply Transform — см. MarsBase ниже.

@@ -4,8 +4,8 @@ using UnityEngine;
 namespace DeepFrontier.Game
 {
     /// <summary>
-    /// Точка входа (GDD §16): создаёт состояние и симуляцию, собирает виды обоих миров и переход
-    /// между ними и каждый кадр отдаёт симуляции прошедшее время.
+    /// Точка входа (GDD §16): создаёт состояние и симуляцию, собирает виды обоих миров, переход
+    /// между ними и HUD и каждый кадр отдаёт симуляции прошедшее время.
     /// </summary>
     public sealed class GameSession : MonoBehaviour
     {
@@ -13,6 +13,7 @@ namespace DeepFrontier.Game
         [SerializeField] SurfaceView surface;
         [SerializeField] MineView mine;
         [SerializeField] WorldTransition transition;
+        [SerializeField] HudView hud;
 
         GameState state;
         Simulation simulation;
@@ -26,6 +27,7 @@ namespace DeepFrontier.Game
             surface.Bind(state, planet);
             mine.Bind(state, planet);
             transition.Bind(surface, mine, planet.Lift.position);
+            hud.Bind(state, transition);
         }
 
         void Update() => simulation.Advance(Time.deltaTime);

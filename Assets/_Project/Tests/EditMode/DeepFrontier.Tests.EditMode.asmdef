@@ -3,6 +3,7 @@
     "rootNamespace": "DeepFrontier.Tests",
     "references": [
         "DeepFrontier.Core",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
