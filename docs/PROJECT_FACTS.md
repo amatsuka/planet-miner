@@ -80,6 +80,8 @@
   с историей `main` не пересекается: `docs/runbooks/webgl-publish.md`.
 - Структура папок и сборки — GDD §16: `Assets/_Project/{Scripts/Core,Scripts/Game,Tests/EditMode,
   Tests/PlayMode,Prefabs,Shaders,Models,Fonts,ScriptableObjects,Scenes}`.
+- Дефы — `ScriptableObjects/<Класс>s/<id>.asset` (`PlanetDefs/mars.asset`, `BuildingDefs/lift.asset`).
+  Папку с именем `Resources` не заводить: Unity кладёт её содержимое в сборку целиком.
 
 ## §9 Бот баланса
 

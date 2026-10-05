@@ -10,7 +10,8 @@
 
 ## Состояние на 05.10.2026
 
-- Кода нет. Есть сцена `MarsBase` (база из Blender на палитре, орто-камера) — из неё строится
+- Есть ядро (M1, шаг 1): сборка `DeepFrontier.Core`, дефы планеты `mars`, EditMode-тесты.
+  Есть сцена `MarsBase` (база из Blender на палитре, орто-камера) — из неё строится
   игровая сцена. Build Settings пусты: Main удалена, игровую сцену заводит M1.
 - Спека — `docs/gdd/GDD.md` (карта в шапке, архитектура — §16). Референсы: `docs/gdd/visual3.png` —
   вид базы, `visual4.png` — раскладка разреза и HUD.
@@ -60,7 +61,10 @@
   удалить, дефолт TMP — Exo 2 SDF.
 
 **Шаги — по одному на сессию.**
-1. Ядро: сборки и папки, `GameState`, `Simulation`, дефы, `MineAssembler` + 3 шаблона; EditMode-тест шахты.
+1. [x] Ядро: сборки и папки, `GameState`, `Simulation`, дефы, `MineAssembler` + 3 шаблона; EditMode-тест шахты.
+   Готово 05.10.2026, EditMode 3/3. Сборки `Game` и `PlayMode` — с первым кодом (шаги 2, 3):
+   сборка без скриптов не компилируется. Шаблоны чанков — строки в `L1.asset` (`#` порода,
+   `.` пусто), колода перемешивается целиком; `prefab` в `BuildingDefs/*` пуст до шага 2.
 2. Сцена: префабы зданий, участки, `GameSession`, `SurfaceView`, `MineView`; MarsBase в Build
    Settings; SC3 в `manual-testing.md` — без дронов до M5.
 3. Переход: `SG_Palette`, `WorldTransition`, параллакс, крышка, клеть; PlayMode-тест (длительности,

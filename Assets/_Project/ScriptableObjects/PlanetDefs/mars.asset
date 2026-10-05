@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369961ba7b00747d286f1203a09a6b2c, type: 3}
+  m_Name: mars
+  m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.PlanetDef
+  id: mars
+  resources:
+  - {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
+  - {fileID: 11400000, guid: d5eefe3e0ccaa4081bb2288087e0bca5, type: 2}
+  buildings:
+  - {fileID: 11400000, guid: cc9ff09ea79fb488dbcb01aa7cdf2165, type: 2}
+  - {fileID: 11400000, guid: 995edce63267343a284965743783adfa, type: 2}
+  - {fileID: 11400000, guid: 80e0b9365cb6d4aa0b7580529e965649, type: 2}
+  - {fileID: 11400000, guid: 41db74dae09194421ad27c7f7f2b5cea, type: 2}
+  - {fileID: 11400000, guid: bdcc13148bbc649dfafacd348dd659e6, type: 2}
+  - {fileID: 11400000, guid: a61fceead01a44897bd74457f9b8c4a8, type: 2}
+  - {fileID: 11400000, guid: eb31c5dc3c97f46df9306d4e7ee16e0d, type: 2}
+  - {fileID: 11400000, guid: f89702a4f775c4094a1e32e6322e7359, type: 2}
+  depthLevels:
+  - {fileID: 11400000, guid: 002d5bc6907d04de4970e49fdd5918da, type: 2}
+  mineWidth: 32
+  shaftWidth: 2
+  chunkWidth: 16
+  chunkHeight: 10
