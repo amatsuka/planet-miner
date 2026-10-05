@@ -1,4 +1,4 @@
-# <Название игры> — Факты проекта (детали)
+# Deep Frontier — Факты проекта (детали)
 
 Вынесено из `AGENTS.md`, чтобы не грузить в каждую сессию. Контракт правил — в `AGENTS.md`;
 здесь подробности, за которыми туда отправляет ссылка. Новый факт — в свой раздел; раздел вырос —
@@ -18,7 +18,9 @@
 
 ## §1 Движок и рендер
 
-- Движок: Unity 6, URP. <Оси мира, камера.>
+- Движок: Unity 6 (6000.5.9), URP 17.5. Y вверх, 1 юнит = 1 м = 1 блок шахты. Камера
+  ортографическая в обоих мирах: база — ракурс сцены MarsBase (наклон 30°, поворот 315°,
+  size 15); при переходе наклон и поворот уходят в 0° (GDD §2).
 - Активная платформа — WebGL. Тиры качества: `PC` (`PC_RPAsset`, `PC_Renderer` — Forward+) и
   `Mobile` (`Mobile_RPAsset`, `Mobile_Renderer` — Forward). Редактор и WebGL — на `PC`
   (решение 30.09.2026, горизонтальная ориентация); `Mobile` сейчас не используется ни одной
@@ -49,14 +51,35 @@
 
 | Путь | Что | Источник | Лицензия |
 |---|---|---|---|
+| `Assets/_Project/Models/MarsBase.fbx` | Окружение сцены MarsBase: изометрическая база, техника, рельеф | Экспорт из `MarsBase_UnityReady.blend` (`~/Desktop/MarsBase_Unity/`) | своя, сделана в Blender |
+| `Assets/_Project/Models/Textures/MarsBase/T_Palette_Albedo.png`, `T_Palette_Emission.png` | Палитра 32×32 (8×8 ячеек) для `M_Palette` | Упакованы в тот же `.blend` | своя |
+| `Assets/_Project/Fonts/Exo2-Regular.ttf`, `Exo2-Bold.ttf` | Шрифт интерфейса: латиница и кириллица, 911 знаков | Google Fonts, Exo 2 v26 (`fonts.gstatic.com`), скачан 05.10.2026 | SIL OFL 1.1, текст — `Fonts/Exo2-OFL.txt` |
+
+Экспорт FBX из Blender — общее (проверено на удалённом `scene1` и на MarsBase):
+- FBX, `-Z Forward`/`Y Up`, `FBX Units Scale`, только видимое. Apply Transform — см. MarsBase ниже.
+  Инстансы коллекций (бочки, ящики) перед экспортом превращать в объекты и давать каждому
+  **свой меш**: FBX вешает материал на объект, и объекты с общим мешем, кроме первого,
+  приходят без материалов.
+- Процедурные материалы (ноды) FBX не переносит — приходят серым значением по умолчанию.
+  Поэтому цвет — UV в палитру, как у MarsBase.
+- Свет и камера из FBX не импортируются — они собраны в сцене, значения сняты с объектов FBX.
+
+Импорт `MarsBase.fbx`:
+- Объекты лежат под Empty (`MarsBase/Terrain/Buildings/Vehicles`): экспорт **без**
+  Apply Transform (`bake_space_transform`) (с ним дети пустышек приходят с осями Blender, Z вверх), в импортёре
+  `bakeAxisConversion = true`.
+- Цвет — не ноды, а UV в палитру: один `M_Palette` (Base Map + Emission Map ×2.5,
+  Smoothness 0.15) на все непрозрачные меши, текстуры Point, без мипов и сжатия.
+  Перекраска — ячейкой в PNG. FX (`M_FX_Smoke`, `M_FX_Trail`) — прозрачные, цвета из Blender.
+- Постобработка и небо сцены — `Scenes/MarsBase/PostFX.asset` и `Sky.mat`.
 
 ## §8 Сборка и репозиторий
 
 - Транспорт автоматизации: официальный Unity CLI, `docs/runbooks/unity-cli.md`.
 - Ветка одна — `main`. Вторая — `gh-pages`, только веб-сборка, одним коммитом с `--force`,
   с историей `main` не пересекается: `docs/runbooks/webgl-publish.md`.
-- Структура папок — раздел «Архитектура» спеки: `Assets/_Project/{Scripts,Tests/EditMode,Prefabs,
-  Shaders,Models,ScriptableObjects,Resources,Scenes}`.
+- Структура папок и сборки — GDD §16: `Assets/_Project/{Scripts/Core,Scripts/Game,Tests/EditMode,
+  Tests/PlayMode,Prefabs,Shaders,Models,Fonts,ScriptableObjects,Scenes}`.
 
 ## §9 Бот баланса
 
