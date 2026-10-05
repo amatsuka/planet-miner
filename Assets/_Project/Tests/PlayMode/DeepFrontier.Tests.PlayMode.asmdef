@@ -1,0 +1,17 @@
+{
+    "name": "DeepFrontier.Tests.PlayMode",
+    "rootNamespace": "DeepFrontier.Tests",
+    "references": [
+        "DeepFrontier.Core",
+        "DeepFrontier.Game",
+        "UnityEngine.TestRunner"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

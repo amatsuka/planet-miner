@@ -1,8 +1,6 @@
-using System;
 using System.Collections.Generic;
 using DeepFrontier.Core;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace DeepFrontier.Game
 {
@@ -13,31 +11,48 @@ namespace DeepFrontier.Game
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class MineView : MonoBehaviour
     {
-        static readonly Vector2 RockUV = new(2.5f / 8, 7.5f / 8); // ячейка палитры 8×8: тёмный камень холмов
+        const float Wide = 100; // крышка и задник шире кадра 2D, но внутри земли базы (120 м)
+
+        [SerializeField] float cageDrop = 3; // клеть трогается: столько проезжает за раскрытие, м
+
+        Transform lid, cage;
 
         public void Bind(GameState state, PlanetDef planet)
         {
             int width = state.mine.GetLength(0), height = state.mine.GetLength(1);
-            var lift = Array.Find(planet.plots, p => p.building.id == "lift").position;
+            var lift = planet.Lift.position;
             transform.position = new Vector3(lift.x - width / 2f, 0, lift.z);
 
-            var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             var blocks = new List<CombineInstance>();
             for (int y = 0; y < height; y++)
                 for (int x = 0; x < width; x++)
                     if (state.mine[x, y] == Block.Rock)
-                        blocks.Add(new CombineInstance
-                        {
-                            mesh = cube,
-                            transform = Matrix4x4.Translate(new Vector3(x + 0.5f, -y - 0.5f, 0)),
-                        });
+                        blocks.Add(PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.Translate(new Vector3(x + 0.5f, -y - 0.5f, 0))));
+            GetComponent<MeshFilter>().sharedMesh = PaletteMesh.Build("Mine", blocks, 2, 7); // тёмный камень холмов
 
-            var mesh = new Mesh { name = "Mine", indexFormat = IndexFormat.UInt32 };
-            mesh.CombineMeshes(blocks.ToArray());
-            var uv = new Vector2[mesh.vertexCount];
-            Array.Fill(uv, RockUV);
-            mesh.uv = uv;
-            GetComponent<MeshFilter>().sharedMesh = mesh;
+            var palette = GetComponent<MeshRenderer>().sharedMaterial;
+            var wall = PaletteMesh.Part(PaletteMesh.Quad,
+                Matrix4x4.TRS(new Vector3(width / 2f, -height / 2f, 0), Quaternion.identity, new Vector3(Wide, height, 1)));
+            // Задник за разрезом: в стволе и пещерах видна тёмная порода, а не небо.
+            PaletteMesh.Spawn(transform, PaletteMesh.Build("Backdrop", new() { wall }, 7, 6), palette)
+                .localPosition = new Vector3(0, 0, 0.6f);
+            // Крышка грунта перед разрезом: закрывает шахту, пока база в 3D; на раскрытии уходит вниз.
+            lid = PaletteMesh.Spawn(transform, PaletteMesh.Build("Lid", new() { wall }, 0, 7), palette);
+            // Клеть лифта — заглушка в устье ствола, верх вровень с землёй.
+            var box = Matrix4x4.TRS(new Vector3(width / 2f, -1.2f, 0), Quaternion.identity, new Vector3(planet.shaftWidth - 0.2f, 2.4f, 0.8f));
+            cage = PaletteMesh.Spawn(transform, PaletteMesh.Build("Cage", new() { PaletteMesh.Part(PaletteMesh.Cube, box) }, 1, 6), palette);
+            Open(0, 0);
+        }
+
+        /// <summary>
+        /// Раскрытие разреза (GDD §2, фаза 3): open 0 — крышка у поверхности, 1 — опущена на depth
+        /// и снята; клеть трогается вниз.
+        /// </summary>
+        public void Open(float open, float depth)
+        {
+            lid.gameObject.SetActive(open < 1);
+            lid.localPosition = new Vector3(0, -open * depth, -0.6f);
+            cage.localPosition = new Vector3(0, -open * cageDrop, 0);
         }
     }
 }

@@ -25,7 +25,9 @@ osascript -e 'tell application "System Events" to set frontmost of (first proces
 
 **Play Mode вне фокуса стоит на втором кадре** (`runInBackground` выключен): `Time.frameCount` 2,
 симуляция не тикает, а eval проходит — выглядит как зависшая логика. `unity command editor_focus`
-возвращает кадры (05.10.2026, когда osascript не разрешён).
+возвращает кадры (05.10.2026, когда osascript не разрешён), но фокус снова уходит и кадры встают
+посреди замера. Для серии eval в одной Play-сессии — `UnityEngine.Application.runInBackground = true`
+eval-ом: действует до выхода из Play, `PlayerSettings` не трогает.
 
 ## Аргументы и таймауты
 
@@ -52,6 +54,11 @@ osascript -e 'tell application "System Events" to set frontmost of (first proces
 
 Всё это батчить одним вызовом оболочки: recompile + ожидание ready + run_tests.
 
+**PlayMode — только асинхронно**: вход в Play перезагружает домен и рвёт HTTP-запрос.
+`unity command run_tests -- --mode playmode --async_tests`, затем опрашивать
+`unity command --json test_status` до `"status": "completed"` (результаты — в `results[]`).
+Перед запуском — `editor_focus`, иначе прогон встанет на втором кадре.
+
 **Клиентский таймаут `run_tests` не останавливает прогон.** Набор продолжает молоть главный поток,
 и **любая** команда (`editor_status`, `test_status`, `cancel_tests`, `recompile_status`) отваливается
 по 30000 мс — выглядит ровно как ловушка с фокусом, но фокус не помогает. Ждать: оно
@@ -75,7 +82,8 @@ osascript -e 'tell application "System Events" to set frontmost of (first proces
 ## Картинки
 
 - `capture_game_view` **не забирает канвас Screen Space — Overlay**: HUD в кадре нет вовсе.
-  И файл по `--path` он не пишет — отдаёт base64 в ответе, декодировать самому.
+  `--save_path` принимает только путь внутри проекта; без него кадр приходит base64 в ответе —
+  декодировать самому в scratchpad.
 - Раскладку UI проверять **eval-ом по живой сцене**: `RectTransform.anchoredPosition`/`sizeDelta`,
   тексты, поля вью через рефлексию.
 - Нужна именно картинка с HUD — `ScreenCapture.CaptureScreenshot("/abs/path.png")` через eval

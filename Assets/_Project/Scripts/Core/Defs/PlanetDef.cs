@@ -18,6 +18,9 @@ namespace DeepFrontier.Core
         public int shaftWidth; // ствол лифта по центру шахты
         public int chunkWidth;
         public int chunkHeight;
+
+        /// <summary>Участок лифта: через ось его ствола проходит плоскость разреза (GDD §2).</summary>
+        public Plot Lift => Array.Find(plots, p => p.building.id == "lift");
     }
 
     /// <summary>Участок базы: на нём строится только своё здание (GDD §5).</summary>

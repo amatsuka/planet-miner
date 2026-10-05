@@ -200,6 +200,7 @@ MonoBehaviour:
   planet: {fileID: 11400000, guid: 8776ef131bb4a4429baa08a7db27762c, type: 2}
   surface: {fileID: 1267890643}
   mine: {fileID: 2040649296}
+  transition: {fileID: 1386654936}
 --- !u!4 &970302779
 Transform:
   m_ObjectHideFlags: 0
@@ -215,6 +216,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1245600048 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5529392269514804033, guid: 1ca9db2f7df8941c9ae3d08e0d6f1a2d, type: 3}
+  m_PrefabInstance: {fileID: 1831962822}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1267890642
 GameObject:
   m_ObjectHideFlags: 0
@@ -244,6 +250,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bff918372f29435689cf21f456bc4a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeepFrontier.Game::DeepFrontier.Game.SurfaceView
+  slotGap: 1
+  palette: {fileID: 2100000, guid: 0783395ed163c44beab92de8a7d4c0f2, type: 2}
 --- !u!4 &1267890644
 Transform:
   m_ObjectHideFlags: 0
@@ -251,6 +259,57 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1267890642}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1386654935
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1386654937}
+  - component: {fileID: 1386654936}
+  m_Layer: 0
+  m_Name: WorldTransition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1386654936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1386654935}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 594f595de451a4d5db11f734e9f35378, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DeepFrontier.Game::DeepFrontier.Game.WorldTransition
+  view: {fileID: 1967705163}
+  hills: {fileID: 1245600048}
+  phases: {x: 0.3, y: 0.6, z: 0.5}
+  upDuration: 1.2
+  zoom: 1.6
+  squash: 0.95
+  skyline: 9.2
+--- !u!4 &1386654937
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1386654935}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -639,6 +698,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac8562673f9314756bd29165bab95f1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeepFrontier.Game::DeepFrontier.Game.MineView
+  cageDrop: 3
 --- !u!23 &2040649297
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -722,3 +782,4 @@ SceneRoots:
   - {fileID: 970302779}
   - {fileID: 1267890644}
   - {fileID: 2040649299}
+  - {fileID: 1386654937}
