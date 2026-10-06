@@ -80,7 +80,7 @@
 - Объекты лежат под Empty (`MarsBase/Terrain/Buildings/Vehicles`): экспорт **без**
   Apply Transform (`bake_space_transform`) (с ним дети пустышек приходят с осями Blender, Z вверх), в импортёре
   `bakeAxisConversion = true`.
-- Цвет — не ноды, а UV в палитру: один `M_Palette` (Base Map + Emission Map ×2.5,
+- Цвет — не ноды, а UV в палитру: один `M_Palette` на шейдере `SG_Palette` (§3; Base Map + Emission Map ×2.5,
   Smoothness 0.15) на все непрозрачные меши, текстуры Point, без мипов и сжатия.
   Перекраска — ячейкой в PNG. FX (`M_FX_Smoke`, `M_FX_Trail`) — прозрачные, цвета из Blender.
 - Постобработка и небо сцены — `Scenes/MarsBase/PostFX.asset` и `Sky.mat`.
@@ -96,7 +96,15 @@
 - Префабы зданий — `Prefabs/Buildings/<id>.prefab`, собраны из объектов `MarsBase.fbx` (меши
   и `M_Palette` — ссылками на FBX): корень — центр bounds на земле, без поворота; участок —
   `PlanetDef.plots`. Сменились меши в FBX — пересобрать префаб, позиции деталей в нём запечены.
+  Объекты FBX → id: Dome → `command_center`, Crater + Excavator + Excavator_Pad → `lift`,
+  Hangar_Main → `storage`, ChemPlant → `smelter`, Outpost → `lab`, Hangar_Small → `drone_hub`,
+  Windmill → `wind_turbine`, Dome_Small → `gun_turret`. В экземпляре FBX в сцене выключены
+  `Buildings`, `Vehicles` (дроны и ровер — до M5) и `Excavator_Pad`.
   Папку с именем `Resources` не заводить: Unity кладёт её содержимое в сборку целиком.
+- Веб-сборка: `Build/WebGL` — для окружений В, D, P; `Build/Pages` — для gh-pages. Конец M1 —
+  18.4 МБ (wasm 11.3, data 7.0, Gzip), первая сборка ~10 мин. В консоли браузера два штатных
+  предупреждения URP: FSR-апскейл и GPU Resident Drawer на WebGL не поддержаны — при render scale 1
+  FSR не нужен, отрисовка откатывается на SRP Batcher. Постобработку они не выключают.
 
 ## §9 Бот баланса
 

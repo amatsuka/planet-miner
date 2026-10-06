@@ -10,6 +10,8 @@
 # Сборки (веб-сборка уходит в gh-pages отдельным репозиторием)
 /[Bb]uild/
 /[Bb]uilds/
+# Burst кладёт lib_burst_generated в корень проекта при веб-сборке
+/[Dd]ata/
 
 # Ассеты-артефакты
 /[Aa]ssets/AssetStoreTools*

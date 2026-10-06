@@ -11,11 +11,17 @@
    распаковку берёт загрузчик Unity; без фоллбэка сборка не стартует. Brotli без фоллбэка не ставить.
    Если гонялись локальные тесты с `2` (Disabled) — вернуть `1`, иначе поедет втрое больше.
 2. **Собрать** через уже открытый редактор — вторым процессом нельзя, редактор держит лок:
-   `unity command build --target WebGL --outputPath Build/Pages --confirm true`. Имя папки задаёт
-   имена файлов (`Build/Pages.wasm.unityweb` …), `index.html` ссылается на них — не переименовывать.
+   `unity command --json build -- --target WebGL --outputPath Build/Pages --confirm true`; для
+   окружений В, D, P — `--outputPath Build/WebGL`. Ответ — `queued`, первая сборка идёт ~10 мин.
+   Имя папки задаёт имена файлов (`Build/Pages.wasm.unityweb` …), `index.html` ссылается на них —
+   не переименовывать.
 3. **Проверить итог:** `unity command build_status --json`, смотреть поле `result` (нужно
    `Succeeded`), а не `status` — `completed` приходит и у провалившейся сборки. Плюс
-   `ls -la Build/Pages/Build` — файлы свежие, размер ожидаемый.
+   `ls -la Build/Pages/Build` — файлы свежие, размер ожидаемый. Затем `git status`: сборка
+   переписывает служебные поля — префильтр вариантов `m_Prefilter*` в RP-ассетах,
+   `m_BuildTargetBatching`, runtime-список в `UniversalRenderPipelineGlobalSettings` — их коммитить
+   как есть. `preloadedAssets` в `ProjectSettings.asset` вернуть к `[]`: Input System кладёт туда
+   свой ассет на время сборки, а убирает только в памяти редактора.
 4. **Прогнать локально:** `python3 -m http.server 8000 --directory Build/Pages`, открыть
    `http://localhost:8000`. Файлом `index.html` не открывается, Unity WebGL требует HTTP.
 5. **Опубликовать** — одним коммитом с `--force` из временного репозитория в `Build/Pages`, чтобы
