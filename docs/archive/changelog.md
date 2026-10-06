@@ -2,6 +2,14 @@
 
 Точечные правки вне стадий, новые сверху.
 
+## 06.10.2026 — удалена SampleScene (H10)
+
+- `Assets/Scenes/SampleScene.unity` и пустая папка `Assets/Scenes` — в корзину ОС
+  (`AssetDatabase.MoveAssetToTrash`). На сцену смотрит только `templateDefaultScene` в настройках
+  проекта — поле шаблона, на игру не влияет.
+- `Settings/SampleSceneProfile.asset` оставлен: это профиль по умолчанию у URP-ассетов
+  (`PROJECT_FACTS.md` §3), а не остаток шаблона.
+
 ## 05.10.2026 — задачи человека
 
 - Новый `docs/HUMAN_TASKS.md`: что делает только человек (материалы, решения, ассеты). Автоматика
