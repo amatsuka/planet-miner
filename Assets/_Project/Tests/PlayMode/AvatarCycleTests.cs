@@ -117,7 +117,7 @@ namespace DeepFrontier.Tests
         }
 
         // Полоса 2D смотрит вдоль z: перекрытие — пересечение по x, зазор не меньше gap (GDD §2).
-        static void AssertSpaced(IReadOnlyList<Transform> buildings, float gap)
+        static void AssertSpaced(IEnumerable<Transform> buildings, float gap)
         {
             var spans = buildings.Select(b => (min: BoundsOf(b).min.x, max: BoundsOf(b).max.x, name: b.name))
                 .OrderBy(s => s.min).ToArray();
@@ -126,14 +126,15 @@ namespace DeepFrontier.Tests
                 Assert.GreaterOrEqual(spans[i].min - spans[i - 1].max, gap - 1e-3f, $"{spans[i - 1].name} → {spans[i].name}");
         }
 
-        // Кадр 2D (GDD §2): полоса базы — верхняя четверть, все здания целиком по ширине.
-        static void AssertFramed(Camera camera, IReadOnlyList<Transform> buildings)
+        // Кадр 2D (GDD §2): полоса базы — верхняя четверть, все здания целиком в кадре.
+        static void AssertFramed(Camera camera, IEnumerable<Transform> buildings)
         {
             Assert.AreEqual(0.75f, camera.WorldToViewportPoint(Vector3.zero).y, 1e-3f, "линия земли");
             foreach (var b in buildings)
             {
                 Assert.GreaterOrEqual(camera.WorldToViewportPoint(BoundsOf(b).min).x, 0, b.name);
                 Assert.LessOrEqual(camera.WorldToViewportPoint(BoundsOf(b).max).x, 1, b.name);
+                Assert.LessOrEqual(camera.WorldToViewportPoint(BoundsOf(b).max).y, 1 + 1e-3f, b.name);
             }
         }
 

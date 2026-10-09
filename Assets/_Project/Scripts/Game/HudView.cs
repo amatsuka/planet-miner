@@ -8,23 +8,28 @@ namespace DeepFrontier.Game
 {
     /// <summary>
     /// HUD поверх обоих миров (раскладка visual4): слева вверху таймер партии, справа вверху склад
-    /// «ресурс / лимит», слева внизу батарея и рюкзак аватара. Строка меняется, только когда число.
+    /// «ресурс / лимит», под ним энергия «выработка / потребление» (дефицит — цветом), слева внизу батарея
+    /// и рюкзак аватара. Строка меняется, только когда число.
     /// </summary>
     public sealed class HudView : MonoBehaviour
     {
         [SerializeField] TMP_Text clock;
         [SerializeField] TMP_Text storage;
         [SerializeField] TMP_Text avatar;
+        [SerializeField] TMP_Text energy;
+        [SerializeField] Color deficit = new(1, 0.55f, 0.2f); // выработки меньше потребления (GDD §4)
 
         GameState state;
         PlanetDef planet;
-        int shownSeconds = -1, shownBattery = -1, shownLoad = -1;
+        int shownSeconds = -1, shownBattery = -1, shownLoad = -1, shownGeneration = -1, shownConsumption = -1;
+        Color normal;
         int[] shownStorage = Array.Empty<int>();
 
         public void Bind(GameState state, PlanetDef planet)
         {
             this.state = state;
             this.planet = planet;
+            normal = energy.color;
         }
 
         void Update()
@@ -45,6 +50,15 @@ namespace DeepFrontier.Game
             {
                 (shownBattery, shownLoad) = (battery, load);
                 avatar.text = $"{(string)Texts.Battery} {battery}\n{(string)Texts.Backpack} {load}/{planet.avatar.backpack}";
+            }
+
+            var power = Power.Of(state, planet);
+            int generation = Mathf.RoundToInt(power.generation), consumption = Mathf.RoundToInt(power.consumption);
+            if (generation != shownGeneration || consumption != shownConsumption)
+            {
+                (shownGeneration, shownConsumption) = (generation, consumption);
+                energy.text = $"{(string)Texts.Energy} {generation}/{consumption}";
+                energy.color = power.consumption > power.generation ? deficit : normal;
             }
 
             if (!state.storage.AsSpan().SequenceEqual(shownStorage)) // без аллокаций каждый кадр

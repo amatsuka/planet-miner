@@ -5,8 +5,10 @@ namespace DeepFrontier.Game
 {
     /// <summary>
     /// Точка входа (GDD §16): создаёт состояние и симуляцию, собирает виды обоих миров, аватар,
-    /// переход между ними и HUD. Каждый кадр: ввод → тики симуляции → переход в мир аватара → вид аватара.
+    /// переход между ними, HUD и меню стройки. Каждый кадр: ввод → тики симуляции → переход в мир аватара →
+    /// виды базы и аватара. Идёт после EventSystem: ввод уже знает, над интерфейсом ли указатель.
     /// </summary>
+    [DefaultExecutionOrder(1)]
     public sealed class GameSession : MonoBehaviour
     {
         [SerializeField] PlanetDef planet;
@@ -15,6 +17,7 @@ namespace DeepFrontier.Game
         [SerializeField] AvatarView avatar;
         [SerializeField] WorldTransition transition;
         [SerializeField] HudView hud;
+        [SerializeField] BuildMenuView menu;
 
         GameState state;
         Simulation simulation;
@@ -32,6 +35,7 @@ namespace DeepFrontier.Game
             avatar.Bind(state, planet, mine, transition);
             transition.Bind(surface, mine, avatar, planet.Lift.position);
             hud.Bind(state, planet);
+            menu.Bind(state, planet, simulation.construction);
             input = new AvatarInput(Camera.main, state, mine, avatar);
         }
 
@@ -40,6 +44,7 @@ namespace DeepFrontier.Game
             simulation.intent = transition.Playing ? default : input.Read(); // управление заблокировано на время перехода (GDD §2)
             simulation.Advance(Time.deltaTime);
             transition.Go(state.avatar.place != Place.Surface);
+            surface.Sync();
             avatar.Sync();
         }
     }

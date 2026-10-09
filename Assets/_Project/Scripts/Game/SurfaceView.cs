@@ -7,76 +7,165 @@ using UnityEngine;
 namespace DeepFrontier.Game
 {
     /// <summary>
-    /// 3D-база (GDD §16): на каждом застроенном участке — префаб его здания. В 2D база становится
-    /// полосой над шахтой: здания съезжают в слоты, за полосой — ряды гор.
+    /// 3D-база (GDD §5, §16): на застроенном участке — префаб его здания, появляется по готовности;
+    /// на пустом — плита по площадке, запертая темнее; над стройкой — полоса прогресса. В 2D база
+    /// становится полосой над шахтой: здания съезжают в слоты, за полосой — ряды гор.
     /// </summary>
     public sealed class SurfaceView : MonoBehaviour
     {
         [SerializeField] float slotGap = 1; // зазор между зданиями на полосе, м (GDD §2)
         [SerializeField] Material palette;
+        [SerializeField] float plateHeight = 0.1f; // плита пустого участка, м
+        [SerializeField] Vector3 barSize = new(3, 0.3f, 0.3f); // полоса прогресса стройки, м
+        [SerializeField] float barLift = 1; // её зазор над верхом стройки, м
 
-        readonly List<Transform> buildings = new();
-        float[] origins, shifts;
+        sealed class Site
+        {
+            public Transform building, bar, fill;
+            public MeshFilter plate;
+            public Bounds bounds; // здание в осях корня при масштабе 1, центр — от участка
+            public float shift;   // сдвиг здания в слот полосы, м
+        }
 
-        public IReadOnlyList<Transform> Buildings => buildings;
+        GameState state;
+        PlanetDef planet;
+        Site[] sites;
+        Mesh openPlate, lockedPlate, barBack, barFill;
+        float barYaw;
+
+        public IEnumerable<Transform> Buildings => sites.Where(s => s.building != null).Select(s => s.building);
 
         /// <summary>Полуширина полосы от оси ствола с зазором на краях, м: по ней база вписывается в кадр 2D.</summary>
         public float Reach { get; private set; }
 
+        /// <summary>Верх самого высокого здания над землёй, м в масштабе базы: по нему — вписывание по высоте.</summary>
+        public float Height { get; private set; }
+
         public void Bind(GameState state, PlanetDef planet)
         {
-            var lift = planet.Lift;
-            int anchor = -1;
-            for (int i = 0; i < planet.plots.Length; i++)
+            this.state = state;
+            this.planet = planet;
+            sites = Array.ConvertAll(planet.plots, _ => new Site());
+            var cube = new List<CombineInstance> { PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.identity) };
+            openPlate = PaletteMesh.Build("Plate", cube, 7, 7); // серый камень
+            lockedPlate = PaletteMesh.Build("Locked", cube, 5, 7); // тёмный: место откроет ЦК
+            barBack = PaletteMesh.Build("Back", new() { PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.Scale(barSize)) }, 7, 6);
+            // Заливка от левого края вправо на barSize.x, чуть толще фона — закрывает его.
+            barFill = PaletteMesh.Build("Fill", new() { PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.TRS(
+                Vector3.right * barSize.x / 2, Quaternion.identity, Vector3.Scale(barSize, new Vector3(1, 1.2f, 1.2f)))) }, 1, 6);
+            barYaw = Camera.main.transform.eulerAngles.y; // полоса прогресса — вдоль экрана базы
+            Sync();
+            Mountains(planet.Lift.position);
+        }
+
+        /// <summary>Встаёт по состоянию: точка входа зовёт после тика.</summary>
+        public void Sync()
+        {
+            bool built = false;
+            int cc = state.Level(planet, planet.CommandCenter);
+            for (int i = 0; i < sites.Length; i++)
             {
-                if (state.plots[i] == 0) continue;
-                var plot = planet.plots[i];
-                if (plot == lift) anchor = buildings.Count;
-                buildings.Add(Instantiate(plot.building.prefab, plot.position, Quaternion.identity, transform).transform);
+                var (plot, site) = (planet.plots[i], sites[i]);
+                if (state.plots[i] > 0 && site.building == null)
+                {
+                    if (site.plate != null) Destroy(site.plate.gameObject);
+                    site.plate = null;
+                    site.building = Spawn(plot, site);
+                    built = true;
+                }
+                if (site.building == null)
+                {
+                    if (site.plate == null) site.plate = Plate(plot);
+                    var mesh = plot.unlock > cc ? lockedPlate : openPlate;
+                    if (site.plate.sharedMesh != mesh) site.plate.sharedMesh = mesh;
+                }
+                Progress(i, site);
             }
-            Slot(anchor);
-            Mountains(lift.position);
+            if (built) Slot();
         }
 
         /// <summary>База → полоса 2D: t 0 — здания на участках, 1 — в слотах полосы.</summary>
         public void ToStrip(float t)
         {
-            for (int i = 0; i < buildings.Count; i++)
+            for (int i = 0; i < sites.Length; i++)
             {
-                var p = buildings[i].localPosition; // корень уменьшается в 2D (WorldTransition)
-                p.x = origins[i] + shifts[i] * t;
-                buildings[i].localPosition = p;
+                var building = sites[i].building;
+                if (building == null) continue;
+                var p = building.localPosition; // корень уменьшается в 2D (WorldTransition)
+                p.x = planet.plots[i].position.x + sites[i].shift * t;
+                building.localPosition = p;
             }
+        }
+
+        // Здание ставится и в 2D, когда корень уже уменьшен: габарит пересчитывается в оси корня.
+        Transform Spawn(Plot plot, Site site)
+        {
+            var building = Instantiate(plot.building.prefab, transform).transform;
+            building.localPosition = plot.position;
+            var renderers = building.GetComponentsInChildren<Renderer>();
+            var world = renderers[0].bounds;
+            foreach (var r in renderers) world.Encapsulate(r.bounds);
+            site.bounds = new Bounds(transform.InverseTransformPoint(world.center) - plot.position, world.size / transform.lossyScale.x);
+            return building;
+        }
+
+        MeshFilter Plate(Plot plot)
+        {
+            var plate = PaletteMesh.Spawn(transform, openPlate, palette);
+            plate.localPosition = plot.position + Vector3.up * plateHeight / 2;
+            plate.localScale = new Vector3(plot.building.pad.x, plateHeight, plot.building.pad.y);
+            return plate.GetComponent<MeshFilter>();
+        }
+
+        // Полоса над стройкой: на апгрейде едет со зданием в слот, над плитой стоит у участка.
+        void Progress(int i, Site site)
+        {
+            int left = state.build[i];
+            if (left == 0)
+            {
+                if (site.bar != null) Destroy(site.bar.gameObject);
+                site.bar = null;
+                return;
+            }
+            if (site.bar == null)
+            {
+                bool upgrade = site.building != null;
+                site.bar = new GameObject("Progress").transform;
+                site.bar.SetParent(upgrade ? site.building : transform, false);
+                site.bar.localPosition = upgrade
+                    ? Vector3.up * (site.bounds.max.y + barLift)
+                    : planet.plots[i].position + Vector3.up * (plateHeight + barLift);
+                site.bar.rotation = Quaternion.Euler(0, barYaw, 0);
+                PaletteMesh.Spawn(site.bar, barBack, palette);
+                site.fill = PaletteMesh.Spawn(site.bar, barFill, palette);
+                site.fill.localPosition = Vector3.left * barSize.x / 2;
+            }
+            float total = planet.plots[i].building.levels[state.plots[i]].buildTime * Simulation.Rate;
+            site.fill.localScale = new Vector3(Mathf.Clamp01(1 - left / total), 1, 1);
         }
 
         // Слоты полосы (GDD §2): проекция центра здания на ось разреза, порядок сохраняется,
         // перекрытия разводятся зазором. Лифт стоит на оси ствола, остальные раздвигаются от него.
-        void Slot(int anchor)
+        void Slot()
         {
-            int n = buildings.Count;
-            var bounds = new Bounds[n];
-            for (int i = 0; i < n; i++)
-            {
-                var renderers = buildings[i].GetComponentsInChildren<Renderer>();
-                bounds[i] = renderers[0].bounds;
-                foreach (var r in renderers) bounds[i].Encapsulate(r.bounds);
-            }
-            var order = Enumerable.Range(0, n).OrderBy(i => bounds[i].center.x).ToArray();
-            var slot = bounds.Select(b => b.center.x).ToArray();
-            int a = Array.IndexOf(order, anchor);
-            for (int k = a + 1; k < n; k++)
+            float Center(int i) => planet.plots[i].position.x + sites[i].bounds.center.x;
+            float Half(int i) => sites[i].bounds.extents.x;
+            var order = Enumerable.Range(0, sites.Length).Where(i => sites[i].building != null).OrderBy(Center).ToArray();
+            var slot = Enumerable.Range(0, sites.Length).Select(i => sites[i].building != null ? Center(i) : 0).ToArray();
+            int anchor = Array.IndexOf(planet.plots, planet.Lift), a = Array.IndexOf(order, anchor);
+            for (int k = a + 1; k < order.Length; k++)
             {
                 int i = order[k], j = order[k - 1];
-                slot[i] = Mathf.Max(slot[i], slot[j] + bounds[j].extents.x + slotGap + bounds[i].extents.x);
+                slot[i] = Mathf.Max(slot[i], slot[j] + Half(j) + slotGap + Half(i));
             }
             for (int k = a - 1; k >= 0; k--)
             {
                 int i = order[k], j = order[k + 1];
-                slot[i] = Mathf.Min(slot[i], slot[j] - bounds[j].extents.x - slotGap - bounds[i].extents.x);
+                slot[i] = Mathf.Min(slot[i], slot[j] - Half(j) - slotGap - Half(i));
             }
-            origins = buildings.Select(b => b.localPosition.x).ToArray();
-            shifts = Enumerable.Range(0, n).Select(i => slot[i] - bounds[i].center.x).ToArray();
-            Reach = Enumerable.Range(0, n).Max(i => Mathf.Abs(slot[i] - slot[anchor]) + bounds[i].extents.x) + slotGap;
+            foreach (int i in order) sites[i].shift = slot[i] - Center(i);
+            Reach = order.Max(i => Mathf.Abs(slot[i] - slot[anchor]) + Half(i)) + slotGap;
+            Height = order.Max(i => sites[i].bounds.max.y);
         }
 
         // Горы за полосой 2D (GDD §2) — заглушка: два ряда ромбов далеко за разрезом, в 3D вне кадра.

@@ -22,5 +22,13 @@ namespace DeepFrontier.Tests
 
             Assert.IsTrue(asset.HasCharacters(all, out List<char> missing), "нет в атласе: " + string.Concat(missing));
         }
+
+        [Test]
+        public void EveryBuildingHasName()
+        {
+            var planet = AssetDatabase.LoadAssetAtPath<PlanetDef>("Assets/_Project/ScriptableObjects/PlanetDefs/mars.asset");
+            foreach (var building in planet.buildings)
+                Assert.DoesNotThrow(() => Texts.BuildingName(building.id), building.id);
+        }
     }
 }

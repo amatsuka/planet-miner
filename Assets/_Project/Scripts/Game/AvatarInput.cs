@@ -1,5 +1,6 @@
 using DeepFrontier.Core;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace DeepFrontier.Game
@@ -8,6 +9,7 @@ namespace DeepFrontier.Game
     /// Ввод аватара (GDD §8): держит левую кнопку мыши или палец — курсор, к которому идти; без них
     /// клавиатура ставит виртуальный курсор от аватара — WASD, пробел как W. Точка экрана переводится
     /// в координаты мира, где аватар: на базе — точка на земле (x, z), в шахте и клети — на плоскости разреза.
+    /// Нажатие, начатое над интерфейсом (меню стройки), аватара не ведёт до отпускания.
     /// </summary>
     public sealed class AvatarInput
     {
@@ -17,6 +19,7 @@ namespace DeepFrontier.Game
         readonly GameState state;
         readonly MineView mine;
         readonly AvatarView avatar;
+        bool pressed, overUi; // указатель нажат с прошлого чтения; нажатие началось над интерфейсом
 
         public AvatarInput(Camera view, GameState state, MineView mine, AvatarView avatar)
         {
@@ -31,7 +34,10 @@ namespace DeepFrontier.Game
             bool surface = state.avatar.place == Place.Surface;
             Vector2 screen;
             var pointer = Pointer.current; // мышь и касание — один указатель
-            if (pointer != null && pointer.press.isPressed) screen = pointer.position.ReadValue();
+            bool press = pointer != null && pointer.press.isPressed;
+            if (press && !pressed) overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            pressed = press;
+            if (press && !overUi) screen = pointer.position.ReadValue();
             else if (Keys() is var keys && keys != Vector2.zero)
                 // На базе курсор — от ног, иначе клавиша вбок уводит по диагонали; в шахте — от центра, как Aim.
                 screen = (Vector2)view.WorldToScreenPoint(surface ? avatar.transform.position : avatar.Center)
