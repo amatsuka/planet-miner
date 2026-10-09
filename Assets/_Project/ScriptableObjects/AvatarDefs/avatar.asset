@@ -20,6 +20,7 @@ MonoBehaviour:
   gravity: 30
   jumpAngle: 45
   deadZone: 0.3
+  wallPush: 0.15
   drillDamage: 10
   drillRate: 4
   drillHardness: 1

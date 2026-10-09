@@ -17,6 +17,7 @@ namespace DeepFrontier.Core
         public float gravity;       // м/с²
         public float jumpAngle;     // курсор выше аватара круче этого угла к горизонту — прыжок, °
         public float deadZone;      // ближе к курсору аватар стоит, м
+        public float wallPush;      // отскок толкает от стены на скорости хода, с
         public int drillDamage;     // за удар
         public float drillRate;     // ударов в секунду
         public int drillHardness;
