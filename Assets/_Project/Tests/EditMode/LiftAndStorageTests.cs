@@ -119,10 +119,12 @@ namespace DeepFrontier.Tests
         }
 
         [Test]
-        public void BaseEdgeStopsAvatar()
+        public void SurfaceWalksAtSpeedUntilBaseEdge() // GDD §8: поверхность 6 м/с
         {
             var (state, sim) = New();
             state.avatar.pos = new Vector2(20, 5); // справа от склада, впереди пусто до края
+            Run(state, sim, 1, Vector2.zero, new Vector2(1000, 5));
+            Assert.AreEqual(26f, state.avatar.pos.x, 0.01f, "за секунду");
             Run(state, sim, 10, Vector2.zero, new Vector2(1000, 5));
             float edge = float.MinValue;
             foreach (var plot in Mars.plots) edge = Mathf.Max(edge, plot.position.x + plot.building.pad.x / 2);
