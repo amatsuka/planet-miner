@@ -8,12 +8,24 @@ namespace DeepFrontier.Core
     {
         public bool held;
         public Vector2 target;
+
+        /// <summary>
+        /// Куда тянет курсор от центра аватара (GDD §8): side — вбок (−1, 0, 1); vertical — курсор
+        /// круче угла прыжка: −1 выше, 1 ниже. Ближе мёртвой зоны или не держит — никуда.
+        /// </summary>
+        public readonly (int side, int vertical) Aim(Vector2 center, AvatarDef def)
+        {
+            Vector2 d = target - center;
+            if (!held || d.magnitude <= def.deadZone) return (0, 0);
+            float slope = Mathf.Abs(d.x) * Mathf.Tan(def.jumpAngle * Mathf.Deg2Rad);
+            return (Mathf.Abs(d.x) > def.deadZone ? Math.Sign(d.x) : 0, -d.y > slope ? -1 : d.y > slope ? 1 : 0);
+        }
     }
 
     /// <summary>
     /// Аватар в шахте (GDD §8, §9, §16): идёт к курсору, прыгает, отскакивает от стен ёлочкой, бурит
     /// блок, в который упёрлось движение, сажает батарею, кладёт руду в рюкзак, а лишнюю роняет
-    /// на пол. Коллизия — AABB по сетке, без Physics2D. Координаты — как у <see cref="AvatarState.pos"/>
+    /// на пол; зашёл в ствол — садится в клеть. Коллизия — AABB по сетке, без Physics2D. Координаты — как у <see cref="AvatarState.pos"/>
     /// в шахте; блок (x, y) — квадрат [x, x+1] × [y, y+1], за краями сетки — непробиваемая стена.
     /// </summary>
     public sealed class AvatarInMine
@@ -37,11 +49,7 @@ namespace DeepFrontier.Core
         {
             var a = state.avatar;
             const float dt = Simulation.Step;
-            Vector2 d = intent.target - (a.pos + def.size / 2);
-            bool held = intent.held && d.magnitude > def.deadZone;
-            float slope = Mathf.Abs(d.x) * Mathf.Tan(def.jumpAngle * Mathf.Deg2Rad);
-            int side = held && Mathf.Abs(d.x) > def.deadZone ? Math.Sign(d.x) : 0;
-            int vertical = !held ? 0 : -d.y > slope ? -1 : d.y > slope ? 1 : 0; // курсор круче угла: −1 выше, 1 ниже
+            var (side, vertical) = intent.Aim(a.pos + def.size / 2, def);
 
             // Бур — в блок, в который упёрлось движение к курсору: вбок, вверх или вниз.
             int dx = vertical == 0 ? side : 0;
@@ -75,6 +83,12 @@ namespace DeepFrontier.Core
             if (a.grounded) a.wall = 0;
 
             PickUp();
+
+            // Зашёл в ствол — уже в клети на этой глубине (GDD §5): в ствол не упасть.
+            int left = planet.ShaftLeft;
+            if (Hi(a.pos.x + def.size.x) >= left && Lo(a.pos.x) < left + planet.shaftWidth
+                && Lo(a.pos.y) < state.ShaftDepth(planet))
+                AvatarInCage.Board(state, planet, a.pos.y + def.size.y);
         }
 
         // Твёрдый блок в соседней клетке со стороны (dx, dy), до которого аватар дотягивается: зазор

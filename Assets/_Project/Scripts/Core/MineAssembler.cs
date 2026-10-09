@@ -79,7 +79,7 @@ namespace DeepFrontier.Core
         static void DigShaft(Block[,] mine, PlanetDef planet, int depth)
         {
             int step = (int)planet.Lift.building.Stat("stationStep", 0);
-            int left = (planet.mineWidth - planet.shaftWidth) / 2 - 1, right = left + planet.shaftWidth + 1;
+            int left = planet.ShaftLeft - 1, right = left + planet.shaftWidth + 1;
             for (int y = 0; y < depth; y++)
             {
                 for (int x = left + 1; x < right; x++)

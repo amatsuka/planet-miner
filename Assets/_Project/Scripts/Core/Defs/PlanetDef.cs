@@ -13,6 +13,7 @@ namespace DeepFrontier.Core
         public DepthLevelDef[] depthLevels; // сверху вниз
         public Plot[] plots;                // фиксированные участки базы (GDD §5)
         public AvatarDef avatar;
+        public float baseMargin; // край базы: столько от площадок крайних участков, м
 
         // Шахта, в блоках (GDD §9).
         public int mineWidth;
@@ -22,6 +23,11 @@ namespace DeepFrontier.Core
 
         /// <summary>Участок лифта: через ось его ствола проходит плоскость разреза (GDD §2).</summary>
         public Plot Lift => Array.Find(plots, p => p.building.id == "lift");
+
+        public Plot Storage => Array.Find(plots, p => p.building.id == "storage");
+
+        /// <summary>Левый столбец ствола лифта в шахте: ствол — shaftWidth столбцов по центру.</summary>
+        public int ShaftLeft => (mineWidth - shaftWidth) / 2;
 
         /// <summary>Уровень глубины, в который попадает ряд шахты y (0 — под поверхностью).</summary>
         public DepthLevelDef LevelAt(int y)

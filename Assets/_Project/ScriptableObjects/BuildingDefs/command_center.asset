@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: command_center
   prefab: {fileID: 3564407800828899324, guid: db68892ea51e24ba4a429a3e23578fe7, type: 3}
+  pad: {x: 10.8, y: 10.9}
+  stats: []
+  levels: []

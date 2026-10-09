@@ -24,7 +24,12 @@ namespace DeepFrontier.Core
             {
                 plots = plots,
                 storage = Array.ConvertAll(planet.resources, r => r.start),
-                avatar = new AvatarState { battery = planet.avatar.battery, backpack = new int[planet.resources.Length] },
+                avatar = new AvatarState // на базе у устья, как после подъёма (GDD §2)
+                {
+                    pos = new Vector2(planet.Lift.position.x, planet.Lift.position.z),
+                    battery = planet.avatar.battery,
+                    backpack = new int[planet.resources.Length],
+                },
                 piles = new List<Pile>(),
             };
             var mine = state.mine = MineAssembler.Assemble(planet, seed, state.ShaftDepth(planet));
@@ -40,16 +45,22 @@ namespace DeepFrontier.Core
         }
 
         /// <summary>Глубина ствола — глубина лифта на его уровне (GDD §5, §9): ниже неё бур не берёт.</summary>
-        public int ShaftDepth(PlanetDef planet) =>
-            (int)planet.Lift.building.Stat("depth", plots[Array.IndexOf(planet.plots, planet.Lift)]);
+        public int ShaftDepth(PlanetDef planet) => (int)planet.Lift.building.Stat("depth", Level(planet, planet.Lift));
+
+        public int Level(PlanetDef planet, Plot plot) => plots[Array.IndexOf(planet.plots, plot)];
     }
 
+    /// <summary>Где аватар: на базе, в клети лифта или в шахте (GDD §2, §5).</summary>
+    public enum Place : byte { Surface, Cage, Mine }
+
     /// <summary>
-    /// Аватар (GDD §8). Позиция — в координатах мира, где он сейчас; в шахте — левый верхний угол
-    /// коллизии: x вправо от левого края, y — глубина вниз от поверхности, м.
+    /// Аватар (GDD §8). Позиция — в координатах мира, где он сейчас: на базе — центр на земле (x, z);
+    /// в шахте и клети — левый верхний угол коллизии: x вправо от левого края, y — глубина вниз
+    /// от поверхности, м.
     /// </summary>
     public sealed class AvatarState
     {
+        public Place place;
         public Vector2 pos;
         public Vector2 vel;     // м/с, в осях pos
         public bool grounded;
@@ -59,6 +70,9 @@ namespace DeepFrontier.Core
         public int[] backpack;  // по PlanetDef.resources
         public Vector2Int drill; // блок под буром
         public int drillTicks;  // сколько тиков его бурим
+        public float cage;      // клеть лифта: глубина пола, м; 0 — верхняя станция
+        public int cageDir;     // клеть едет: −1 вверх, 1 вниз; 0 — стоит на станции
+        public bool armed;      // устье взведено: аватар отошёл от него после подъёма (GDD §2)
     }
 
     /// <summary>Руда на полу шахты: лежит в клетке, пока аватар её не подберёт (GDD §8).</summary>

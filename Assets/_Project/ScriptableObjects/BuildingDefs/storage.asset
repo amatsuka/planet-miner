@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: storage
   prefab: {fileID: 8089199783356685299, guid: 23fd7e424d6094a129b09744e8e51975, type: 3}
+  pad: {x: 13, y: 8.2}
   stats: []
   levels:
   - effects:

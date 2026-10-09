@@ -10,6 +10,7 @@ namespace DeepFrontier.Core
     {
         public string id;
         public GameObject prefab;    // вид на базе; корень — центр bounds на земле
+        public Vector2 pad;          // площадка x × z вокруг корня, м: аватар в неё упирается; ноль — нет
         public Stat[] stats;         // общие для всех уровней
         public BuildingLevel[] levels;
 

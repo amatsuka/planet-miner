@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: lab
   prefab: {fileID: 695727151926540342, guid: c38cc9150eac84601ad0e725e2caf078, type: 3}
+  pad: {x: 4.8, y: 4.7}
+  stats: []
+  levels: []

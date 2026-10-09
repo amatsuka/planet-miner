@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: smelter
   prefab: {fileID: 8212245889451060162, guid: 3b846686822034c35948566e2a684add, type: 3}
+  pad: {x: 7.7, y: 6.5}
+  stats: []
+  levels: []

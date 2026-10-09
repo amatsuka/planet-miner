@@ -23,7 +23,7 @@ namespace DeepFrontier.Game
         void Awake()
         {
             state = GameState.New(planet, System.Environment.TickCount);
-            simulation = new Simulation(state);
+            simulation = new Simulation(state, planet);
             surface.Bind(state, planet);
             mine.Bind(state, planet);
             transition.Bind(surface, mine, planet.Lift.position);
