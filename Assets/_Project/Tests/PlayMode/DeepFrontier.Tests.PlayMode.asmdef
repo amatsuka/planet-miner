@@ -6,6 +6,7 @@
         "DeepFrontier.Game",
         "UnityEngine.TestRunner",
         "Unity.InputSystem",
+        "UnityEngine.UI",
         "Unity.InputSystem.TestFramework"
     ],
     "overrideReferences": true,

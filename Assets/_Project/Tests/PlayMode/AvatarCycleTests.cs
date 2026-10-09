@@ -9,11 +9,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace DeepFrontier.Tests
 {
-    /// <summary>Цикл M2 мышью, как у игрока: фикстура отрезает настоящие устройства, мышь — виртуальная.</summary>
+    /// <summary>Циклы мышью, как у игрока (M2 — шахта и склад, M3 — стройка): фикстура отрезает настоящие устройства, мышь — виртуальная.</summary>
     public class AvatarCycleTests : InputTestFixture
     {
         const float Frame = 1f / 60;
@@ -90,6 +91,54 @@ namespace DeepFrontier.Tests
             yield return Hold(() => planet.Storage.position, () => state.storage[iron] > stored, 5);
             Assert.AreEqual(stored + carried, state.storage[iron]);
             Assert.AreEqual(0, a.backpack.Sum());
+        }
+
+        // Готово когда (M3): аватар у пустого участка → меню, кнопка → закладка 2 с → списание → таймер → здание
+        // на участке. Нажатие кнопки не ведёт аватара — иначе он ушёл бы с участка и закладка сбросилась бы.
+        [UnityTest]
+        public IEnumerator LayAndBuildOnEmptyPlot()
+        {
+            yield return SceneManager.LoadSceneAsync("MarsBase");
+            var session = Object.FindAnyObjectByType<GameSession>();
+            var surface = Object.FindAnyObjectByType<SurfaceView>();
+            var button = Object.FindAnyObjectByType<BuildMenuView>().GetComponentInChildren<Button>(true);
+            var (state, planet) = (session.State, session.Planet);
+            int smelter = Array.FindIndex(planet.plots, p => p.building.id == "smelter");
+            var plot = planet.plots[smelter];
+            Assert.AreEqual(0, state.plots[smelter], "плавильня на старте пуста");
+            Assert.IsFalse(button.gameObject.activeInHierarchy, "у лифта меню нет");
+
+            yield return Hold(() => plot.position, () => AvatarOnSurface.At(state, planet) == smelter, 5);
+            yield return null; // меню увидело участок
+            Assert.IsTrue(button.gameObject.activeInHierarchy, "у участка — меню");
+            Assert.IsTrue(button.interactable, "на плавильню 1 хватает стартовых ресурсов");
+
+            var stored = (int[])state.storage.Clone();
+            var standing = state.avatar.pos;
+            var rect = (RectTransform)button.transform;
+            Set(mouse.position, RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)));
+            yield return null;
+            Press(mouse.leftButton);
+            yield return null;
+            Release(mouse.leftButton);
+            yield return null;
+            Assert.AreEqual(smelter, state.laying, "кнопка начала закладку");
+            Assert.AreEqual(standing, state.avatar.pos, "нажатие над меню не ведёт аватара");
+
+            var level = plot.building.levels[0];
+            for (float t = 0; state.build[smelter] == 0; t += Frame, Assert.Less(t, planet.layTime + 0.1f, "закладка"))
+                yield return null;
+            foreach (var c in level.cost)
+            {
+                int r = Array.IndexOf(planet.resources, c.resource);
+                Assert.AreEqual(stored[r] - c.amount, state.storage[r], c.resource.id);
+            }
+
+            int built = surface.Buildings.Count();
+            for (float t = 0; state.plots[smelter] == 0; t += Frame, Assert.Less(t, level.buildTime + 0.1f, "стройка"))
+                yield return null;
+            yield return null; // вид поставил здание
+            Assert.AreEqual(built + 1, surface.Buildings.Count(), "здание на участке");
         }
 
         // Держит левую кнопку на точке мира, пока не done; точка пересчитывается в экран каждый кадр — камера едет.
