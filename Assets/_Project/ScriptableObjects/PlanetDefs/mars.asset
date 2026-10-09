@@ -44,6 +44,7 @@ MonoBehaviour:
     position: {x: 11, y: 0, z: 15.5}
   - building: {fileID: 11400000, guid: f89702a4f775c4094a1e32e6322e7359, type: 2}
     position: {x: 23.356922, y: 0, z: -9.797134}
+  avatar: {fileID: 11400000, guid: d7be0ab7bfc6c40afbb53f340a7f4669, type: 2}
   mineWidth: 32
   shaftWidth: 2
   chunkWidth: 16

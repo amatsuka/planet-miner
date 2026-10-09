@@ -12,6 +12,7 @@ namespace DeepFrontier.Core
         public BuildingDef[] buildings;
         public DepthLevelDef[] depthLevels; // сверху вниз
         public Plot[] plots;                // фиксированные участки базы (GDD §5)
+        public AvatarDef avatar;
 
         // Шахта, в блоках (GDD §9).
         public int mineWidth;
@@ -21,6 +22,14 @@ namespace DeepFrontier.Core
 
         /// <summary>Участок лифта: через ось его ствола проходит плоскость разреза (GDD §2).</summary>
         public Plot Lift => Array.Find(plots, p => p.building.id == "lift");
+
+        /// <summary>Уровень глубины, в который попадает ряд шахты y (0 — под поверхностью).</summary>
+        public DepthLevelDef LevelAt(int y)
+        {
+            foreach (var level in depthLevels)
+                if ((y -= level.chunkRows * chunkHeight) < 0) return level;
+            throw new ArgumentOutOfRangeException(nameof(y), $"{id}: ряд ниже последнего уровня");
+        }
     }
 
     /// <summary>Участок базы: на нём строится только своё здание (GDD §5).</summary>

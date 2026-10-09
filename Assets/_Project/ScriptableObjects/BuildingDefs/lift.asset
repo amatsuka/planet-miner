@@ -14,3 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: lift
   prefab: {fileID: 2623395414545169490, guid: 711504580cdb2412e9a23e90f311d6f7, type: 3}
+  stats:
+  - id: stationStep
+    value: 10
+  - id: cageSpeed
+    value: 6
+  - id: charge
+    value: 30
+  - id: mouthZone
+    value: 2.5
+  levels:
+  - effects:
+    - id: depth
+      value: 30
+  - effects:
+    - id: depth
+      value: 60
+  - effects:
+    - id: depth
+      value: 90

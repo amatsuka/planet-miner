@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: iron_ore
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.ResourceDef
   id: iron_ore
+  perBlock: 3
+  start: 90

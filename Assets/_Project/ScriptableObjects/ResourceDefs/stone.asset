@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: stone
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.ResourceDef
   id: stone
+  perBlock: 3
+  start: 150

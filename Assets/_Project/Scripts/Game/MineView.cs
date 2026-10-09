@@ -26,7 +26,7 @@ namespace DeepFrontier.Game
             var blocks = new List<CombineInstance>();
             for (int y = 0; y < height; y++)
                 for (int x = 0; x < width; x++)
-                    if (state.mine[x, y] == Block.Rock)
+                    if (state.mine[x, y] != Block.Empty) // руды по типам — M2, шаг 4
                         blocks.Add(PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.Translate(new Vector3(x + 0.5f, -y - 0.5f, 0))));
             GetComponent<MeshFilter>().sharedMesh = PaletteMesh.Build("Mine", blocks, 2, 7); // тёмный камень холмов
 

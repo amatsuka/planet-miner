@@ -1,14 +1,16 @@
 using System;
+using System.Collections.Generic;
 
 namespace DeepFrontier.Core
 {
     /// <summary>
     /// Сетка шахты из дефов уровней и seed (GDD §9, §16): уровни идут сверху вниз, каждый
-    /// собран из своих ручных шаблонов чанков; по центру прорезан ствол лифта.
+    /// собран из своих ручных шаблонов чанков; по центру прорезан ствол лифта до его глубины;
+    /// руды разложены по породе каждого уровня.
     /// </summary>
     public static class MineAssembler
     {
-        public static Block[,] Assemble(PlanetDef planet, int seed)
+        public static Block[,] Assemble(PlanetDef planet, int seed, int shaftDepth)
         {
             int cw = planet.chunkWidth, ch = planet.chunkHeight;
             if (cw <= 0 || ch <= 0 || planet.mineWidth % cw != 0)
@@ -19,6 +21,8 @@ namespace DeepFrontier.Core
             int height = 0;
             foreach (var level in planet.depthLevels)
                 height += level.chunkRows * ch;
+            if (shaftDepth > height)
+                throw new InvalidOperationException($"{planet.id}: ствол {shaftDepth} м глубже шахты {height} м");
 
             var mine = new Block[planet.mineWidth, height];
             var rng = new Random(seed);
@@ -32,10 +36,14 @@ namespace DeepFrontier.Core
                 top += level.chunkRows * ch;
             }
 
-            int shaft = (planet.mineWidth - planet.shaftWidth) / 2;
-            for (int y = 0; y < height; y++)
-                for (int x = shaft; x < shaft + planet.shaftWidth; x++)
-                    mine[x, y] = Block.Empty;
+            DigShaft(mine, planet, shaftDepth);
+
+            top = 0;
+            foreach (var level in planet.depthLevels)
+            {
+                Scatter(mine, level, top, level.chunkRows * ch, rng);
+                top += level.chunkRows * ch;
+            }
             return mine;
         }
 
@@ -47,11 +55,7 @@ namespace DeepFrontier.Core
             if (n == 0) throw new InvalidOperationException($"{level.id}: нет шаблонов чанков");
             var deck = new int[(slots + n - 1) / n * n];
             for (int i = 0; i < deck.Length; i++) deck[i] = i % n;
-            for (int i = deck.Length - 1; i > 0; i--)
-            {
-                int j = rng.Next(i + 1);
-                (deck[i], deck[j]) = (deck[j], deck[i]);
-            }
+            Shuffle(deck, rng);
             return deck;
         }
 
@@ -68,6 +72,50 @@ namespace DeepFrontier.Core
                         '.' => Block.Empty,
                         var c => throw new InvalidOperationException($"{level.id}, чанк {index}: неизвестный блок '{c}'"),
                     };
+        }
+
+        // Ствол (GDD §9): внутри пусто до глубины лифта, стенки — порода; у станции проём в обеих
+        // стенках — ряд над её полом, где стоит аватар, приехавший на клети. Станция 0 — поверхность.
+        static void DigShaft(Block[,] mine, PlanetDef planet, int depth)
+        {
+            int step = (int)planet.Lift.building.Stat("stationStep", 0);
+            int left = (planet.mineWidth - planet.shaftWidth) / 2 - 1, right = left + planet.shaftWidth + 1;
+            for (int y = 0; y < depth; y++)
+            {
+                for (int x = left + 1; x < right; x++)
+                    mine[x, y] = Block.Empty;
+                mine[left, y] = mine[right, y] = (y + 1) % step == 0 ? Block.Empty : Block.Rock;
+            }
+        }
+
+        // Руды — точной долей от породы уровня (GDD §9): клетки породы перемешаны по seed,
+        // первые share × N становятся первой рудой, следующие — второй и т. д.
+        static void Scatter(Block[,] mine, DepthLevelDef level, int top, int height, Random rng)
+        {
+            var rock = new List<(int x, int y)>();
+            for (int y = top; y < top + height; y++)
+                for (int x = 0; x < mine.GetLength(0); x++)
+                    if (mine[x, y] == Block.Rock) rock.Add((x, y));
+            Shuffle(rock, rng);
+
+            int next = 0;
+            foreach (var ore in level.ores)
+            {
+                int count = (int)Math.Round(ore.share * rock.Count, MidpointRounding.AwayFromZero);
+                if (ore.block <= Block.Rock || next + count > rock.Count)
+                    throw new InvalidOperationException($"{level.id}: руда {ore.block} не блок руды или доли больше 1");
+                for (int end = next + count; next < end; next++)
+                    mine[rock[next].x, rock[next].y] = ore.block;
+            }
+        }
+
+        static void Shuffle<T>(IList<T> list, Random rng)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
         }
     }
 }
