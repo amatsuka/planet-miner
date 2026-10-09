@@ -4,7 +4,9 @@
     "references": [
         "DeepFrontier.Core",
         "DeepFrontier.Game",
-        "UnityEngine.TestRunner"
+        "UnityEngine.TestRunner",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework"
     ],
     "overrideReferences": true,
     "precompiledReferences": [

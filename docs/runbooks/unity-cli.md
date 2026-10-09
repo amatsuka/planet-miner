@@ -54,7 +54,8 @@ eval-ом: действует до выхода из Play, `PlayerSettings` не
 3. `unity command run_tests --mode EditMode --filter <подстрока> --json`. Фильтр — подстрока
    полного имени теста, без него — весь набор. `result` здесь приходит объектом, не строкой —
    разбирать с `if isinstance(r, str)`. Фильтр ловит и чужие тесты — смотреть `Results[]`,
-   прежде чем верить числу.
+   прежде чем верить числу. **Наши тесты — с `--filter DeepFrontier`**: `testables` в `manifest.json`
+   (ради `InputTestFixture`) добавляют в раннер тесты самого Input System.
 
 Всё это батчить одним вызовом оболочки: recompile + ожидание ready + run_tests.
 
@@ -86,6 +87,7 @@ eval-ом: действует до выхода из Play, `PlayerSettings` не
 ## Картинки
 
 - `capture_game_view` **не забирает канвас Screen Space — Overlay**: HUD в кадре нет вовсе.
+  (09.10.2026 в Play с `runInBackground` HUD в кадр попал — не рассчитывать ни на то, ни на другое.)
   `--save_path` принимает только путь внутри проекта; без него кадр приходит base64 в ответе —
   декодировать самому в scratchpad.
 - Раскладку UI проверять **eval-ом по живой сцене**: `RectTransform.anchoredPosition`/`sizeDelta`,

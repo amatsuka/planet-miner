@@ -15,7 +15,7 @@ namespace DeepFrontier.Tests
         public void FontAtlasHasEveryCharacter(string font)
         {
             var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>($"Assets/_Project/Fonts/{font}.asset");
-            var all = "0123456789:"; // таймер мм:сс
+            var all = "0123456789:/"; // таймер мм:сс, «есть/лимит» на HUD
             foreach (var field in typeof(Texts).GetFields(BindingFlags.Public | BindingFlags.Static))
                 if (field.GetValue(null) is Text text)
                     all += text.ru + text.en;

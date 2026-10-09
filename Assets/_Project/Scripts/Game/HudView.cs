@@ -1,29 +1,30 @@
+using System;
+using System.Linq;
 using DeepFrontier.Core;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace DeepFrontier.Game
 {
     /// <summary>
-    /// HUD поверх обоих миров: таймер партии из состояния и кнопка перехода «Вниз / Наверх»
-    /// (с M2 вниз уводит аватар на платформе лифта).
+    /// HUD поверх обоих миров (раскладка visual4): слева вверху таймер партии, справа вверху склад
+    /// «ресурс / лимит», слева внизу батарея и рюкзак аватара. Строка меняется, только когда число.
     /// </summary>
     public sealed class HudView : MonoBehaviour
     {
         [SerializeField] TMP_Text clock;
-        [SerializeField] Button travel;
-        [SerializeField] TMP_Text travelLabel;
+        [SerializeField] TMP_Text storage;
+        [SerializeField] TMP_Text avatar;
 
         GameState state;
-        WorldTransition transition;
-        int shownSeconds = -1;
+        PlanetDef planet;
+        int shownSeconds = -1, shownBattery = -1, shownLoad = -1;
+        int[] shownStorage = Array.Empty<int>();
 
-        public void Bind(GameState state, WorldTransition transition)
+        public void Bind(GameState state, PlanetDef planet)
         {
             this.state = state;
-            this.transition = transition;
-            travel.onClick.AddListener(transition.Toggle);
+            this.planet = planet;
         }
 
         void Update()
@@ -36,8 +37,24 @@ namespace DeepFrontier.Game
                 shownSeconds = seconds;
                 clock.text = $"{seconds / 60:00}:{seconds % 60:00}";
             }
-            travel.interactable = !transition.Playing; // управление заблокировано на время перехода (GDD §2)
-            travelLabel.text = transition.Underground ? Texts.Up : Texts.Down;
+
+            var a = state.avatar;
+            int battery = Mathf.CeilToInt(a.battery), load = 0;
+            foreach (int n in a.backpack) load += n;
+            if (battery != shownBattery || load != shownLoad)
+            {
+                (shownBattery, shownLoad) = (battery, load);
+                avatar.text = $"{(string)Texts.Battery} {battery}\n{(string)Texts.Backpack} {load}/{planet.avatar.backpack}";
+            }
+
+            if (!state.storage.AsSpan().SequenceEqual(shownStorage)) // без аллокаций каждый кадр
+            {
+                shownStorage = (int[])state.storage.Clone();
+                var plot = planet.Storage;
+                int capacity = (int)plot.building.Stat("capacity", state.Level(planet, plot));
+                storage.text = string.Join("   ", planet.resources.Select((r, i) =>
+                    $"{(string)Texts.Resource(r.id)} {shownStorage[i]}/{capacity}"));
+            }
         }
     }
 }

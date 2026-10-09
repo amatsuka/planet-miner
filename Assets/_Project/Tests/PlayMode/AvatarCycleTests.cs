@@ -1,0 +1,148 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using DeepFrontier.Core;
+using DeepFrontier.Game;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace DeepFrontier.Tests
+{
+    /// <summary>Цикл M2 мышью, как у игрока: фикстура отрезает настоящие устройства, мышь — виртуальная.</summary>
+    public class AvatarCycleTests : InputTestFixture
+    {
+        const float Frame = 1f / 60;
+
+        Mouse mouse;
+
+        public override void Setup()
+        {
+            base.Setup();
+            mouse = InputSystem.AddDevice<Mouse>();
+            Time.captureDeltaTime = Frame; // прогон не зависит от темпа редактора
+        }
+
+        public override void TearDown()
+        {
+            Time.captureDeltaTime = 0;
+            base.TearDown();
+        }
+
+        // Готово когда (M2): к устью — переход сам — клеть до станции — бур, руда в рюкзак — подъём,
+        // переход сам — склад, ресурс прибавился. По пути — бюджет перехода M1: вниз ≤ 1.5 с, вверх ≤ 1.2 с,
+        // без потерянных тиков; в 2D здания не перекрываются и все в кадре.
+        [UnityTest]
+        public IEnumerator DescendDrillAscendDeposit()
+        {
+            yield return SceneManager.LoadSceneAsync("MarsBase");
+            var session = Object.FindAnyObjectByType<GameSession>();
+            var transition = Object.FindAnyObjectByType<WorldTransition>();
+            var mine = Object.FindAnyObjectByType<MineView>();
+            var (state, planet) = (session.State, session.Planet);
+            var a = state.avatar;
+            var mouth = planet.Lift.position;
+
+            // Старт у устья не взведён: отойти и вернуться.
+            yield return Hold(() => mouth + Vector3.forward * 4, () => a.armed, 2);
+            yield return Hold(() => mouth, () => transition.Playing, 2);
+            yield return Transit(transition, state, 1.5f);
+            Assert.IsTrue(transition.Underground);
+            Assert.AreEqual(Place.Cage, a.place, "клеть ждёт на верхней станции");
+            var surface = Object.FindAnyObjectByType<SurfaceView>();
+            AssertSpaced(surface.Buildings, surface.transform.localScale.x); // 1 м в масштабе базы
+            AssertFramed(Camera.main, surface.Buildings);
+
+            // Курсор ниже — клеть едет; отпустил — доезжает до станции по ходу.
+            float shaft = planet.ShaftLeft + planet.shaftWidth / 2f;
+            float step = planet.Lift.building.Stat("stationStep", 1);
+            yield return Hold(() => mine.ToWorld(new Vector2(shaft, a.cage + 5)), () => a.cage > step / 2, 2);
+            for (float t = 0; a.cageDir != 0; t += Frame, Assert.Less(t, 2, "клеть встаёт на станцию"))
+                yield return null;
+            Assert.AreEqual(step, a.cage);
+
+            // За левой стенкой в ряду проёма — железо: вбок — выход и бур, руда в рюкзак, блок исчезает с вида.
+            var ore = new Vector2Int(planet.ShaftLeft - 2, (int)step - 1);
+            state.mine[ore.x, ore.y] = Block.Iron;
+            state.hp[ore.x, ore.y] = planet.LevelAt(ore.y).Hp(Block.Iron);
+            int iron = Array.IndexOf(planet.resources, Array.Find(planet.LevelAt(ore.y).ores, o => o.block == Block.Iron).resource);
+            yield return null; // вид пересобрался с новым блоком
+            var ironMesh = mine.transform.Find("Iron").GetComponent<MeshFilter>();
+            int vertices = ironMesh.sharedMesh.vertexCount;
+            yield return Hold(() => mine.ToWorld(new Vector2(ore.x - 4, ore.y + 0.5f)), () => a.backpack[iron] > 0, 3);
+            Assert.AreEqual(Block.Empty, state.mine[ore.x, ore.y]);
+            Assert.Less(a.battery, planet.avatar.battery, "бур сажает батарею");
+            yield return null;
+            Assert.AreEqual(vertices - 24, ironMesh.sharedMesh.vertexCount, "вид без разбитого блока");
+
+            // Назад в ствол — клеть; курсор выше — подъём до верхней станции, переход сам.
+            yield return Hold(() => mine.ToWorld(new Vector2(shaft, ore.y + 0.5f)), () => a.place == Place.Cage, 2);
+            yield return Hold(() => mine.ToWorld(new Vector2(shaft, a.pos.y - 6)), () => a.place == Place.Surface, 4);
+            yield return Transit(transition, state, 1.2f);
+            Assert.IsFalse(transition.Underground);
+
+            // Упёрся в площадку склада — рюкзак сдан.
+            int stored = state.storage[iron], carried = a.backpack[iron];
+            yield return Hold(() => planet.Storage.position, () => state.storage[iron] > stored, 5);
+            Assert.AreEqual(stored + carried, state.storage[iron]);
+            Assert.AreEqual(0, a.backpack.Sum());
+        }
+
+        // Держит левую кнопку на точке мира, пока не done; точка пересчитывается в экран каждый кадр — камера едет.
+        IEnumerator Hold(Func<Vector3> world, Func<bool> done, float seconds)
+        {
+            Press(mouse.leftButton);
+            for (float t = 0; !done(); t += Frame)
+            {
+                Assert.Less(t, seconds, "не дождался за отведённое время");
+                Set(mouse.position, (Vector2)Camera.main.WorldToScreenPoint(world()));
+                yield return null;
+            }
+            Release(mouse.leftButton);
+        }
+
+        static IEnumerator Transit(WorldTransition transition, GameState state, float budget)
+        {
+            float start = Time.time;
+            int tick = state.tick;
+            Assert.IsTrue(transition.Playing, "переход запустился сам");
+            while (transition.Playing) yield return null;
+            float seconds = Time.time - start;
+            Assert.LessOrEqual(seconds, budget + Frame, "длительность (+ кадр, на котором тест увидел конец)");
+            Assert.AreEqual(seconds / Simulation.Step, state.tick - tick, 1, "тики за переход");
+        }
+
+        // Полоса 2D смотрит вдоль z: перекрытие — пересечение по x, зазор не меньше gap (GDD §2).
+        static void AssertSpaced(IReadOnlyList<Transform> buildings, float gap)
+        {
+            var spans = buildings.Select(b => (min: BoundsOf(b).min.x, max: BoundsOf(b).max.x, name: b.name))
+                .OrderBy(s => s.min).ToArray();
+            Assert.Greater(spans.Length, 1, "на полосе есть здания");
+            for (int i = 1; i < spans.Length; i++)
+                Assert.GreaterOrEqual(spans[i].min - spans[i - 1].max, gap - 1e-3f, $"{spans[i - 1].name} → {spans[i].name}");
+        }
+
+        // Кадр 2D (GDD §2): полоса базы — верхняя четверть, все здания целиком по ширине.
+        static void AssertFramed(Camera camera, IReadOnlyList<Transform> buildings)
+        {
+            Assert.AreEqual(0.75f, camera.WorldToViewportPoint(Vector3.zero).y, 1e-3f, "линия земли");
+            foreach (var b in buildings)
+            {
+                Assert.GreaterOrEqual(camera.WorldToViewportPoint(BoundsOf(b).min).x, 0, b.name);
+                Assert.LessOrEqual(camera.WorldToViewportPoint(BoundsOf(b).max).x, 1, b.name);
+            }
+        }
+
+        static Bounds BoundsOf(Transform building)
+        {
+            var renderers = building.GetComponentsInChildren<Renderer>();
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            return bounds;
+        }
+    }
+}

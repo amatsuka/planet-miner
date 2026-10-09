@@ -6,7 +6,8 @@ namespace DeepFrontier.Game
     /// <summary>
     /// Переход между мирами (GDD §2, §16): наезд на устье, поворот со сплющиванием базы в полосу,
     /// раскрытие шахты; наверх — те же фазы назад. Меняет только камеру, сплющивание и маску
-    /// шахты: оба вида и симуляция живут всё время.
+    /// шахты: оба вида и симуляция живут всё время. В шахте камера идёт за аватаром по вертикали,
+    /// выше кадра после раскрытия не поднимается.
     /// </summary>
     public sealed class WorldTransition : MonoBehaviour
     {
@@ -24,16 +25,24 @@ namespace DeepFrontier.Game
 
         SurfaceView surface;
         MineView mine;
+        AvatarView avatar;
         Vector3 basePivot, mouth, hillsScale, hillsUp;
         float basePitch, baseYaw, baseSize, distance;
 
         public bool Underground { get; private set; }
         public bool Playing { get; private set; }
 
-        public void Bind(SurfaceView surface, MineView mine, Vector3 mouth)
+        /// <summary>Фазы по кривой: наезд и поворот, 0 — база, 1 — шахта.</summary>
+        public float ZoomIn { get; private set; }
+        public float Turn { get; private set; }
+
+        float Total => phases.x + phases.y + phases.z;
+
+        public void Bind(SurfaceView surface, MineView mine, AvatarView avatar, Vector3 mouth)
         {
             this.surface = surface;
             this.mine = mine;
+            this.avatar = avatar;
             this.mouth = mouth;
             var cam = view.transform;
             basePitch = cam.eulerAngles.x;
@@ -48,16 +57,21 @@ namespace DeepFrontier.Game
             Apply(0);
         }
 
-        [ContextMenu("Вниз / Наверх")]
-        public void Toggle()
+        /// <summary>Переход в мир аватара (GDD §2): идущий доигрывается, потом — в нужную сторону.</summary>
+        public void Go(bool underground)
         {
-            if (!Playing) StartCoroutine(Play(!Underground));
+            if (!Playing && underground != Underground) StartCoroutine(Play(underground));
+        }
+
+        void LateUpdate()
+        {
+            if (Underground && !Playing) Apply(Total); // за аватаром
         }
 
         IEnumerator Play(bool down)
         {
             Playing = true;
-            float total = phases.x + phases.y + phases.z;
+            float total = Total;
             float rate = down ? 1 : total / upDuration;
             for (float t = 0; t < total; t += Time.deltaTime * rate)
             {
@@ -73,14 +87,16 @@ namespace DeepFrontier.Game
         // поворот камеры, сплющивание и слоты — на одной кривой, иначе здания плывут от горизонта.
         void Apply(float time)
         {
-            float zoomIn = Ease(time / phases.x);
-            float turn = Ease((time - phases.x) / phases.y);
+            float zoomIn = ZoomIn = Ease(time / phases.x);
+            float turn = Turn = Ease((time - phases.x) / phases.y);
             float open = Ease((time - phases.x - phases.y) / phases.z);
 
             float size = Mathf.Lerp(baseSize, baseSize / zoom, zoomIn);
             float skyline = 2 * size * strip; // верх кадра 2D над землёй
             var rotation = Quaternion.Euler(Mathf.Lerp(basePitch, 0, turn), Mathf.Lerp(baseYaw, 360, turn), 0);
-            var pivot = Vector3.Lerp(basePivot, mouth, zoomIn) + Vector3.up * ((skyline - size) * open);
+            // Центр кадра 2D — на аватаре, но не выше, чем полоса базы в верхней четверти.
+            float center = Mathf.Min(skyline - size, avatar.Center.y - mouth.y);
+            var pivot = Vector3.Lerp(basePivot, mouth, zoomIn) + Vector3.up * (center * open);
             view.transform.SetPositionAndRotation(pivot - rotation * Vector3.forward * distance, rotation);
             view.orthographicSize = size;
 
