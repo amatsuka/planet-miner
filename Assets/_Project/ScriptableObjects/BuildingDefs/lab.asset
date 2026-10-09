@@ -16,4 +16,34 @@ MonoBehaviour:
   prefab: {fileID: 695727151926540342, guid: c38cc9150eac84601ad0e725e2caf078, type: 3}
   pad: {x: 4.8, y: 4.7}
   stats: []
-  levels: []
+  levels:
+  - cost:
+    - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
+      amount: 30
+    - resource: {fileID: 11400000, guid: d5eefe3e0ccaa4081bb2288087e0bca5, type: 2}
+      amount: 20
+    buildTime: 15
+    power: -4
+    effects: []
+  - cost:
+    - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
+      amount: 50
+    - resource: {fileID: 11400000, guid: 406254ab57ab445b897f9069a7c53328, type: 2}
+      amount: 15
+    - resource: {fileID: 11400000, guid: 845ecf536a5b6466ab354c4f118b7f5d, type: 2}
+      amount: 10
+    buildTime: 35
+    power: -6
+    effects: []
+  - cost:
+    - resource: {fileID: 11400000, guid: 406254ab57ab445b897f9069a7c53328, type: 2}
+      amount: 30
+    - resource: {fileID: 11400000, guid: 845ecf536a5b6466ab354c4f118b7f5d, type: 2}
+      amount: 20
+    - resource: {fileID: 11400000, guid: 8577b84150cb641a898bdc6c6f5a2b3e, type: 2}
+      amount: 12
+    - resource: {fileID: 11400000, guid: 4fd2bb01908a64e68bad9471e169011f, type: 2}
+      amount: 5
+    buildTime: 80
+    power: -10
+    effects: []

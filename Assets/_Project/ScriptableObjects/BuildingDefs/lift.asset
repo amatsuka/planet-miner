@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeepFrontier.Core::DeepFrontier.Core.BuildingDef
   id: lift
   prefab: {fileID: 2623395414545169490, guid: 711504580cdb2412e9a23e90f311d6f7, type: 3}
+  pad: {x: 0, y: 0}
   stats:
   - id: stationStep
     value: 10
@@ -24,12 +25,35 @@ MonoBehaviour:
   - id: mouthZone
     value: 2.5
   levels:
-  - effects:
+  - cost: []
+    buildTime: 0
+    power: -3
+    effects:
     - id: depth
       value: 30
-  - effects:
+  - cost:
+    - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
+      amount: 35
+    - resource: {fileID: 11400000, guid: 406254ab57ab445b897f9069a7c53328, type: 2}
+      amount: 12
+    - resource: {fileID: 11400000, guid: 845ecf536a5b6466ab354c4f118b7f5d, type: 2}
+      amount: 6
+    buildTime: 25
+    power: -5
+    effects:
     - id: depth
       value: 60
-  - effects:
+  - cost:
+    - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
+      amount: 60
+    - resource: {fileID: 11400000, guid: 406254ab57ab445b897f9069a7c53328, type: 2}
+      amount: 25
+    - resource: {fileID: 11400000, guid: 845ecf536a5b6466ab354c4f118b7f5d, type: 2}
+      amount: 15
+    - resource: {fileID: 11400000, guid: 8577b84150cb641a898bdc6c6f5a2b3e, type: 2}
+      amount: 10
+    buildTime: 60
+    power: -8
+    effects:
     - id: depth
       value: 90

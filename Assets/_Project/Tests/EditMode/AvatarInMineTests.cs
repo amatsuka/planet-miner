@@ -87,7 +87,7 @@ namespace DeepFrontier.Tests
             for (int i = 0; i < 2 * Simulation.Rate; i++) Hold(state, avatar, new Vector2(10, 0));
 
             Assert.AreEqual(Block.Empty, state.mine[2, Top]);
-            CollectionAssert.AreEqual(new[] { 28, 2 }, state.avatar.backpack);
+            CollectionAssert.AreEqual(new[] { 28, 2, 0, 0, 0, 0, 0 }, state.avatar.backpack);
             Assert.AreEqual(1, state.piles.Count);
             Assert.AreEqual((new Vector2Int(2, Top + 1), 1, 1), (state.piles[0].cell, state.piles[0].resource, state.piles[0].amount),
                 "остаток упал в яму под блоком и лежит");
@@ -95,7 +95,7 @@ namespace DeepFrontier.Tests
 
             state.avatar.backpack[0] = 0;
             Hold(state, avatar, new Vector2(10, 0));
-            CollectionAssert.AreEqual(new[] { 0, 3 }, state.avatar.backpack, "подобрал касанием");
+            CollectionAssert.AreEqual(new[] { 0, 3, 0, 0, 0, 0, 0 }, state.avatar.backpack, "подобрал касанием");
             Assert.IsEmpty(state.piles);
         }
 

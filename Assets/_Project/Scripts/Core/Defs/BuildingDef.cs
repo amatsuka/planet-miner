@@ -29,7 +29,17 @@ namespace DeepFrontier.Core
     [Serializable]
     public sealed class BuildingLevel
     {
-        public Stat[] effects; // только то, что меняется от уровня к уровню
+        public Cost[] cost;     // пусто — только стартовое (GDD §5)
+        public float buildTime; // с
+        public float power;     // ⚡: плюс — выработка, минус — потребление (GDD §4)
+        public Stat[] effects;  // только то, что меняется от уровня к уровню
+    }
+
+    [Serializable]
+    public struct Cost
+    {
+        public ResourceDef resource;
+        public int amount;
     }
 
     /// <summary>Именованное число дефа: эффекты технологий потом бьют по этим id (GDD §14).</summary>

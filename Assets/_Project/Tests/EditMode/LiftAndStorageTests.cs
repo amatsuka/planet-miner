@@ -114,8 +114,8 @@ namespace DeepFrontier.Tests
             Run(state, sim, 4, Vector2.zero, new Vector2(storage.position.x, storage.position.z));
 
             Assert.AreEqual(storage.position.z - storage.building.pad.y / 2 - 0.8f, state.avatar.pos.y, 0.001f, "упёрся в площадку");
-            CollectionAssert.AreEqual(new[] { 150, 110 }, state.storage);
-            CollectionAssert.AreEqual(new[] { 10, 0 }, state.avatar.backpack);
+            CollectionAssert.AreEqual(new[] { 150, 110, 0, 0, 0, 0, 0 }, state.storage);
+            CollectionAssert.AreEqual(new[] { 10, 0, 0, 0, 0, 0, 0 }, state.avatar.backpack);
         }
 
         [Test]

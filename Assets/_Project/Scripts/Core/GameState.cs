@@ -15,14 +15,12 @@ namespace DeepFrontier.Core
         public AvatarState avatar;
         public List<Pile> piles; // руда на полу шахты
 
-        /// <summary>Новая партия. M1: построены все участки, стартовый набор GDD §5 — со стройкой (M3).</summary>
+        /// <summary>Новая партия: стартовый набор зданий GDD §5 — по `Plot.start`.</summary>
         public static GameState New(PlanetDef planet, int seed)
         {
-            var plots = new int[planet.plots.Length];
-            Array.Fill(plots, 1);
             var state = new GameState
             {
-                plots = plots,
+                plots = Array.ConvertAll(planet.plots, p => p.start),
                 storage = Array.ConvertAll(planet.resources, r => r.start),
                 avatar = new AvatarState // на базе у устья, как после подъёма (GDD §2)
                 {

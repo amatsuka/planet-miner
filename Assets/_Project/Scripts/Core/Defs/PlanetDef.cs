@@ -44,5 +44,7 @@ namespace DeepFrontier.Core
     {
         public BuildingDef building;
         public Vector3 position; // корень префаба — центр bounds здания на земле
+        public int unlock;       // уровень ЦК, с которого участок открыт (GDD §5)
+        public int start;        // уровень здания в начале партии, 0 — пусто
     }
 }

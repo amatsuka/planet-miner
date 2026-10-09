@@ -52,8 +52,9 @@ namespace DeepFrontier.Game
                 shownStorage = (int[])state.storage.Clone();
                 var plot = planet.Storage;
                 int capacity = (int)plot.building.Stat("capacity", state.Level(planet, plot));
-                storage.text = string.Join("   ", planet.resources.Select((r, i) =>
-                    $"{(string)Texts.Resource(r.id)} {shownStorage[i]}/{capacity}"));
+                storage.text = string.Join("   ", planet.resources // запас больше нуля или стартовый
+                    .Select((r, i) => (r, i)).Where(x => shownStorage[x.i] > 0 || x.r.start > 0)
+                    .Select(x => $"{(string)Texts.Resource(x.r.id)} {shownStorage[x.i]}/{capacity}"));
             }
         }
     }

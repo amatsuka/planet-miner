@@ -17,12 +17,31 @@ MonoBehaviour:
   pad: {x: 13, y: 8.2}
   stats: []
   levels:
-  - effects:
+  - cost: []
+    buildTime: 0
+    power: 0
+    effects:
     - id: capacity
       value: 150
-  - effects:
+  - cost:
+    - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
+      amount: 50
+    - resource: {fileID: 11400000, guid: d5eefe3e0ccaa4081bb2288087e0bca5, type: 2}
+      amount: 20
+    buildTime: 20
+    power: 0
+    effects:
     - id: capacity
       value: 300
-  - effects:
+  - cost:
+    - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
+      amount: 90
+    - resource: {fileID: 11400000, guid: 406254ab57ab445b897f9069a7c53328, type: 2}
+      amount: 20
+    - resource: {fileID: 11400000, guid: 845ecf536a5b6466ab354c4f118b7f5d, type: 2}
+      amount: 10
+    buildTime: 45
+    power: 0
+    effects:
     - id: capacity
       value: 600
