@@ -14,6 +14,8 @@ namespace DeepFrontier.Core
         public Plot[] plots;                // фиксированные участки базы (GDD §5)
         public AvatarDef avatar;
         public float baseMargin; // край базы: столько от площадок крайних участков, м
+        public float layTime;     // закладка стройки у участка, с (GDD §5)
+        public float turretFloor; // K турелей при дефиците энергии не ниже этого (GDD §4)
 
         // Шахта, в блоках (GDD §9).
         public int mineWidth;
@@ -25,6 +27,8 @@ namespace DeepFrontier.Core
         public Plot Lift => Array.Find(plots, p => p.building.id == "lift");
 
         public Plot Storage => Array.Find(plots, p => p.building.id == "storage");
+
+        public Plot CommandCenter => Array.Find(plots, p => p.building.id == "command_center");
 
         /// <summary>Левый столбец ствола лифта в шахте: ствол — shaftWidth столбцов по центру.</summary>
         public int ShaftLeft => (mineWidth - shaftWidth) / 2;

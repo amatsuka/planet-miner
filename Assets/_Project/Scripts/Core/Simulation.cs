@@ -9,6 +9,8 @@ namespace DeepFrontier.Core
         /// <summary>Ввод на следующие тики в координатах мира, где аватар; кладёт точка входа.</summary>
         public AvatarIntent intent;
 
+        public readonly Construction construction;
+
         readonly GameState state;
         readonly AvatarOnSurface onSurface;
         readonly AvatarInCage inCage;
@@ -21,6 +23,7 @@ namespace DeepFrontier.Core
             onSurface = new AvatarOnSurface(state, planet);
             inCage = new AvatarInCage(state, planet);
             inMine = new AvatarInMine(state, planet);
+            construction = new Construction(state, planet);
         }
 
         /// <summary>Прогоняет все целые тики, накопившиеся за dt; остаток уходит в следующий вызов.</summary>
@@ -46,6 +49,7 @@ namespace DeepFrontier.Core
                 case Place.Mine: inMine.Tick(intent); break;
             }
             if (state.avatar.place != place) intent = default; // курсор был в координатах прежнего мира
+            construction.Tick();
         }
     }
 }

@@ -12,6 +12,9 @@ namespace DeepFrontier.Core
         public int[,] hp;     // прочность блоков mine; пусто — 0
         public int[] storage; // склад по PlanetDef.resources
         public int[] plots;   // уровень здания на участке PlanetDef.plots[i], 0 — участок пуст
+        public int[] build;   // осталось тиков стройки на участке до уровня plots[i] + 1; 0 — не строится
+        public int laying = -1; // участок, у которого идёт закладка (GDD §5); −1 — нет
+        public int layTicks;    // сколько тиков она идёт
         public AvatarState avatar;
         public List<Pile> piles; // руда на полу шахты
 
@@ -21,6 +24,7 @@ namespace DeepFrontier.Core
             var state = new GameState
             {
                 plots = Array.ConvertAll(planet.plots, p => p.start),
+                build = new int[planet.plots.Length],
                 storage = Array.ConvertAll(planet.resources, r => r.start),
                 avatar = new AvatarState // на базе у устья, как после подъёма (GDD §2)
                 {

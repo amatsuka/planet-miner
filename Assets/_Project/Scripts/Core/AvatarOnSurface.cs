@@ -6,7 +6,9 @@ namespace DeepFrontier.Core
     /// <summary>
     /// Аватар на базе (GDD §2, §4, §8): идёт к курсору по земле, упирается в площадки зданий и край
     /// базы, у взведённого устья лифта садится в клеть, упёршись в склад — сдаёт рюкзак: каждый
-    /// ресурс до лимита. Координаты — x, z базы; коллизия — квадрат ширины аватара на поверхности.
+    /// ресурс до лимита. Площадка твёрдая у здания, у стройки и с закладки: стоявший на ней уходит
+    /// свободно, но обратно не войти. Координаты — x, z базы; коллизия — квадрат ширины аватара
+    /// на поверхности.
     /// </summary>
     public sealed class AvatarOnSurface
     {
@@ -23,7 +25,7 @@ namespace DeepFrontier.Core
             this.state = state;
             this.planet = planet;
             def = planet.avatar;
-            half = def.size.x * def.surfaceScale / 2;
+            half = Half(def);
 
             // Край базы — прямоугольник вокруг площадок всех участков с запасом.
             Rect all = Pad(planet.plots[0]);
@@ -59,7 +61,7 @@ namespace DeepFrontier.Core
             }
 
             var storage = planet.Storage;
-            if (state.Level(planet, storage) > 0 && Pad(storage).Overlaps(Box(half + Touch)))
+            if (state.Level(planet, storage) > 0 && Pad(storage).Overlaps(Box(a.pos, half + Touch)))
                 Deposit((int)storage.building.Stat("capacity", state.Level(planet, storage)));
         }
 
@@ -67,15 +69,26 @@ namespace DeepFrontier.Core
         void Move(int axis, float delta)
         {
             var a = state.avatar;
+            var before = Box(a.pos, half - Touch); // вплотную к площадке — ещё не на ней
             a.pos[axis] = Mathf.Clamp(a.pos[axis] + delta, area.min[axis], area.max[axis]);
             for (int i = 0; i < planet.plots.Length; i++)
             {
                 var plot = planet.plots[i];
-                if (state.plots[i] == 0 || plot.building.pad == Vector2.zero) continue;
+                if (!Solid(i) || plot.building.pad == Vector2.zero) continue;
                 var pad = Pad(plot);
-                if (pad.Overlaps(Box(half)))
+                if (pad.Overlaps(Box(a.pos, half)) && !pad.Overlaps(before))
                     a.pos[axis] = delta > 0 ? pad.min[axis] - half : pad.max[axis] + half;
             }
+        }
+
+        bool Solid(int plot) => state.plots[plot] > 0 || state.build[plot] > 0 || state.laying == plot;
+
+        /// <summary>Участок, у которого аватар (GDD §5): упёрся в площадку или стоит на ней; −1 — ни у какого.</summary>
+        public static int At(GameState state, PlanetDef planet)
+        {
+            if (state.avatar.place != Place.Surface) return -1;
+            var box = Box(state.avatar.pos, Half(planet.avatar) + Touch);
+            return Array.FindIndex(planet.plots, p => p.building.pad != Vector2.zero && Pad(p).Overlaps(box));
         }
 
         // Каждый ресурс — до лимита склада, не влезшее остаётся в рюкзаке (GDD §4).
@@ -90,7 +103,9 @@ namespace DeepFrontier.Core
             }
         }
 
-        Rect Box(float r) => new(state.avatar.pos - Vector2.one * r, Vector2.one * 2 * r);
+        static float Half(AvatarDef def) => def.size.x * def.surfaceScale / 2;
+
+        static Rect Box(Vector2 center, float r) => new(center - Vector2.one * r, Vector2.one * 2 * r);
 
         static Rect Pad(Plot plot) =>
             new(new Vector2(plot.position.x, plot.position.z) - plot.building.pad / 2, plot.building.pad);

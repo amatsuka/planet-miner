@@ -99,6 +99,8 @@ MonoBehaviour:
     start: 0
   avatar: {fileID: 11400000, guid: d7be0ab7bfc6c40afbb53f340a7f4669, type: 2}
   baseMargin: 4
+  layTime: 2
+  turretFloor: 0.8
   mineWidth: 32
   shaftWidth: 2
   chunkWidth: 16

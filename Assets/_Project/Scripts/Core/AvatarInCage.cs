@@ -44,7 +44,8 @@ namespace DeepFrontier.Core
                 float step = Lift(state, planet, "stationStep");
                 float stop = vertical < 0 ? 0 : vertical > 0 ? state.ShaftDepth(planet)
                     : (a.cageDir < 0 ? Mathf.Floor(a.cage / step) : Mathf.Ceil(a.cage / step)) * step;
-                a.cage = Mathf.MoveTowards(a.cage, stop, Lift(state, planet, "cageSpeed") * Simulation.Step);
+                float speed = Lift(state, planet, "cageSpeed") * Power.Of(state, planet).otherK; // GDD §4
+                a.cage = Mathf.MoveTowards(a.cage, stop, speed * Simulation.Step);
                 if (a.cage == 0 && a.cageDir < 0)
                 {
                     (a.place, a.cageDir, a.armed) = (Place.Surface, 0, false);

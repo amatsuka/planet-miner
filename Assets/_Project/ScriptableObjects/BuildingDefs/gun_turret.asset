@@ -15,6 +15,7 @@ MonoBehaviour:
   id: gun_turret
   prefab: {fileID: 3379337715130408628, guid: fa0da72c7e3834a1b8a14209c629a81d, type: 3}
   pad: {x: 5.4, y: 4.5}
+  turret: 1
   stats: []
   levels:
   - cost:
