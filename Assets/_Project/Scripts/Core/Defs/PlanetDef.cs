@@ -40,6 +40,8 @@ namespace DeepFrontier.Core
 
         public Plot Lab => Array.Find(plots, p => p.building.id == "lab");
 
+        public Plot DroneHub => Array.Find(plots, p => p.building.id == "drone_hub");
+
         /// <summary>Левый столбец ствола лифта в шахте: ствол — shaftWidth столбцов по центру.</summary>
         public int ShaftLeft => (mineWidth - shaftWidth) / 2;
 

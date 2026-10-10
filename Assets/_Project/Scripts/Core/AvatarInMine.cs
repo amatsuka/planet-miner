@@ -139,13 +139,7 @@ namespace DeepFrontier.Core
                 if (take < resource.perBlock)
                     state.piles.Add(new Pile { cell = c, resource = r, amount = resource.perBlock - take });
             }
-            // Под разбитым блоком могла открыться пустота — руда над ней падает до пола.
-            for (int i = 0; i < state.piles.Count; i++)
-            {
-                var p = state.piles[i];
-                while (!Solid(new Vector2Int(p.cell.x, p.cell.y + 1))) p.cell.y++;
-                state.piles[i] = p;
-            }
+            state.DropPiles();
         }
 
         // Руда на полу — в рюкзак касанием, сколько влезет.

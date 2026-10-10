@@ -61,7 +61,7 @@ namespace DeepFrontier.Core
             var backpack = state.avatar.backpack;
             Array.Clear(room, 0, room.Length);
             for (int i = 0; i < Working; i++)
-                room[Resource(state.lines[i].recipe, true)] += (int)Stat("inputBuffer") - state.lines[i].input;
+                room[Resource(state.lines[i].recipe, true)] += Room(i);
             int taken = 0, free = state.Free(planet);
             for (int r = 0; r < room.Length; r++)
             {
@@ -105,11 +105,15 @@ namespace DeepFrontier.Core
             }
         }
 
+        /// <summary>Сколько руды ещё примет вход линии.</summary>
+        public int Room(int line) => (int)Stat("inputBuffer") - state.lines[line].input;
+
         int Level => state.plots[smelter];
 
         float Stat(string stat) => planet.Smelter.building.Stat(stat, Level);
 
-        int Resource(int recipe, bool input) =>
+        /// <summary>Ресурс рецепта: руда входа или продукт выхода.</summary>
+        public int Resource(int recipe, bool input) =>
             Array.IndexOf(planet.resources, input ? planet.recipes[recipe].input.resource : planet.recipes[recipe].output.resource);
     }
 }

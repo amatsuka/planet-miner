@@ -28,6 +28,7 @@ namespace DeepFrontier.Core
         public float assemblyDone; // собрано секунд при K = 1
         public int[] cage;   // буфер грузовой клети внизу по PlanetDef.resources, общий объём — `lift.buffer` (GDD §5)
         public int[] crates; // поднятое клетью ждёт у устья ящиками
+        public float lifted; // клеть подняла долю единицы сверх целых
         // Метрики плейтеста (GDD §15).
         public int mineTicks;    // аватар не на базе
         public int deficitTicks; // выработка меньше потребления
@@ -93,6 +94,25 @@ namespace DeepFrontier.Core
             int free = Backpack(planet);
             foreach (int n in avatar.backpack) free -= n;
             return free;
+        }
+
+        /// <summary>Сколько ещё примет грузовая клеть: внизу и ящики у устья — один буфер (GDD §5).</summary>
+        public int CageFree(PlanetDef planet)
+        {
+            int free = (int)planet.Lift.building.Stat("buffer", Level(planet, planet.Lift));
+            for (int r = 0; r < cage.Length; r++) free -= cage[r] + crates[r];
+            return free;
+        }
+
+        /// <summary>Под разбитым блоком могла открыться пустота — руда над ней падает до пола.</summary>
+        public void DropPiles()
+        {
+            for (int i = 0; i < piles.Count; i++)
+            {
+                var p = piles[i];
+                while (p.cell.y + 1 < mine.GetLength(1) && mine[p.cell.x, p.cell.y + 1] == Block.Empty) p.cell.y++;
+                piles[i] = p;
+            }
         }
 
         /// <summary>
@@ -182,14 +202,31 @@ namespace DeepFrontier.Core
         public float progress; // секунд партии при скорости ×1
     }
 
-    /// <summary>Юнит Дрон-хаба (GDD §6): модель и у шахтёра — назначение из меню хаба.</summary>
+    /// <summary>Юнит Дрон-хаба (GDD §6): модель; у шахтёра — назначение из меню хаба и блок, у грузового — рейс.</summary>
     public sealed class Unit
     {
         public int def;   // индекс в PlanetDef.units
         public int mk;    // 1…
         public int level; // шахтёр: индекс в PlanetDef.depthLevels
         public int ore;   // шахтёр: индекс в PlanetDef.resources
+        public Vector2Int cell = new(-1, -1); // шахтёр: блок, который бурит; (−1, −1) — нет
+        public float progress; // шахтёр: секунд на этом блоке при K = 1
+        public Vector2 pos;    // грузовой: x, z базы
+        public Trip trip;      // грузовой
     }
+
+    /// <summary>Рейс грузового дрона (GDD §6): один ресурс от from к to; amount 0 — рейса нет, летит в хаб.</summary>
+    public struct Trip
+    {
+        public Spot from, to;
+        public int line;     // линия плавильни, если from или to — она
+        public int resource; // индекс в PlanetDef.resources
+        public int amount;   // не взял — сколько заявлено, взял — сколько везёт
+        public bool loaded;
+    }
+
+    /// <summary>Точки рейсов грузовых дронов на базе.</summary>
+    public enum Spot : byte { Hub, Crates, Storage, Smelter }
 
     /// <summary>Блок шахты. Руды — свои значения: их прочность и ресурс — в OreDef уровня.</summary>
     public enum Block : byte { Empty, Rock, Boulder, Iron, Copper }

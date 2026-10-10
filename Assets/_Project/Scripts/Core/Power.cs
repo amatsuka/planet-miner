@@ -4,7 +4,8 @@ namespace DeepFrontier.Core
 {
     /// <summary>
     /// Энергия базы (GDD §4): поток, а не запас — выработка против потребления зданий на участках
-    /// по их нынешнему уровню и технологиям, так что на апгрейде здание ест на прежнем. При дефиците турели берут
+    /// по их нынешнему уровню и технологиям, так что на апгрейде здание ест на прежнем; хаб ещё +1 за дрон
+    /// в подземелье (`UnitDef.power`). При дефиците турели берут
     /// не меньше turretFloor своей потребности, остальные потребители делят то, что осталось.
     /// </summary>
     public readonly struct Power
@@ -24,6 +25,8 @@ namespace DeepFrontier.Core
                 else if (building.turret) turrets -= power;
                 else others -= power;
             }
+            foreach (var unit in state.units) // в M5 все шахтёры в подземелье; «выбит» и в хабе — M6
+                others -= planet.units[unit.def].power;
             return new Power(generation, turrets, others, planet.turretFloor);
         }
 

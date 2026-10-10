@@ -10,6 +10,7 @@ namespace DeepFrontier.Core
         public AvatarIntent intent;
 
         public readonly Construction construction;
+        public readonly Hub hub;
         public readonly Smelting smelting;
         public readonly Research research;
         public readonly Metrics metrics;
@@ -18,6 +19,9 @@ namespace DeepFrontier.Core
         readonly AvatarOnSurface onSurface;
         readonly AvatarInCage inCage;
         readonly AvatarInMine inMine;
+        readonly Miners miners;
+        readonly LiftCargo liftCargo;
+        readonly CargoDrones cargoDrones;
         double pending;
 
         public Simulation(GameState state, PlanetDef planet)
@@ -27,7 +31,11 @@ namespace DeepFrontier.Core
             inCage = new AvatarInCage(state, planet);
             inMine = new AvatarInMine(state, planet);
             construction = new Construction(state, planet);
+            hub = new Hub(state, planet);
+            miners = new Miners(state, planet);
+            liftCargo = new LiftCargo(state, planet);
             smelting = new Smelting(state, planet);
+            cargoDrones = new CargoDrones(state, planet, smelting);
             research = new Research(state, planet);
             metrics = new Metrics(state, planet);
         }
@@ -56,6 +64,10 @@ namespace DeepFrontier.Core
             }
             if (state.avatar.place != place) intent = default; // курсор был в координатах прежнего мира
             construction.Tick();
+            hub.Tick();
+            miners.Tick();
+            liftCargo.Tick();
+            cargoDrones.Tick();
             smelting.Tick();
             research.Tick();
             metrics.Tick();
