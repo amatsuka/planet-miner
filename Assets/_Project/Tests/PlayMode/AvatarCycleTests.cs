@@ -5,6 +5,7 @@ using System.Linq;
 using DeepFrontier.Core;
 using DeepFrontier.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -120,13 +121,7 @@ namespace DeepFrontier.Tests
 
             var stored = (int[])state.storage.Clone();
             var standing = state.avatar.pos;
-            var rect = (RectTransform)button.transform;
-            Set(mouse.position, RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)));
-            yield return null;
-            Press(mouse.leftButton);
-            yield return null;
-            Release(mouse.leftButton);
-            yield return null;
+            yield return Click(button);
             Assert.AreEqual(smelter, state.laying, "кнопка начала закладку");
             Assert.AreEqual(standing, state.avatar.pos, "нажатие над меню не ведёт аватара");
 
@@ -146,9 +141,120 @@ namespace DeepFrontier.Tests
             Assert.AreEqual(built + 1, surface.Buildings.Count(), "здание на участке");
         }
 
+        // Готово когда (M4): у лаборатории — окно дерева, карточка «Бур II», старт → цена списана, изучение
+        // идёт → бур берёт базальт L2 под дном ствола Лифта 1. Лаборатория построена сразу — стройку проверяет M3.
+        [UnityTest]
+        public IEnumerator ResearchDrill2AndDrillBelowShaft()
+        {
+            yield return SceneManager.LoadSceneAsync("MarsBase");
+            var session = Object.FindAnyObjectByType<GameSession>();
+            var transition = Object.FindAnyObjectByType<WorldTransition>();
+            var mine = Object.FindAnyObjectByType<MineView>();
+            var (state, planet) = (session.State, session.Planet);
+            var a = state.avatar;
+            int lab = Array.IndexOf(planet.plots, planet.Lab), drill2 = Array.FindIndex(planet.techs, t => t.id == "drill_2");
+            state.plots[lab] = 1;
+            int depth = state.ShaftDepth(planet);
+            Assert.AreEqual(depth, state.DrillDepth(planet), "без Бура II базальт L2 не бурится");
+
+            yield return Hold(() => planet.Lab.position, () => AvatarOnSurface.At(state, planet) == lab, 5);
+            yield return null; // панель увидела лабораторию
+            yield return Click(UiButton("LabMenu", "Button"));
+            yield return Click(Buttons().Single(b => b.transform.Find("Name")?.GetComponent<TMP_Text>().text == (string)Texts.TechName("drill_2")));
+            yield return null; // деталь показала выбранную
+            var stored = (int[])state.storage.Clone();
+            var start = UiButton("Detail", "Start");
+            yield return Click(start);
+            Assert.AreEqual(drill2, state.research, "старт кнопкой, без закладки: " + start.GetComponentInChildren<TMP_Text>().text);
+            foreach (var c in planet.techs[drill2].cost)
+            {
+                int r = Array.IndexOf(planet.resources, c.resource);
+                Assert.AreEqual(stored[r] - c.amount, state.storage[r], c.resource.id);
+            }
+
+            float seconds = new Research(state, planet).Seconds(drill2) / Power.Of(state, planet).otherK;
+            for (float t = 0; !state.researched[drill2]; t += Frame, Assert.Less(t, seconds + 0.1f, "изучение"))
+                yield return null;
+            Assert.Greater(state.DrillDepth(planet), depth, "Лифт 1 + Бур II → L2");
+
+            // Окно — крестом: оно закрывает пол-экрана, нажатие в нём аватара не ведёт.
+            yield return Click(UiButton("TechWindow", "Close"));
+            Assert.IsNull(GameObject.Find("TechWindow"), "окно закрыто");
+
+            // Вниз к дну ствола и вбок в проём нижней станции; под ним — базальт L2. Устье на экране — под панелью
+            // лаборатории: сначала отойти вверх по кадру, панели гаснут.
+            yield return Hold(() => planet.Lab.position + new Vector3(-6, 0, 6), () => AvatarOnSurface.At(state, planet) < 0, 2);
+            yield return Hold(() => planet.Lift.position, () => transition.Playing, 5);
+            yield return Transit(transition, state, 1.5f);
+            float shaft = planet.ShaftLeft + planet.shaftWidth / 2f;
+            yield return Hold(() => mine.ToWorld(new Vector2(shaft, a.cage + 5)), () => a.cage == depth, 10);
+            yield return null; // отпустил — клеть на станции
+            var basalt = new Vector2Int(planet.ShaftLeft - 1, depth);
+            state.mine[basalt.x, basalt.y] = Block.Rock;
+            state.hp[basalt.x, basalt.y] = planet.LevelAt(depth).Hp(Block.Rock);
+            yield return Hold(() => mine.ToWorld(new Vector2(basalt.x + 0.5f, depth - 0.5f)), () => a.place == Place.Mine, 2);
+            yield return Hold(() => mine.ToWorld(new Vector2(basalt.x + 0.5f, depth + 3)), () => state.mine[basalt.x, basalt.y] == Block.Empty, 3);
+        }
+
+        // Готово когда (M4): у склада кнопка «Взять руду для плавильни» → рюкзак с железом → у плавильни руда
+        // во вход, сталь в рюкзак → на склад. Плавильня построена сразу — стройку проверяет M3.
+        [UnityTest]
+        public IEnumerator OreToSmelterSteelToStorage()
+        {
+            yield return SceneManager.LoadSceneAsync("MarsBase");
+            var session = Object.FindAnyObjectByType<GameSession>();
+            var (state, planet) = (session.State, session.Planet);
+            var a = state.avatar;
+            int smelter = Array.IndexOf(planet.plots, planet.Smelter), storage = Array.IndexOf(planet.plots, planet.Storage);
+            state.plots[smelter] = 1;
+            var recipe = planet.recipes[state.lines[0].recipe];
+            int ore = Array.IndexOf(planet.resources, recipe.input.resource), steel = Array.IndexOf(planet.resources, recipe.output.resource);
+            int buffer = (int)planet.Smelter.building.Stat("inputBuffer", 1);
+
+            yield return Hold(() => planet.Storage.position, () => AvatarOnSurface.At(state, planet) == storage, 5);
+            yield return null; // меню увидело склад
+            int stored = state.storage[ore];
+            yield return Click(UiButton("FetchMenu", "Button"));
+            Assert.AreEqual(buffer, a.backpack[ore], "руды — сколько примет вход линии");
+            Assert.AreEqual(stored - buffer, state.storage[ore]);
+
+            yield return Hold(() => planet.Smelter.position, () => AvatarOnSurface.At(state, planet) == smelter, 5);
+            Assert.AreEqual(0, a.backpack[ore], "руда сдана во вход");
+            Assert.AreEqual(buffer, state.lines[0].input);
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("SmelterMenu"), "у плавильни — её меню");
+
+            float batch = recipe.time / (planet.Smelter.building.Stat("speed", 1) * Power.Of(state, planet).otherK);
+            for (float t = 0; a.backpack[steel] == 0; t += Frame, Assert.Less(t, batch + 0.1f, "партия"))
+                yield return null;
+
+            int carried = a.backpack[steel];
+            yield return Hold(() => planet.Storage.position, () => state.storage[steel] > 0, 5);
+            Assert.AreEqual(carried, state.storage[steel], "сталь на складе");
+        }
+
+        // Нажатие мышью по кнопке интерфейса.
+        IEnumerator Click(Button button)
+        {
+            Canvas.ForceUpdateCanvases(); // окно, открытое этим кадром, ещё не разложено
+            var rect = (RectTransform)button.transform;
+            Set(mouse.position, RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)));
+            yield return null;
+            Press(mouse.leftButton);
+            yield return null;
+            Release(mouse.leftButton);
+            yield return null;
+        }
+
+        static Button[] Buttons() => Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+
+        // Видимая кнопка по имени и родителю: панель вида показана, кнопка в ней.
+        static Button UiButton(string parent, string name) => Buttons().Single(b => b.name == name && b.transform.parent.name == parent);
+
         // Держит левую кнопку на точке мира, пока не done; точка пересчитывается в экран каждый кадр — камера едет.
         IEnumerator Hold(Func<Vector3> world, Func<bool> done, float seconds)
         {
+            Set(mouse.position, (Vector2)Camera.main.WorldToScreenPoint(world())); // нажатие над кнопкой прошлого клика аватар не ведёт
             Press(mouse.leftButton);
             for (float t = 0; !done(); t += Frame)
             {

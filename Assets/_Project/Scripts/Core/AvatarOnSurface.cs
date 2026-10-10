@@ -13,6 +13,7 @@ namespace DeepFrontier.Core
     public sealed class AvatarOnSurface
     {
         const float Touch = 0.01f; // касание площадки, м
+        const float Eps = 1e-4f;   // вплотную с ошибкой округления — ещё не пересечение: иначе шаг вдоль края перебрасывает в угол
 
         readonly GameState state;
         readonly PlanetDef planet;
@@ -79,7 +80,7 @@ namespace DeepFrontier.Core
                 var plot = planet.plots[i];
                 if (!Solid(i) || plot.building.pad == Vector2.zero) continue;
                 var pad = Pad(plot);
-                if (pad.Overlaps(Box(a.pos, half)) && !pad.Overlaps(before))
+                if (pad.Overlaps(Box(a.pos, half - Eps)) && !pad.Overlaps(before))
                     a.pos[axis] = delta > 0 ? pad.min[axis] - half : pad.max[axis] + half;
             }
         }

@@ -119,6 +119,19 @@ namespace DeepFrontier.Tests
         }
 
         [Test]
+        public void SlidesAlongPadItLeansOn() // вплотную к площадке — не на ней: шаг вдоль края не перебрасывает за площадку
+        {
+            var (state, sim) = New();
+            var storage = Mars.Storage;
+            Run(state, sim, 4, Vector2.zero, new Vector2(storage.position.x, storage.position.z));
+            var leaning = state.avatar.pos;
+            Assert.AreEqual(storage.position.x, leaning.x, 0.2f, "доехал вдоль края под курсор, а не в угол площадки");
+            Run(state, sim, 0.2f, Vector2.zero, new Vector2(leaning.x - 100, storage.position.z));
+            Assert.Less(state.avatar.pos.x, leaning.x, "скользит влево");
+            Assert.AreEqual(leaning.y, state.avatar.pos.y, 0.001f, "прижат к низу площадки");
+        }
+
+        [Test]
         public void SurfaceWalksAtSpeedUntilBaseEdge() // GDD §8: поверхность 6 м/с
         {
             var (state, sim) = New();
