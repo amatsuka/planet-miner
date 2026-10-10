@@ -6,7 +6,7 @@ namespace DeepFrontier.Core
     /// <summary>
     /// Аватар на базе (GDD §2, §4, §8): идёт к курсору по земле, упирается в площадки зданий и край
     /// базы, у взведённого устья лифта садится в клеть, упёршись в склад — сдаёт рюкзак: каждый
-    /// ресурс до лимита. Площадка твёрдая у здания, у стройки и с закладки: стоявший на ней уходит
+    /// ресурс до лимита; взял руду для плавильни — не сдаёт, пока не отошёл. Площадка твёрдая у здания, у стройки и с закладки: стоявший на ней уходит
     /// свободно, но обратно не войти. Координаты — x, z базы; коллизия — квадрат ширины аватара
     /// на поверхности.
     /// </summary>
@@ -62,7 +62,10 @@ namespace DeepFrontier.Core
 
             var storage = planet.Storage;
             if (state.Level(planet, storage) > 0 && Pad(storage).Overlaps(Box(a.pos, half + Touch)))
-                Deposit((int)storage.building.Stat("capacity", state.Level(planet, storage)));
+            {
+                if (!a.fetched) Deposit((int)storage.building.Stat("capacity", state.Level(planet, storage)));
+            }
+            else a.fetched = false;
         }
 
         // Шаг меньше любой площадки, поэтому насквозь не пройти: упёрся — встаёт вплотную.

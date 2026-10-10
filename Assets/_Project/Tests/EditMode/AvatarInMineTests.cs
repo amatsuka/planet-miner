@@ -117,24 +117,14 @@ namespace DeepFrontier.Tests
             Assert.That(floor - top, Is.InRange(4f, 4.45f), "от одной стены — один отскок за прыжок");
         }
 
-        [TestCase(20, false), TestCase(30, true)]
-        public void ShaftBottomStopsDrillAcrossMine(int liftDepth, bool drilled) // GDD §9
+        [TestCase(false, false), TestCase(true, true)]
+        public void DrillTakesLevelBelowShaftOnlyWhenHardEnough(bool drill2, bool drilled) // GDD §9: Лифт 1 + Бур II → L2
         {
-            var planet = Object.Instantiate(MineAssemblerTests.Mars);
-            var lift = planet.Lift;
-            lift.building = Object.Instantiate(lift.building);
-            lift.building.levels[0].effects[0].value = liftDepth;
-            try
-            {
-                var (state, avatar) = Room(planet, "A", "#"); // пол — ряд 21: ниже дна ствола 20 м, выше 30 м
-                for (int i = 0; i < Simulation.Rate; i++) Hold(state, avatar, new Vector2(0, 10));
-                Assert.AreEqual(drilled, state.mine[0, Top + 1] == Block.Empty);
-            }
-            finally
-            {
-                Object.DestroyImmediate(lift.building);
-                Object.DestroyImmediate(planet);
-            }
+            var mars = MineAssemblerTests.Mars;
+            var (state, avatar) = Room("", "", "", "", "", "", "", "", "", "A", "#"); // пол — ряд 30, первый ряд L2 под дном ствола
+            state.researched[System.Array.FindIndex(mars.techs, t => t.id == "drill_2")] = drill2;
+            for (int i = 0; i < Simulation.Rate; i++) Hold(state, avatar, new Vector2(0, 10));
+            Assert.AreEqual(drilled, state.mine[0, 30] == Block.Empty);
         }
     }
 }

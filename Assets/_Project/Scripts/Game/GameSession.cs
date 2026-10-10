@@ -30,6 +30,7 @@ namespace DeepFrontier.Game
         {
             state = GameState.New(planet, System.Environment.TickCount);
             simulation = new Simulation(state, planet);
+            simulation.metrics.Logged += Debug.Log;
             surface.Bind(state, planet);
             mine.Bind(state, planet);
             avatar.Bind(state, planet, mine, transition);

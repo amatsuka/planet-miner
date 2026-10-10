@@ -36,7 +36,7 @@ namespace DeepFrontier.Core
                 top += level.chunkRows * ch;
             }
 
-            DigShaft(mine, planet, shaftDepth);
+            DigShaft(mine, planet, 0, shaftDepth, true);
 
             top = 0;
             foreach (var level in planet.depthLevels)
@@ -74,17 +74,22 @@ namespace DeepFrontier.Core
                     };
         }
 
-        // Ствол (GDD §9): внутри пусто до глубины лифта, стенки — порода; у станции проём в обеих
-        // стенках — ряд над её полом, где стоит аватар, приехавший на клети. Станция 0 — поверхность.
-        static void DigShaft(Block[,] mine, PlanetDef planet, int depth)
+        /// <summary>
+        /// Ствол (GDD §9) с глубины from до depth: внутри пусто; у станции проём в обеих стенках — ряд
+        /// над её полом, где стоит аватар, приехавший на клети. Станция 0 — поверхность. Стенки между
+        /// проёмами при сборке (walls) — порода; при углублении — как есть: пробитая стенка тоже вход
+        /// в клеть (GDD §5), а залить породой место, где стоит аватар, нельзя.
+        /// </summary>
+        public static void DigShaft(Block[,] mine, PlanetDef planet, int from, int depth, bool walls)
         {
             int step = (int)planet.Lift.building.Stat("stationStep", 0);
             int left = planet.ShaftLeft - 1, right = left + planet.shaftWidth + 1;
-            for (int y = 0; y < depth; y++)
+            for (int y = from; y < depth; y++)
             {
                 for (int x = left + 1; x < right; x++)
                     mine[x, y] = Block.Empty;
-                mine[left, y] = mine[right, y] = (y + 1) % step == 0 ? Block.Empty : Block.Rock;
+                bool door = (y + 1) % step == 0;
+                if (door || walls) mine[left, y] = mine[right, y] = door ? Block.Empty : Block.Rock;
             }
         }
 

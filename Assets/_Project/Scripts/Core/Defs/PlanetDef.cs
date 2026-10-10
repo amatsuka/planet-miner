@@ -35,6 +35,8 @@ namespace DeepFrontier.Core
 
         public Plot Smelter => Array.Find(plots, p => p.building.id == "smelter");
 
+        public Plot Lab => Array.Find(plots, p => p.building.id == "lab");
+
         /// <summary>Левый столбец ствола лифта в шахте: ствол — shaftWidth столбцов по центру.</summary>
         public int ShaftLeft => (mineWidth - shaftWidth) / 2;
 

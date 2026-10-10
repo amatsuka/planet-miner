@@ -1,12 +1,30 @@
+using System.Collections.Generic;
 using System.Linq;
 using DeepFrontier.Core;
 using NUnit.Framework;
+using UnityEngine;
+using static DeepFrontier.Tests.PowerAndConstructionTests;
+using Refusal = DeepFrontier.Core.Research.Refusal;
 
 namespace DeepFrontier.Tests
 {
     public class ResearchAndSmeltingTests
     {
+        static PlanetDef Mars => MineAssemblerTests.Mars;
+
         static TechDef Tech(string id) => MineAssemblerTests.Mars.techs.Single(t => t.id == id);
+
+        static int TechIndex(string id) => System.Array.IndexOf(Mars.techs, Tech(id));
+
+        // База с избытком энергии: все места ветряков — ур. 3, K = 1.
+        static (GameState, Simulation) Powered()
+        {
+            var (state, sim) = New();
+            for (int i = 0; i < Mars.plots.Length; i++)
+                if (Mars.plots[i].building.id == "wind_turbine") state.plots[i] = 3;
+            Assert.AreEqual(1f, Power.Of(state, Mars).otherK);
+            return (state, sim);
+        }
 
         static string Costs(Cost[] cost) => string.Join(", ", cost.Select(c => $"{c.resource.id} {c.amount}"));
 
@@ -130,6 +148,193 @@ namespace DeepFrontier.Tests
             CollectionAssert.AreEqual(new[] { 0, 1 }, state.lines.Select(l => l.recipe)); // сталь, кабель
             Assert.IsTrue(state.lines.All(l => l.input == 0 && l.output == 0 && l.progress == 0));
             Assert.AreEqual(0, state.Level(mars, mars.Smelter), "плавильни на старте нет");
+        }
+
+        [Test]
+        public void LineSmeltsRecipeAndStopsWhenOutputFull() // GDD §3: 2 Fe → 1 Ст за 3 с, выход 10
+        {
+            var (state, sim) = Powered();
+            state.plots[Plot("smelter")] = 1;
+            (state.lines[0].input, state.lines[0].output) = (20, 8);
+            state.lines[1].input = 20;
+
+            Run(sim, 4);
+            Assert.AreEqual((18, 9), (state.lines[0].input, state.lines[0].output));
+            Run(sim, 3);
+            Assert.AreEqual((16, 10), (state.lines[0].input, state.lines[0].output));
+            Run(sim, 30);
+            Assert.AreEqual((16, 10), (state.lines[0].input, state.lines[0].output), "выход полон — линия стоит");
+            Assert.AreEqual((20, 0), (state.lines[1].input, state.lines[1].output), "у плавильни 1 одна линия");
+        }
+
+        [Test]
+        public void SmeltingAndResearchSlowDownWithDeficit() // GDD §4: × K остальных
+        {
+            var (state, sim) = New();
+            for (int i = 0; i < Mars.plots.Length; i++)
+                if (Mars.plots[i].unlock == 1) state.plots[i] = 1; // 19 ⚡ против 20 — K 0.95
+            state.lines[0].input = 20;
+            state.research = TechIndex("drill_2");
+
+            Run(sim, 1);
+            Assert.AreEqual(0.95f, state.lines[0].progress, 0.001f);
+            Assert.AreEqual(0.95f, state.researchDone, 0.001f);
+        }
+
+        [Test]
+        public void AvatarFeedsSmelterAndTakesProduct() // GDD §3
+        {
+            var (state, sim) = Powered();
+            int smelter = Plot("smelter"), fe = Resource("iron_ore"), cu = Resource("copper_ore");
+            state.plots[smelter] = 1;
+            (state.lines[0].input, state.lines[0].output) = (5, 3);
+            (state.avatar.backpack[fe], state.avatar.backpack[cu]) = (25, 5);
+            StandAt(state, smelter);
+
+            Run(sim, Simulation.Step);
+            Assert.AreEqual((20, 0), (state.lines[0].input, state.lines[0].output));
+            Assert.AreEqual((10, 5, 3), (state.avatar.backpack[fe], state.avatar.backpack[cu], state.avatar.backpack[Resource("steel")]),
+                "медь — для второй линии, она с плавильни 2");
+        }
+
+        [Test]
+        public void StorageButtonTakesOreForLinesAndHoldsItUntilAvatarLeaves() // GDD §3
+        {
+            var (state, sim) = Powered();
+            int storage = Plot("storage"), fe = Resource("iron_ore"), cu = Resource("copper_ore");
+            var backpack = state.avatar.backpack;
+            state.plots[Plot("smelter")] = 2; // линии: сталь и кабель
+            state.lines[1].input = 15;
+            state.storage[cu] = 10;
+            Assert.IsFalse(sim.smelting.Fetch(), "не у склада");
+
+            StandAt(state, storage);
+            Assert.IsTrue(sim.smelting.Fetch());
+            Assert.AreEqual((20, 5), (backpack[fe], backpack[cu]), "сколько примут входы");
+            Assert.AreEqual((70, 5), (state.storage[fe], state.storage[cu]));
+            Run(sim, 1);
+            Assert.AreEqual(20, backpack[fe], "взятое не сдаётся, пока аватар у склада");
+            Assert.IsFalse(sim.smelting.Fetch(), "входы уже покрыты");
+
+            state.avatar.pos -= new Vector2(1, 0);
+            Run(sim, Simulation.Step);
+            StandAt(state, storage);
+            Run(sim, Simulation.Step);
+            Assert.AreEqual((0, 0), (backpack[fe], backpack[cu]), "отошёл и вернулся — сдал");
+        }
+
+        [Test]
+        public void SwitchingRecipeBurnsLineContents() // решение 10.10.2026
+        {
+            var (state, sim) = Powered();
+            int smelter = Plot("smelter");
+            state.plots[smelter] = 1;
+            state.lines[0] = new Line { recipe = 0, input = 7, output = 3, progress = 1 };
+            Assert.IsFalse(sim.smelting.Assign(0, 1), "не у плавильни");
+
+            StandAt(state, smelter);
+            Assert.IsFalse(sim.smelting.Assign(1, 0), "вторая линия — с плавильни 2");
+            Assert.IsTrue(sim.smelting.Assign(0, 1));
+            Assert.AreEqual(new Line { recipe = 1 }, state.lines[0]);
+        }
+
+        [Test]
+        public void TierNeedsLabLevelAndTwoOfPreviousTier() // GDD §12
+        {
+            var (state, sim) = Powered();
+            int lab = Plot("lab"), jetpack = TechIndex("jetpack");
+            Assert.AreEqual(Refusal.Lab, sim.research.Check(TechIndex("drill_2")), "нет лаборатории");
+            state.plots[lab] = 1;
+            Assert.AreEqual(Refusal.None, sim.research.Check(TechIndex("drill_2")));
+            Assert.AreEqual(Refusal.Lab, sim.research.Check(jetpack), "T2 — с лаборатории 2");
+
+            state.plots[lab] = 2;
+            state.researched[TechIndex("backpack")] = true;
+            Assert.AreEqual(Refusal.Tier, sim.research.Check(jetpack), "одной T1 мало");
+            state.researched[TechIndex("suit")] = true; // две из разных веток
+            Assert.AreEqual(Refusal.Cost, sim.research.Check(jetpack));
+            Assert.AreEqual(Refusal.Requires, sim.research.Check(TechIndex("drill_3")), "Бур III — после Бура II");
+            Assert.AreEqual(Refusal.Done, sim.research.Check(TechIndex("suit")));
+        }
+
+        [Test]
+        public void ResearchChargesOnStartRunsOneAtATimeAndAppliesModifiers() // GDD §12: Бур II — 12 Кам, 18 Fe, 30 с
+        {
+            var (state, sim) = Powered();
+            int lab = Plot("lab"), drill = TechIndex("drill_2"), stone = Resource("stone"), fe = Resource("iron_ore");
+            state.plots[lab] = 1;
+            var before = (state.storage[stone], state.storage[fe]);
+            Assert.IsFalse(sim.research.Start(drill), "не у лаборатории");
+
+            StandAt(state, lab);
+            Assert.IsTrue(sim.research.Start(drill));
+            Assert.AreEqual((before.Item1 - 12, before.Item2 - 18), (state.storage[stone], state.storage[fe]));
+            Assert.AreEqual(Refusal.Busy, sim.research.Check(TechIndex("backpack")));
+            Run(sim, 29.9f);
+            Assert.IsFalse(state.researched[drill]);
+            Run(sim, 0.2f);
+            Assert.IsTrue(state.researched[drill]);
+            Assert.AreEqual(-1, state.research);
+            Assert.AreEqual(8f, state.Modified(Mars, "avatar", "drillRate", Mars.avatar.drillRate));
+            Assert.AreEqual(2f, state.DrillHardness(Mars));
+        }
+
+        [Test]
+        public void ModifiersHitAvatarAndBuildingPower() // GDD §8: рюкзак 45; GDD §4: ветряки +25%
+        {
+            var (state, _) = New();
+            float generation = Power.Of(state, Mars).generation;
+            state.researched[TechIndex("backpack")] = state.researched[TechIndex("aerodynamics")] = true;
+            Assert.AreEqual(45, state.Backpack(Mars));
+            Assert.AreEqual(generation + 7 * 0.25f, Power.Of(state, Mars).generation, 1e-4);
+        }
+
+        [TestCase(1, false, 30), TestCase(1, true, 60), TestCase(2, true, 60)] // L3 в данных — с M8
+        public void DrillReachesOneLevelBelowShaft(int lift, bool drill2, int depth) // GDD §9: Лифт 1 + Бур II → L2
+        {
+            var (state, _) = New();
+            state.plots[Plot("lift")] = lift;
+            state.researched[TechIndex("drill_2")] = drill2;
+            Assert.AreEqual(depth, state.DrillDepth(Mars));
+        }
+
+        [Test]
+        public void LiftUpgradeDigsShaftDeeper() // GDD §5, §9: Лифт 2 — 60 м, станции каждые 10 м
+        {
+            var (state, sim) = New();
+            int left = Mars.ShaftLeft, right = left + Mars.shaftWidth;
+            state.mine[left - 1, 35] = Block.Empty; // пробитая стенка
+            state.piles.Add(new Pile { cell = new Vector2Int(left, 45), resource = 0, amount = 3 });
+            state.build[Plot("lift")] = 1;
+
+            Run(sim, Simulation.Step);
+            Assert.AreEqual(60, state.ShaftDepth(Mars));
+            for (int y = 30; y < 60; y++)
+                for (int x = left; x < right; x++)
+                    Assert.AreEqual((Block.Empty, 0), (state.mine[x, y], state.hp[x, y]), $"ствол ({x}, {y})");
+            foreach (int y in new[] { 39, 49, 59 })
+                Assert.AreEqual((Block.Empty, Block.Empty), (state.mine[left - 1, y], state.mine[right, y]), $"проём станции {y + 1} м");
+            Assert.AreEqual(Block.Empty, state.mine[left - 1, 35], "стенку не заливает");
+            Assert.IsEmpty(state.piles, "руда из ствола пропала");
+        }
+
+        [Test]
+        public void MetricsLogSortieAndCommandCenterLevel() // GDD §15
+        {
+            var (state, sim) = New();
+            var log = new List<string>();
+            sim.metrics.Logged += log.Add;
+            AvatarInCage.Board(state, Mars, 0);
+            Run(sim, 2);
+            Run(sim, Simulation.Step, state.avatar.pos + new Vector2(0, -10)); // клеть наверх — на базу
+            Assert.AreEqual(Place.Surface, state.avatar.place);
+            state.build[Plot("command_center")] = 1;
+            Run(sim, Simulation.Step);
+
+            Assert.AreEqual(2, log.Count, string.Join("\n", log));
+            StringAssert.StartsWith("[metrics] sortie 0:02", log[0]);
+            StringAssert.Contains("mine 99%", log[0]);
+            StringAssert.StartsWith("[metrics] cc2", log[1]);
         }
     }
 }

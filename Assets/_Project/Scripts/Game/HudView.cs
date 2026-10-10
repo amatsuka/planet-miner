@@ -49,7 +49,7 @@ namespace DeepFrontier.Game
             if (battery != shownBattery || load != shownLoad)
             {
                 (shownBattery, shownLoad) = (battery, load);
-                avatar.text = $"{(string)Texts.Battery} {battery}\n{(string)Texts.Backpack} {load}/{planet.avatar.backpack}";
+                avatar.text = $"{(string)Texts.Battery} {battery}\n{(string)Texts.Backpack} {load}/{state.Backpack(planet)}";
             }
 
             var power = Power.Of(state, planet);

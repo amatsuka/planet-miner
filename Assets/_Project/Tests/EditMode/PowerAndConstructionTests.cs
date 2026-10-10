@@ -12,25 +12,25 @@ namespace DeepFrontier.Tests
         static PlanetDef Mars => MineAssemblerTests.Mars;
         static float Half => Mars.avatar.size.x * Mars.avatar.surfaceScale / 2;
 
-        static (GameState, Simulation) New()
+        internal static (GameState, Simulation) New()
         {
             var state = GameState.New(Mars, 7);
             return (state, new Simulation(state, Mars));
         }
 
-        static int Plot(string id, int nth = 0) =>
+        internal static int Plot(string id, int nth = 0) =>
             Enumerable.Range(0, Mars.plots.Length).Where(i => Mars.plots[i].building.id == id).ElementAt(nth);
 
-        static int Resource(string id) => Array.FindIndex(Mars.resources, r => r.id == id);
+        internal static int Resource(string id) => Array.FindIndex(Mars.resources, r => r.id == id);
 
-        static Vector2 Center(int plot) => new(Mars.plots[plot].position.x, Mars.plots[plot].position.z);
+        internal static Vector2 Center(int plot) => new(Mars.plots[plot].position.x, Mars.plots[plot].position.z);
 
         // Аватар стоит вплотную к площадке участка слева.
-        static void StandAt(GameState state, int plot) =>
+        internal static void StandAt(GameState state, int plot) =>
             state.avatar.pos = Center(plot) - new Vector2(Mars.plots[plot].building.pad.x / 2 + Half, 0);
 
         // Тики с курсором в точке базы target; без target — стоит.
-        static void Run(Simulation sim, float seconds, Vector2? target = null)
+        internal static void Run(Simulation sim, float seconds, Vector2? target = null)
         {
             sim.intent = new AvatarIntent { held = target != null, target = target ?? default };
             for (int i = 0; i < Mathf.RoundToInt(seconds * Simulation.Rate); i++)

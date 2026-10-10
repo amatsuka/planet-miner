@@ -118,12 +118,12 @@ namespace DeepFrontier.Core
             if (Hits(++a.drillTicks) > hits && (state.hp[c.x, c.y] -= def.drillDamage) <= 0) Break(c);
         }
 
-        int Hits(int ticks) => (int)(ticks * def.drillRate / Simulation.Rate);
+        int Hits(int ticks) => (int)(ticks * state.Modified(planet, "avatar", "drillRate", def.drillRate) / Simulation.Rate);
 
-        // Ниже дна ствола не бурится по всей ширине шахты (GDD §9); бур слабее породы уровня — тоже.
+        // Глубже уровня под дном ствола не бурится по всей ширине шахты (GDD §9); бур слабее породы уровня — тоже.
         bool Drillable(Vector2Int c) =>
-            InMine(c) && state.mine[c.x, c.y] != Block.Empty && c.y < state.ShaftDepth(planet)
-            && planet.LevelAt(c.y).hardness <= def.drillHardness;
+            InMine(c) && state.mine[c.x, c.y] != Block.Empty && c.y < state.DrillDepth(planet)
+            && planet.LevelAt(c.y).hardness <= state.DrillHardness(planet);
 
         // Руда — в рюкзак, что не влезло — на пол под блоком; порода ресурсов не даёт (GDD §8, §9).
         void Break(Vector2Int c)
@@ -134,7 +134,7 @@ namespace DeepFrontier.Core
             if (block != Block.Rock)
             {
                 var resource = Array.Find(planet.LevelAt(c.y).ores, o => o.block == block).resource;
-                int r = Array.IndexOf(planet.resources, resource), take = Math.Min(resource.perBlock, Free());
+                int r = Array.IndexOf(planet.resources, resource), take = Math.Min(resource.perBlock, state.Free(planet));
                 state.avatar.backpack[r] += take;
                 if (take < resource.perBlock)
                     state.piles.Add(new Pile { cell = c, resource = r, amount = resource.perBlock - take });
@@ -155,20 +155,13 @@ namespace DeepFrontier.Core
             for (int i = state.piles.Count - 1; i >= 0; i--)
             {
                 var p = state.piles[i];
-                int take = Math.Min(p.amount, Free());
+                int take = Math.Min(p.amount, state.Free(planet));
                 if (take == 0 || p.cell.x < Lo(min.x) || p.cell.x > Hi(max.x) || p.cell.y < Lo(min.y) || p.cell.y > Hi(max.y))
                     continue;
                 state.avatar.backpack[p.resource] += take;
                 if ((p.amount -= take) == 0) state.piles.RemoveAt(i);
                 else state.piles[i] = p;
             }
-        }
-
-        int Free()
-        {
-            int free = def.backpack;
-            foreach (int n in state.avatar.backpack) free -= n;
-            return free;
         }
 
         // Сдвиг по оси шагами меньше блока; упёрся — встаёт вплотную. За шаг пересечься можно только

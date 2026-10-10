@@ -10,6 +10,9 @@ namespace DeepFrontier.Core
         public AvatarIntent intent;
 
         public readonly Construction construction;
+        public readonly Smelting smelting;
+        public readonly Research research;
+        public readonly Metrics metrics;
 
         readonly GameState state;
         readonly AvatarOnSurface onSurface;
@@ -24,6 +27,9 @@ namespace DeepFrontier.Core
             inCage = new AvatarInCage(state, planet);
             inMine = new AvatarInMine(state, planet);
             construction = new Construction(state, planet);
+            smelting = new Smelting(state, planet);
+            research = new Research(state, planet);
+            metrics = new Metrics(state, planet);
         }
 
         /// <summary>Прогоняет все целые тики, накопившиеся за dt; остаток уходит в следующий вызов.</summary>
@@ -50,6 +56,9 @@ namespace DeepFrontier.Core
             }
             if (state.avatar.place != place) intent = default; // курсор был в координатах прежнего мира
             construction.Tick();
+            smelting.Tick();
+            research.Tick();
+            metrics.Tick();
         }
     }
 }

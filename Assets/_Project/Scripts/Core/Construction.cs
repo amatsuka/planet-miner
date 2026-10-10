@@ -7,6 +7,7 @@ namespace DeepFrontier.Core
     /// списывается цена и таймер идёт сам; отошёл раньше — закладка сброшена, ничего не потрачено.
     /// Параллельных строек — не больше очереди ЦК, уровень здания не выше ЦК, места открываются
     /// с уровнем ЦК. Пока идёт апгрейд, на участке прежний уровень: здание работает и ест на нём.
+    /// Достроенный лифт прорывает ствол до новой глубины.
     /// </summary>
     public sealed class Construction
     {
@@ -32,7 +33,7 @@ namespace DeepFrontier.Core
             if (state.build[plot] > 0 || state.laying == plot) return Refusal.Building;
             if (Array.FindAll(state.build, t => t > 0).Length >= planet.CommandCenter.building.Stat("queue", cc))
                 return Refusal.Queue;
-            return Affordable(p.building.levels[level]) ? Refusal.None : Refusal.Cost;
+            return state.Affordable(planet, p.building.levels[level].cost) ? Refusal.None : Refusal.Cost;
         }
 
         /// <summary>Кнопка меню: закладка у участка, где стоит аватар. Нельзя — false, ничего не меняется.</summary>
@@ -46,26 +47,28 @@ namespace DeepFrontier.Core
         public void Tick()
         {
             for (int i = 0; i < state.build.Length; i++)
-                if (state.build[i] > 0 && --state.build[i] == 0) state.plots[i]++;
+                if (state.build[i] > 0 && --state.build[i] == 0)
+                {
+                    int shaft = state.ShaftDepth(planet);
+                    state.plots[i]++;
+                    if (planet.plots[i] == planet.Lift) state.DigShaft(planet, shaft);
+                }
 
             int plot = state.laying;
             if (plot < 0) return;
             var level = planet.plots[plot].building.levels[state.plots[plot]];
             // Отошёл или ресурс ушёл на другое за время закладки — сброс без трат.
-            if (AvatarOnSurface.At(state, planet) != plot || !Affordable(level))
+            if (AvatarOnSurface.At(state, planet) != plot || !state.Affordable(planet, level.cost))
             {
                 state.laying = -1;
                 return;
             }
             if (++state.layTicks < Ticks(planet.layTime)) return;
 
-            foreach (var c in level.cost) state.storage[Array.IndexOf(planet.resources, c.resource)] -= c.amount;
+            state.Pay(planet, level.cost);
             state.build[plot] = Math.Max(1, Ticks(level.buildTime));
             state.laying = -1;
         }
-
-        bool Affordable(BuildingLevel level) =>
-            Array.TrueForAll(level.cost, c => state.storage[Array.IndexOf(planet.resources, c.resource)] >= c.amount);
 
         static int Ticks(float seconds) => (int)Math.Round(seconds * Simulation.Rate);
     }

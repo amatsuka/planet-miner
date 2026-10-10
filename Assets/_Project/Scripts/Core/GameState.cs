@@ -21,6 +21,10 @@ namespace DeepFrontier.Core
         public int research = -1; // изучается: индекс в PlanetDef.techs; −1 — ничего (GDD §12)
         public float researchDone; // изучено секунд при скорости лаборатории ×1
         public bool[] researched;  // по PlanetDef.techs
+        // Метрики плейтеста (GDD §15).
+        public int mineTicks;    // аватар не на базе
+        public int deficitTicks; // выработка меньше потребления
+        public int sortieTick;   // тик, когда началась последняя вылазка
 
         /// <summary>Новая партия: стартовый набор зданий GDD §5 — по `Plot.start`.</summary>
         public static GameState New(PlanetDef planet, int seed)
@@ -55,8 +59,72 @@ namespace DeepFrontier.Core
             return state;
         }
 
-        /// <summary>Глубина ствола — глубина лифта на его уровне (GDD §5, §9): ниже неё бур не берёт.</summary>
+        /// <summary>Глубина ствола — глубина лифта на его уровне (GDD §5, §9).</summary>
         public int ShaftDepth(PlanetDef planet) => (int)planet.Lift.building.Stat("depth", Level(planet, planet.Lift));
+
+        /// <summary>До какой глубины бурится (GDD §5, §9): ствол и ровно один уровень под его дном, если бур берёт его породу.</summary>
+        public int DrillDepth(PlanetDef planet)
+        {
+            int shaft = ShaftDepth(planet), bottom = 0;
+            foreach (var level in planet.depthLevels)
+                if ((bottom += level.chunkRows * planet.chunkHeight) > shaft)
+                    return level.hardness <= DrillHardness(planet) ? bottom : shaft;
+            return shaft;
+        }
+
+        public float DrillHardness(PlanetDef planet) => Modified(planet, "avatar", "drillHardness", planet.avatar.drillHardness);
+
+        /// <summary>Рюкзак аватара после технологий (GDD §8, §12).</summary>
+        public int Backpack(PlanetDef planet) => (int)Modified(planet, "avatar", "backpack", planet.avatar.backpack);
+
+        /// <summary>Сколько ещё влезет в рюкзак.</summary>
+        public int Free(PlanetDef planet)
+        {
+            int free = Backpack(planet);
+            foreach (int n in avatar.backpack) free -= n;
+            return free;
+        }
+
+        /// <summary>
+        /// Стат «def.stat» после изученных технологий (GDD §12, §14): к value — сумма add, потом
+        /// произведение mul. Ключ сравнивается по частям, чтобы тик не собирал строки.
+        /// </summary>
+        public float Modified(PlanetDef planet, string def, string stat, float value)
+        {
+            float mul = 1;
+            for (int i = 0; i < researched.Length; i++)
+                if (researched[i])
+                    foreach (var m in planet.techs[i].modifiers)
+                        if (m.stat.Length == def.Length + 1 + stat.Length && m.stat[def.Length] == '.'
+                            && m.stat.StartsWith(def, StringComparison.Ordinal) && m.stat.EndsWith(stat, StringComparison.Ordinal))
+                        {
+                            if (m.op == Op.Add) value += m.value;
+                            else mul *= m.value;
+                        }
+            return value * mul;
+        }
+
+        /// <summary>
+        /// Лифт поднялся на уровень — ствол прорывается с глубины from до новой (GDD §5, §9). Руда,
+        /// лежавшая в стволе, пропадает: из ствола её не поднять.
+        /// </summary>
+        public void DigShaft(PlanetDef planet, int from)
+        {
+            int depth = ShaftDepth(planet), left = planet.ShaftLeft;
+            MineAssembler.DigShaft(mine, planet, from, depth, false);
+            for (int y = from; y < depth; y++)
+                for (int x = 0; x < mine.GetLength(0); x++)
+                    if (mine[x, y] == Block.Empty) hp[x, y] = 0;
+            piles.RemoveAll(p => p.cell.y < depth && p.cell.x >= left && p.cell.x < left + planet.shaftWidth);
+        }
+
+        public bool Affordable(PlanetDef planet, Cost[] cost) =>
+            Array.TrueForAll(cost, c => storage[Array.IndexOf(planet.resources, c.resource)] >= c.amount);
+
+        public void Pay(PlanetDef planet, Cost[] cost)
+        {
+            foreach (var c in cost) storage[Array.IndexOf(planet.resources, c.resource)] -= c.amount;
+        }
 
         public int Level(PlanetDef planet, Plot plot) => plots[Array.IndexOf(planet.plots, plot)];
     }
@@ -84,6 +152,7 @@ namespace DeepFrontier.Core
         public float cage;      // клеть лифта: глубина пола, м; 0 — верхняя станция
         public int cageDir;     // клеть едет: −1 вверх, 1 вниз; 0 — стоит на станции
         public bool armed;      // устье взведено: аватар отошёл от него после подъёма (GDD §2)
+        public bool fetched;    // взял у склада руду для плавильни: не сдаёт рюкзак, пока не отошёл (GDD §3)
     }
 
     /// <summary>Руда на полу шахты: лежит в клетке, пока аватар её не подберёт (GDD §8).</summary>

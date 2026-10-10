@@ -4,7 +4,7 @@ namespace DeepFrontier.Core
 {
     /// <summary>
     /// Энергия базы (GDD §4): поток, а не запас — выработка против потребления зданий на участках
-    /// по их нынешнему уровню, так что на апгрейде здание ест на прежнем. При дефиците турели берут
+    /// по их нынешнему уровню и технологиям, так что на апгрейде здание ест на прежнем. При дефиците турели берут
     /// не меньше turretFloor своей потребности, остальные потребители делят то, что осталось.
     /// </summary>
     public readonly struct Power
@@ -19,7 +19,7 @@ namespace DeepFrontier.Core
             {
                 if (state.plots[i] == 0) continue;
                 var building = planet.plots[i].building;
-                float power = building.levels[state.plots[i] - 1].power;
+                float power = state.Modified(planet, building.id, "power", building.levels[state.plots[i] - 1].power);
                 if (power > 0) generation += power;
                 else if (building.turret) turrets -= power;
                 else others -= power;
