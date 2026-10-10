@@ -27,3 +27,5 @@ MonoBehaviour:
   backpack: 30
   battery: 120
   drillDrain: 1
+  hp: 100
+  armor: 0

@@ -24,5 +24,7 @@ namespace DeepFrontier.Core
         public int backpack;        // единиц ресурса
         public float battery;
         public float drillDrain;    // ед. батареи в секунду бурения
+        public int hp;
+        public float armor;         // доля входящего урона, которую гасит броня
     }
 }

@@ -41,6 +41,29 @@ namespace DeepFrontier.Core
         public static readonly Text DroneHub = new("Дрон-хаб", "Drone Hub");
         public static readonly Text GunTurret = new("Пулемётная турель", "Gun Turret");
 
+        // Дерево технологий (GDD §12).
+        public static readonly Text Mining = new("Добыча", "Mining");
+        public static readonly Text Combat = new("Бой", "Combat");
+        public static readonly Text Logistics = new("Логистика", "Logistics");
+        public static readonly Text Drill2 = new("Бур II", "Drill II");
+        public static readonly Text MinerDrone = new("Дрон-шахтёр", "Miner Drone");
+        public static readonly Text Drill3 = new("Бур III", "Drill III");
+        public static readonly Text DrillingRig = new("Буровая установка", "Drilling Rig");
+        public static readonly Text ResonantDrill = new("Резонансный бур", "Resonant Drill");
+        public static readonly Text SeismicScanner = new("Сейсмический сканер", "Seismic Scanner");
+        public static readonly Text Suit = new("Укреплённый скафандр", "Reinforced Suit");
+        public static readonly Text CombatDrone = new("Боевой дрон", "Combat Drone");
+        public static readonly Text PulseBlaster = new("Импульсный бластер", "Pulse Blaster");
+        public static readonly Text RocketTurret = new("Ракетная турель", "Rocket Turret");
+        public static readonly Text PlasmaCutter = new("Плазменный резак", "Plasma Cutter");
+        public static readonly Text BaseShield = new("Щит базы", "Base Shield");
+        public static readonly Text ExtendedBackpack = new("Расширенный рюкзак", "Extended Backpack");
+        public static readonly Text Aerodynamics = new("Аэродинамика", "Aerodynamics");
+        public static readonly Text Jetpack = new("Джетпак", "Jetpack");
+        public static readonly Text FastLift = new("Скоростной лифт", "Fast Lift");
+        public static readonly Text CargoModule = new("Грузовой модуль", "Cargo Module");
+        public static readonly Text SmeltingAutomation = new("Автоматизация плавки", "Smelting Automation");
+
         /// <summary>Название здания по id его дефа.</summary>
         public static Text BuildingName(string id) => id switch
         {
@@ -52,6 +75,38 @@ namespace DeepFrontier.Core
             "lab" => Lab,
             "drone_hub" => DroneHub,
             "gun_turret" => GunTurret,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(id), id),
+        };
+
+        public static Text BranchName(Branch branch) => branch switch
+        {
+            Branch.Mining => Mining,
+            Branch.Combat => Combat,
+            Branch.Logistics => Logistics,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(branch), branch, null),
+        };
+
+        /// <summary>Название технологии по id её дефа.</summary>
+        public static Text TechName(string id) => id switch
+        {
+            "drill_2" => Drill2,
+            "miner_drone" => MinerDrone,
+            "drill_3" => Drill3,
+            "drilling_rig" => DrillingRig,
+            "resonant_drill" => ResonantDrill,
+            "seismic_scanner" => SeismicScanner,
+            "suit" => Suit,
+            "combat_drone" => CombatDrone,
+            "pulse_blaster" => PulseBlaster,
+            "rocket_turret" => RocketTurret,
+            "plasma_cutter" => PlasmaCutter,
+            "base_shield" => BaseShield,
+            "backpack" => ExtendedBackpack,
+            "aerodynamics" => Aerodynamics,
+            "jetpack" => Jetpack,
+            "fast_lift" => FastLift,
+            "cargo_module" => CargoModule,
+            "smelting_automation" => SmeltingAutomation,
             _ => throw new System.ArgumentOutOfRangeException(nameof(id), id),
         };
 

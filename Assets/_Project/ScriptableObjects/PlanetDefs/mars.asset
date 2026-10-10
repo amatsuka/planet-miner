@@ -32,6 +32,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f89702a4f775c4094a1e32e6322e7359, type: 2}
   depthLevels:
   - {fileID: 11400000, guid: 002d5bc6907d04de4970e49fdd5918da, type: 2}
+  - {fileID: 11400000, guid: ee1dbd008c7d5428dac172ac5cc1c623, type: 2}
   plots:
   - building: {fileID: 11400000, guid: cc9ff09ea79fb488dbcb01aa7cdf2165, type: 2}
     position: {x: -10.5873, y: 0, z: -7.6739273}
@@ -97,6 +98,41 @@ MonoBehaviour:
     position: {x: -20, y: 0, z: -15}
     unlock: 3
     start: 0
+  recipes:
+  - input:
+      resource: {fileID: 11400000, guid: d5eefe3e0ccaa4081bb2288087e0bca5, type: 2}
+      amount: 2
+    output:
+      resource: {fileID: 11400000, guid: 406254ab57ab445b897f9069a7c53328, type: 2}
+      amount: 1
+    time: 3
+  - input:
+      resource: {fileID: 11400000, guid: 892d6882d096c45aa892acef55959c5d, type: 2}
+      amount: 2
+    output:
+      resource: {fileID: 11400000, guid: 845ecf536a5b6466ab354c4f118b7f5d, type: 2}
+      amount: 1
+    time: 4
+  techs:
+  - {fileID: 11400000, guid: ca3e44c5e4e9c46f0af0e1d20fb915b0, type: 2}
+  - {fileID: 11400000, guid: 034d63e64f6714916bc01ffd805c9738, type: 2}
+  - {fileID: 11400000, guid: 065b2d54ce60c4775b592c461477bc50, type: 2}
+  - {fileID: 11400000, guid: 1d1c3c28fac464286bf14abe2dd0b4f9, type: 2}
+  - {fileID: 11400000, guid: 57c1fd37809324ffbb80e5151cde1446, type: 2}
+  - {fileID: 11400000, guid: 74895437efcf641b095eb5c3c184a56c, type: 2}
+  - {fileID: 11400000, guid: a4772b879d2954d42bf55ebd416865e8, type: 2}
+  - {fileID: 11400000, guid: 1e5a7ee23025a401abca8df209ee49dc, type: 2}
+  - {fileID: 11400000, guid: 9ca516778a38b48fa957bbeb66670658, type: 2}
+  - {fileID: 11400000, guid: 74d8833f3ad984c8abbcc0f82b2c960e, type: 2}
+  - {fileID: 11400000, guid: 218c97aecd1e746d28516428121339c6, type: 2}
+  - {fileID: 11400000, guid: ff305a0c669df4010a99fa8254aa5151, type: 2}
+  - {fileID: 11400000, guid: b895a6454226d4e1cbba314e2ae438fc, type: 2}
+  - {fileID: 11400000, guid: d6944ab5a04ec4453a019bd7df522b5d, type: 2}
+  - {fileID: 11400000, guid: 91c816b209a7b4bad9ad033f6bb33aef, type: 2}
+  - {fileID: 11400000, guid: 7a18202dd0461486aadc759c9a0048bb, type: 2}
+  - {fileID: 11400000, guid: e9415113ac4844247a31b586c1250074, type: 2}
+  - {fileID: 11400000, guid: cd6bfe878874544a68c27fbf3ce4a05c, type: 2}
+  techGate: 2
   avatar: {fileID: 11400000, guid: d7be0ab7bfc6c40afbb53f340a7f4669, type: 2}
   baseMargin: 4
   layTime: 2

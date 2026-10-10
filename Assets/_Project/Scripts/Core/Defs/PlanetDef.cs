@@ -12,6 +12,9 @@ namespace DeepFrontier.Core
         public BuildingDef[] buildings;
         public DepthLevelDef[] depthLevels; // сверху вниз
         public Plot[] plots;                // фиксированные участки базы (GDD §5)
+        public Recipe[] recipes;            // плавильни (GDD §3)
+        public TechDef[] techs;             // по веткам, внутри — по тирам (GDD §12)
+        public int techGate;                // тир открывают столько изученных предыдущего (GDD §12)
         public AvatarDef avatar;
         public float baseMargin; // край базы: столько от площадок крайних участков, м
         public float layTime;     // закладка стройки у участка, с (GDD §5)
@@ -29,6 +32,8 @@ namespace DeepFrontier.Core
         public Plot Storage => Array.Find(plots, p => p.building.id == "storage");
 
         public Plot CommandCenter => Array.Find(plots, p => p.building.id == "command_center");
+
+        public Plot Smelter => Array.Find(plots, p => p.building.id == "smelter");
 
         /// <summary>Левый столбец ствола лифта в шахте: ствол — shaftWidth столбцов по центру.</summary>
         public int ShaftLeft => (mineWidth - shaftWidth) / 2;
@@ -50,5 +55,14 @@ namespace DeepFrontier.Core
         public Vector3 position; // корень префаба — центр bounds здания на земле
         public int unlock;       // уровень ЦК, с которого участок открыт (GDD §5)
         public int start;        // уровень здания в начале партии, 0 — пусто
+    }
+
+    /// <summary>Рецепт плавильни (GDD §3): input → output за time с на линию при скорости ×1.</summary>
+    [Serializable]
+    public sealed class Recipe
+    {
+        public Cost input;
+        public Cost output;
+        public float time;
     }
 }

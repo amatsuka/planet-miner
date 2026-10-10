@@ -1,3 +1,4 @@
+using System;
 using DeepFrontier.Core;
 using NUnit.Framework;
 using UnityEditor;
@@ -17,20 +18,26 @@ namespace DeepFrontier.Tests
         }
 
         [Test]
-        public void L1OresTakeExactShareOfRock([Values(1, 7, 42, 1000)] int seed)
+        public void OresTakeExactShareOfRock([Values(1, 7, 42, 1000)] int seed)
         {
             var mine = MineAssembler.Assemble(Mars, seed, 30);
-            int solid = 0, boulders = 0, iron = 0;
-            for (int y = 0; y < 30; y++)
+            // GDD §9: доли — от породы уровня, с точностью до округления в блок.
+            AssertShares(mine, 0, (Block.Boulder, 0.15), (Block.Iron, 0.10));                        // L1
+            AssertShares(mine, 30, (Block.Boulder, 0.10), (Block.Iron, 0.06), (Block.Copper, 0.10)); // L2
+        }
+
+        static void AssertShares(Block[,] mine, int top, params (Block block, double share)[] ores)
+        {
+            var count = new int[Enum.GetValues(typeof(Block)).Length];
+            int solid = 0;
+            for (int y = top; y < top + 30; y++)
                 for (int x = 0; x < 32; x++)
                 {
                     if (mine[x, y] != Block.Empty) solid++;
-                    if (mine[x, y] == Block.Boulder) boulders++;
-                    if (mine[x, y] == Block.Iron) iron++;
+                    count[(int)mine[x, y]]++;
                 }
-            // GDD §9: глыба 15%, железо 10% от породы уровня — с точностью до округления в блок.
-            Assert.AreEqual(0.15, (double)boulders / solid, 0.5 / solid, "глыба");
-            Assert.AreEqual(0.10, (double)iron / solid, 0.5 / solid, "железо");
+            foreach (var (block, share) in ores)
+                Assert.AreEqual(share, (double)count[(int)block] / solid, 0.5 / solid, $"{block} с ряда {top}");
         }
 
         [Test]
@@ -38,7 +45,7 @@ namespace DeepFrontier.Tests
         {
             var mine = MineAssembler.Assemble(Mars, 7, 20); // станции 0, 10, 20 м
             Assert.AreEqual(32, mine.GetLength(0));
-            Assert.AreEqual(30, mine.GetLength(1));
+            Assert.AreEqual(60, mine.GetLength(1)); // L1 и L2
 
             bool belowShaft = false;
             for (int y = 0; y < 30; y++)

@@ -30,5 +30,12 @@ namespace DeepFrontier.Tests
             foreach (var building in planet.buildings)
                 Assert.DoesNotThrow(() => Texts.BuildingName(building.id), building.id);
         }
+
+        [Test]
+        public void EveryTechHasName()
+        {
+            foreach (var tech in MineAssemblerTests.Mars.techs)
+                Assert.DoesNotThrow(() => Texts.TechName(tech.id), tech.id);
+        }
     }
 }

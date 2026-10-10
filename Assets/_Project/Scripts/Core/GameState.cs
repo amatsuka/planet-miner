@@ -17,6 +17,10 @@ namespace DeepFrontier.Core
         public int layTicks;    // сколько тиков она идёт
         public AvatarState avatar;
         public List<Pile> piles; // руда на полу шахты
+        public Line[] lines;     // плавильня: сколько линий даёт её верхний уровень, работают первые по текущему
+        public int research = -1; // изучается: индекс в PlanetDef.techs; −1 — ничего (GDD §12)
+        public float researchDone; // изучено секунд при скорости лаборатории ×1
+        public bool[] researched;  // по PlanetDef.techs
 
         /// <summary>Новая партия: стартовый набор зданий GDD §5 — по `Plot.start`.</summary>
         public static GameState New(PlanetDef planet, int seed)
@@ -33,7 +37,12 @@ namespace DeepFrontier.Core
                     backpack = new int[planet.resources.Length],
                 },
                 piles = new List<Pile>(),
+                researched = new bool[planet.techs.Length],
             };
+            var smelter = planet.Smelter.building;
+            state.lines = new Line[(int)smelter.Stat("lines", smelter.levels.Length)];
+            for (int i = 0; i < state.lines.Length; i++) // рецепт по умолчанию: линия 1 — первый, 2 — второй
+                state.lines[i].recipe = i % planet.recipes.Length;
             var mine = state.mine = MineAssembler.Assemble(planet, seed, state.ShaftDepth(planet));
 
             var hp = state.hp = new int[mine.GetLength(0), mine.GetLength(1)];
@@ -85,6 +94,15 @@ namespace DeepFrontier.Core
         public int amount;
     }
 
+    /// <summary>Линия плавильни (GDD §3): рецепт, буферы руды и продукта, ход текущей партии.</summary>
+    public struct Line
+    {
+        public int recipe;     // индекс в PlanetDef.recipes
+        public int input;      // руды во входе
+        public int output;     // продукта в выходе
+        public float progress; // секунд партии при скорости ×1
+    }
+
     /// <summary>Блок шахты. Руды — свои значения: их прочность и ресурс — в OreDef уровня.</summary>
-    public enum Block : byte { Empty, Rock, Boulder, Iron }
+    public enum Block : byte { Empty, Rock, Boulder, Iron, Copper }
 }

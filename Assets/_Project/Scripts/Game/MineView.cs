@@ -17,8 +17,9 @@ namespace DeepFrontier.Game
         const float Wide = 100; // крышка, задник и темнота шире кадра 2D, но внутри земли базы (120 м)
         const float PileSize = 0.4f;
 
-        // Ячейка палитры по Block: порода — тёмный камень холмов, глыба — серая, железо — ржавое.
-        static readonly Vector2Int[] Cells = { default, new(2, 7), new(7, 7), new(4, 7) };
+        // Ячейка палитры по Block: порода — тёмный камень холмов, глыба — серая, железо — ржавое,
+        // медь — сталисто-синяя (временно, цвет L2 — шаг 3 M4).
+        static readonly Vector2Int[] Cells = { default, new(2, 7), new(7, 7), new(4, 7), new(4, 6) };
 
         GameState state;
         PlanetDef planet;

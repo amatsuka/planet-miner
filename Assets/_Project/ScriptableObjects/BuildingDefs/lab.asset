@@ -15,6 +15,7 @@ MonoBehaviour:
   id: lab
   prefab: {fileID: 695727151926540342, guid: c38cc9150eac84601ad0e725e2caf078, type: 3}
   pad: {x: 4.8, y: 4.7}
+  turret: 0
   stats: []
   levels:
   - cost:
@@ -24,7 +25,11 @@ MonoBehaviour:
       amount: 20
     buildTime: 15
     power: -4
-    effects: []
+    effects:
+    - id: tier
+      value: 1
+    - id: speed
+      value: 1
   - cost:
     - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
       amount: 50
@@ -34,7 +39,11 @@ MonoBehaviour:
       amount: 10
     buildTime: 35
     power: -6
-    effects: []
+    effects:
+    - id: tier
+      value: 2
+    - id: speed
+      value: 1.5
   - cost:
     - resource: {fileID: 11400000, guid: 406254ab57ab445b897f9069a7c53328, type: 2}
       amount: 30
@@ -46,4 +55,8 @@ MonoBehaviour:
       amount: 5
     buildTime: 80
     power: -10
-    effects: []
+    effects:
+    - id: tier
+      value: 3
+    - id: speed
+      value: 2

@@ -11,14 +11,20 @@ namespace DeepFrontier.Tests
         {
             var state = GameState.New(MineAssemblerTests.Mars, 7);
 
-            for (int y = 0; y < 30; y++)
+            Assert.AreEqual(60, state.mine.GetLength(1), "L1 и L2 по 30 м");
+            for (int y = 0; y < 60; y++)
                 for (int x = 0; x < 32; x++)
-                    Assert.AreEqual(state.mine[x, y] switch // GDD §9, L1
+                    Assert.AreEqual((y < 30, state.mine[x, y]) switch // GDD §9
                     {
-                        Block.Rock => 20,
-                        Block.Boulder => 40,
-                        Block.Iron => 50,
-                        _ => 0,
+                        (true, Block.Rock) => 20,
+                        (true, Block.Boulder) => 40,
+                        (true, Block.Iron) => 50,
+                        (false, Block.Rock) => 50,
+                        (false, Block.Boulder) => 60,
+                        (false, Block.Iron) => 70,
+                        (false, Block.Copper) => 80,
+                        (_, Block.Empty) => 0,
+                        _ => -1,
                     }, state.hp[x, y], $"{state.mine[x, y]} в {x}, {y}");
 
             CollectionAssert.AreEqual(new[] { 150, 90, 0, 0, 0, 0, 0 }, state.storage); // Кам, Fe, Cu, Ti, Кр, Ст, Кб — GDD §3
