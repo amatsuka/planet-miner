@@ -99,7 +99,10 @@
   Объекты FBX → id: Dome → `command_center`, Crater + Excavator + Excavator_Pad → `lift`,
   Hangar_Main → `storage`, ChemPlant → `smelter`, Outpost → `lab`, Hangar_Small → `drone_hub`,
   Windmill → `wind_turbine`, Dome_Small → `gun_turret`. В экземпляре FBX в сцене выключены
-  `Buildings`, `Vehicles` (дроны и ровер — до M5) и `Excavator_Pad`.
+  `Buildings`, `Vehicles` (дроны и ровер; юниты — своими префабами) и `Excavator_Pad`.
+- Префабы юнитов — `Prefabs/Units/<id>.prefab` (`UnitDef.prefab`) из `Drone_1` того же FBX, так же
+  ссылками: корень — центр меша корпуса, след (`M_FX_Trail`, прозрачный, полосой 2D не сплющивается)
+  выброшен; у `cargo_drone` ящик — ребёнок `Crate` (вид включает его с грузом), у `miner_drone` ящика нет.
   Папку с именем `Resources` не заводить: Unity кладёт её содержимое в сборку целиком.
 - Веб-сборка: `Build/WebGL` — для окружений В, D, P; `Build/Pages` — для gh-pages. Конец M1 —
   18.4 МБ (wasm 11.3, data 7.0, Gzip), первая сборка ~10 мин. В консоли браузера два штатных

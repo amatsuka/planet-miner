@@ -14,6 +14,7 @@ namespace DeepFrontier.Core
         public UnitType type;
         public TechDef tech; // открывает юнит; пусто — открыт с хабом
         public float power;  // ⚡ за юнит: минус — потребление (дрон в подземелье −1, GDD §4)
+        public GameObject prefab; // вид: грузовой — над базой, шахтёр — в разрезе; корень — центр меша
         public UnitMk[] mk;
 
         /// <summary>Стат модели mk (1…).</summary>

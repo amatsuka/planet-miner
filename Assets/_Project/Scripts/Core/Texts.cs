@@ -102,6 +102,21 @@ namespace DeepFrontier.Core
         public static readonly Text Fetch = new("Взять руду для плавильни", "Take ore for the smelter");
         public static readonly Text NothingToFetch = new("Нечего взять для плавильни", "Nothing to take for the smelter");
 
+        // Меню Дрон-хаба (GDD §6) и HUD; {0}, {1}, {2} — модель, название, числа.
+        public static readonly Text Mk = new("Mk {0}", "Mk {0}");
+        public static readonly Text Assemble = new("Собрать {0}", "Build {0}");
+        public static readonly Text UpgradeTo = new("Улучшить до {0}", "Upgrade to {0}");
+        public static readonly Text Assembling = new("Сборка: {0} {1} {2}%", "Assembling: {0} {1} {2}%");
+        public static readonly Text SlotsFull = new("Мест в хабе нет", "Hub is full");
+        public static readonly Text HubBusy = new("Хаб занят сборкой", "Hub is busy");
+        public static readonly Text Depth = new("L{0}", "L{0}"); // уровень глубины шахтёра
+        public static readonly Text Cage = new("Клеть", "Cage");   // буфер грузовой клети (GDD §5)
+
+        static readonly string[] Roman = { "I", "II", "III" };
+
+        /// <summary>Модель юнита: «Mk II».</summary>
+        public static string MkName(int mk) => string.Format(Mk, Roman[mk - 1]);
+
         /// <summary>Название здания по id его дефа.</summary>
         public static Text BuildingName(string id) => id switch
         {

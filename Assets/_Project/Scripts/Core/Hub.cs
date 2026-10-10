@@ -31,7 +31,7 @@ namespace DeepFrontier.Core
             var u = planet.units[def];
             if (Level == 0) return Refusal.Hub;
             if (u.tech != null && !state.researched[Array.IndexOf(planet.techs, u.tech)]) return Refusal.Tech;
-            if (mk > Stat("mk") || unit >= 0 && mk <= state.units[unit].mk) return Refusal.Mk;
+            if (mk > Mk || unit >= 0 && mk <= state.units[unit].mk) return Refusal.Mk;
             if (unit < 0 && Count(u.type) >= Limit(u.type)) return Refusal.Slots;
             if (state.assembly >= 0) return Refusal.Busy;
             return state.Affordable(planet, Price(def, mk, unit)) ? Refusal.None : Refusal.Cost;
@@ -97,10 +97,13 @@ namespace DeepFrontier.Core
             return true;
         }
 
-        // Буровые (T2) — свой счёт, со своей стадией.
-        int Limit(UnitType type) => (int)Stat(type == UnitType.Cargo ? "cargo" : "slots");
+        /// <summary>Модель не выше этой — по уровню хаба.</summary>
+        public int Mk => (int)Stat("mk");
 
-        int Count(UnitType type) =>
+        /// <summary>Сколько юнитов этого счёта хаб держит: грузовые — свой, остальные делят слоты. Буровые (T2) — свой, со своей стадией.</summary>
+        public int Limit(UnitType type) => (int)Stat(type == UnitType.Cargo ? "cargo" : "slots");
+
+        public int Count(UnitType type) =>
             state.units.FindAll(u => (planet.units[u.def].type == UnitType.Cargo) == (type == UnitType.Cargo)).Count;
 
         int Level => state.plots[hub];

@@ -233,6 +233,46 @@ namespace DeepFrontier.Tests
             Assert.AreEqual(carried, state.storage[steel], "сталь на складе");
         }
 
+        // Готово когда (M5): у хаба — меню, «Собрать Mk I» → цена списана, сборка × K → дрон над базой; руда
+        // в клети внизу поднимается ящиками и доходит до склада без аватара. Хаб построен сразу — стройку проверяет M3.
+        [UnityTest]
+        public IEnumerator AssembleCargoDroneCarriesCageToStorage()
+        {
+            yield return SceneManager.LoadSceneAsync("MarsBase");
+            var session = Object.FindAnyObjectByType<GameSession>();
+            var surface = Object.FindAnyObjectByType<SurfaceView>();
+            var (state, planet) = (session.State, session.Planet);
+            int hub = Array.IndexOf(planet.plots, planet.DroneHub), cargo = Array.FindIndex(planet.units, u => u.type == UnitType.Cargo);
+            var mk1 = planet.units[cargo].mk[0];
+            state.plots[hub] = 1;
+
+            yield return Hold(() => planet.DroneHub.position, () => AvatarOnSurface.At(state, planet) == hub, 5);
+            yield return null; // меню увидело хаб
+            var stored = (int[])state.storage.Clone();
+            string name = Texts.UnitName(planet.units[cargo].id);
+            yield return Click(Buttons().Single(b => b.name == "Build" && b.transform.parent.Find("Name").GetComponent<TMP_Text>().text.StartsWith(name)));
+            Assert.AreEqual(cargo, state.assembly, "кнопка начала сборку, без закладки");
+            foreach (var c in mk1.cost)
+            {
+                int r = Array.IndexOf(planet.resources, c.resource);
+                Assert.AreEqual(stored[r] - c.amount, state.storage[r], c.resource.id);
+            }
+
+            float seconds = mk1.buildTime / Power.Of(state, planet).otherK;
+            for (float t = 0; state.units.Count == 0; t += Frame, Assert.Less(t, seconds + 0.1f, "сборка"))
+                yield return null;
+            yield return null; // вид поставил дрона
+            Assert.AreEqual(1, surface.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith(planet.units[cargo].prefab.name)), "дрон над базой");
+
+            // Руда в клети внизу: лифт поднимает её ящиками, дрон возит на склад.
+            int iron = Array.IndexOf(planet.resources, planet.depthLevels[0].ores.Single(o => o.block == Block.Iron).resource);
+            int before = state.storage[iron];
+            state.cage[iron] = 5;
+            for (float t = 0; state.storage[iron] < before + 5; t += Frame, Assert.Less(t, 30, "руда из клети на складе"))
+                yield return null;
+            Assert.AreEqual(0, state.cage.Sum() + state.crates.Sum(), "клеть и ящики пусты");
+        }
+
         // Нажатие мышью по кнопке интерфейса.
         IEnumerator Click(Button button)
         {

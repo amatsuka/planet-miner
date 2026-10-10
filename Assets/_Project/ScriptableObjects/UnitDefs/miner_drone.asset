@@ -16,6 +16,7 @@ MonoBehaviour:
   type: 1
   tech: {fileID: 11400000, guid: 034d63e64f6714916bc01ffd805c9738, type: 2}
   power: -1
+  prefab: {fileID: 7921817638980131299, guid: 91a9ded4c9aba4c22bd674e377f51ae7, type: 3}
   mk:
   - cost:
     - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
