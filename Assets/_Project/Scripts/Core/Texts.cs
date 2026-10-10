@@ -40,6 +40,7 @@ namespace DeepFrontier.Core
         public static readonly Text Lab = new("Лаборатория", "Laboratory");
         public static readonly Text DroneHub = new("Дрон-хаб", "Drone Hub");
         public static readonly Text GunTurret = new("Пулемётная турель", "Gun Turret");
+        public static readonly Text CargoDrone = new("Грузовой дрон", "Cargo Drone"); // юниты хаба (GDD §6)
 
         // Дерево технологий (GDD §12).
         public static readonly Text Mining = new("Добыча", "Mining");
@@ -112,6 +113,14 @@ namespace DeepFrontier.Core
             "lab" => Lab,
             "drone_hub" => DroneHub,
             "gun_turret" => GunTurret,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(id), id),
+        };
+
+        /// <summary>Название юнита по id его дефа.</summary>
+        public static Text UnitName(string id) => id switch
+        {
+            "cargo_drone" => CargoDrone,
+            "miner_drone" => MinerDrone,
             _ => throw new System.ArgumentOutOfRangeException(nameof(id), id),
         };
 

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: drone_hub
   prefab: {fileID: 7128391220460704614, guid: 616317908eb084c37bff492bf586eafd, type: 3}
   pad: {x: 10.9, y: 6.6}
+  turret: 0
   stats: []
   levels:
   - cost:
@@ -24,7 +25,13 @@ MonoBehaviour:
       amount: 15
     buildTime: 15
     power: -3
-    effects: []
+    effects:
+    - id: slots
+      value: 3
+    - id: cargo
+      value: 3
+    - id: mk
+      value: 1
   - cost:
     - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
       amount: 35
@@ -34,7 +41,13 @@ MonoBehaviour:
       amount: 10
     buildTime: 30
     power: -4
-    effects: []
+    effects:
+    - id: slots
+      value: 6
+    - id: cargo
+      value: 5
+    - id: mk
+      value: 2
   - cost:
     - resource: {fileID: 11400000, guid: 406254ab57ab445b897f9069a7c53328, type: 2}
       amount: 25
@@ -46,4 +59,10 @@ MonoBehaviour:
       amount: 4
     buildTime: 70
     power: -5
-    effects: []
+    effects:
+    - id: slots
+      value: 10
+    - id: cargo
+      value: 8
+    - id: mk
+      value: 3

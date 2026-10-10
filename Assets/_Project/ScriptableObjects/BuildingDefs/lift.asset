@@ -15,6 +15,7 @@ MonoBehaviour:
   id: lift
   prefab: {fileID: 2623395414545169490, guid: 711504580cdb2412e9a23e90f311d6f7, type: 3}
   pad: {x: 0, y: 0}
+  turret: 0
   stats:
   - id: stationStep
     value: 10
@@ -31,6 +32,10 @@ MonoBehaviour:
     effects:
     - id: depth
       value: 30
+    - id: rate
+      value: 40
+    - id: buffer
+      value: 80
   - cost:
     - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
       amount: 35
@@ -43,6 +48,10 @@ MonoBehaviour:
     effects:
     - id: depth
       value: 60
+    - id: rate
+      value: 80
+    - id: buffer
+      value: 160
   - cost:
     - resource: {fileID: 11400000, guid: 58eb44763fb4844fca61a7846c40e343, type: 2}
       amount: 60
@@ -57,3 +66,7 @@ MonoBehaviour:
     effects:
     - id: depth
       value: 90
+    - id: rate
+      value: 150
+    - id: buffer
+      value: 300

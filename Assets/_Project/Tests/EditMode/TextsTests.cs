@@ -39,6 +39,13 @@ namespace DeepFrontier.Tests
         }
 
         [Test]
+        public void EveryUnitHasName()
+        {
+            foreach (var unit in MineAssemblerTests.Mars.units)
+                Assert.DoesNotThrow(() => Texts.UnitName(unit.id), unit.id);
+        }
+
+        [Test]
         public void TechEffectTakesNumbersFromModifiers() // решение 10.10.2026: числа — из TechDef
         {
             foreach (var tech in MineAssemblerTests.Mars.techs)

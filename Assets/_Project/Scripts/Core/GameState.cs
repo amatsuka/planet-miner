@@ -21,6 +21,13 @@ namespace DeepFrontier.Core
         public int research = -1; // изучается: индекс в PlanetDef.techs; −1 — ничего (GDD §12)
         public float researchDone; // изучено секунд при скорости лаборатории ×1
         public bool[] researched;  // по PlanetDef.techs
+        public List<Unit> units;   // юниты Дрон-хаба (GDD §6)
+        public int assembly = -1;  // хаб собирает: индекс в PlanetDef.units; −1 — ничего
+        public int assemblyMk;     // какую модель
+        public int assemblyUnit = -1; // апгрейд: индекс в units; −1 — новый юнит
+        public float assemblyDone; // собрано секунд при K = 1
+        public int[] cage;   // буфер грузовой клети внизу по PlanetDef.resources, общий объём — `lift.buffer` (GDD §5)
+        public int[] crates; // поднятое клетью ждёт у устья ящиками
         // Метрики плейтеста (GDD §15).
         public int mineTicks;    // аватар не на базе
         public int deficitTicks; // выработка меньше потребления
@@ -42,6 +49,9 @@ namespace DeepFrontier.Core
                 },
                 piles = new List<Pile>(),
                 researched = new bool[planet.techs.Length],
+                units = new List<Unit>(),
+                cage = new int[planet.resources.Length],
+                crates = new int[planet.resources.Length],
             };
             var smelter = planet.Smelter.building;
             state.lines = new Line[(int)smelter.Stat("lines", smelter.levels.Length)];
@@ -170,6 +180,15 @@ namespace DeepFrontier.Core
         public int input;      // руды во входе
         public int output;     // продукта в выходе
         public float progress; // секунд партии при скорости ×1
+    }
+
+    /// <summary>Юнит Дрон-хаба (GDD §6): модель и у шахтёра — назначение из меню хаба.</summary>
+    public sealed class Unit
+    {
+        public int def;   // индекс в PlanetDef.units
+        public int mk;    // 1…
+        public int level; // шахтёр: индекс в PlanetDef.depthLevels
+        public int ore;   // шахтёр: индекс в PlanetDef.resources
     }
 
     /// <summary>Блок шахты. Руды — свои значения: их прочность и ресурс — в OreDef уровня.</summary>

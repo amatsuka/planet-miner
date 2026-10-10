@@ -133,10 +133,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e9415113ac4844247a31b586c1250074, type: 2}
   - {fileID: 11400000, guid: cd6bfe878874544a68c27fbf3ce4a05c, type: 2}
   techGate: 2
+  units:
+  - {fileID: 11400000, guid: 93bbc366e8a1c45f6add75dcec6420a6, type: 2}
+  - {fileID: 11400000, guid: 21caed04bc63442b3a9250f023b262dd, type: 2}
   avatar: {fileID: 11400000, guid: d7be0ab7bfc6c40afbb53f340a7f4669, type: 2}
   baseMargin: 4
   layTime: 2
   turretFloor: 0.8
+  mkUpgrade: 0.6
+  minerFar: 0.5
   mineWidth: 32
   shaftWidth: 2
   chunkWidth: 16

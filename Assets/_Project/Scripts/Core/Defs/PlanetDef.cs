@@ -15,10 +15,13 @@ namespace DeepFrontier.Core
         public Recipe[] recipes;            // плавильни (GDD §3)
         public TechDef[] techs;             // по веткам, внутри — по тирам (GDD §12)
         public int techGate;                // тир открывают столько изученных предыдущего (GDD §12)
+        public UnitDef[] units;             // юниты Дрон-хаба (GDD §6)
         public AvatarDef avatar;
         public float baseMargin; // край базы: столько от площадок крайних участков, м
         public float layTime;     // закладка стройки у участка, с (GDD §5)
         public float turretFloor; // K турелей при дефиците энергии не ниже этого (GDD §4)
+        public float mkUpgrade;   // апгрейд модели юнита — эта доля цены новой, дробное вверх (GDD §6)
+        public float minerFar;    // шахтёр на уровне ниже глубины лифта — производительность × это (GDD §6)
 
         // Шахта, в блоках (GDD §9).
         public int mineWidth;
