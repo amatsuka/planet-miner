@@ -207,14 +207,18 @@ namespace DeepFrontier.Tests
             state.lines[1].input = 15;
             state.storage[cu] = 10;
             Assert.IsFalse(sim.smelting.Fetch(), "не у склада");
+            Assert.AreEqual(0, sim.smelting.Fetchable);
 
             StandAt(state, storage);
+            Assert.AreEqual(25, sim.smelting.Fetchable, "меню видит, сколько возьмёт кнопка");
+            Assert.AreEqual((0, 90), (backpack[fe], state.storage[fe]), "подсчёт ничего не берёт");
             Assert.IsTrue(sim.smelting.Fetch());
             Assert.AreEqual((20, 5), (backpack[fe], backpack[cu]), "сколько примут входы");
             Assert.AreEqual((70, 5), (state.storage[fe], state.storage[cu]));
             Run(sim, 1);
             Assert.AreEqual(20, backpack[fe], "взятое не сдаётся, пока аватар у склада");
             Assert.IsFalse(sim.smelting.Fetch(), "входы уже покрыты");
+            Assert.AreEqual(0, sim.smelting.Fetchable);
 
             state.avatar.pos -= new Vector2(1, 0);
             Run(sim, Simulation.Step);
@@ -244,11 +248,14 @@ namespace DeepFrontier.Tests
             var (state, sim) = Powered();
             int lab = Plot("lab"), jetpack = TechIndex("jetpack");
             Assert.AreEqual(Refusal.Lab, sim.research.Check(TechIndex("drill_2")), "нет лаборатории");
+            Assert.AreEqual((1, 2, 3), (sim.research.LabFor(1), sim.research.LabFor(2), sim.research.LabFor(3)), "причина — уровень");
+            Assert.AreEqual(30f, sim.research.Seconds(TechIndex("drill_2")), "без лаборатории — время ур. 1");
             state.plots[lab] = 1;
             Assert.AreEqual(Refusal.None, sim.research.Check(TechIndex("drill_2")));
             Assert.AreEqual(Refusal.Lab, sim.research.Check(jetpack), "T2 — с лаборатории 2");
 
             state.plots[lab] = 2;
+            Assert.AreEqual(50 / 1.5f, sim.research.Seconds(jetpack), 1e-4f, "время — на скорости лаборатории");
             state.researched[TechIndex("backpack")] = true;
             Assert.AreEqual(Refusal.Tier, sim.research.Check(jetpack), "одной T1 мало");
             state.researched[TechIndex("suit")] = true; // две из разных веток

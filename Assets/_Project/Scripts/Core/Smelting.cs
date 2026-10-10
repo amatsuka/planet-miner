@@ -14,6 +14,7 @@ namespace DeepFrontier.Core
         readonly GameState state;
         readonly PlanetDef planet;
         readonly int smelter, storage; // участки
+        readonly int[] room; // место во входах по ресурсам — без аллокаций, меню спрашивает каждый кадр
 
         public Smelting(GameState state, PlanetDef planet)
         {
@@ -21,6 +22,7 @@ namespace DeepFrontier.Core
             this.planet = planet;
             smelter = Array.IndexOf(planet.plots, planet.Smelter);
             storage = Array.IndexOf(planet.plots, planet.Storage);
+            room = new int[planet.resources.Length];
         }
 
         /// <summary>Сколько линий работает: по уровню плавильни, нет её — ни одной.</summary>
@@ -48,24 +50,30 @@ namespace DeepFrontier.Core
         /// Кнопка у склада: рюкзак набирает руду назначенных рецептов — сколько примут входы сверх
         /// уже несомой, сколько есть и сколько влезет. Взять нечего или аватар не у склада — false.
         /// </summary>
-        public bool Fetch()
+        public bool Fetch() => Take(true) > 0;
+
+        /// <summary>Сколько руды взяла бы кнопка у склада сейчас; 0 — брать нечего (меню).</summary>
+        public int Fetchable => Take(false);
+
+        int Take(bool apply)
         {
-            if (AvatarOnSurface.At(state, planet) != storage) return false;
+            if (AvatarOnSurface.At(state, planet) != storage) return 0;
             var backpack = state.avatar.backpack;
-            var room = new int[backpack.Length];
+            Array.Clear(room, 0, room.Length);
             for (int i = 0; i < Working; i++)
                 room[Resource(state.lines[i].recipe, true)] += (int)Stat("inputBuffer") - state.lines[i].input;
-            int taken = 0;
+            int taken = 0, free = state.Free(planet);
             for (int r = 0; r < room.Length; r++)
             {
-                int take = Math.Min(Math.Min(room[r] - backpack[r], state.storage[r]), state.Free(planet));
+                int take = Math.Min(Math.Min(room[r] - backpack[r], state.storage[r]), free - taken);
                 if (take <= 0) continue;
+                taken += take;
+                if (!apply) continue;
                 backpack[r] += take;
                 state.storage[r] -= take;
-                taken += take;
             }
-            state.avatar.fetched |= taken > 0;
-            return taken > 0;
+            if (apply) state.avatar.fetched |= taken > 0;
+            return taken;
         }
 
         /// <summary>Переключатель в меню плавильни. Аватар не у неё, линия не работает или рецепт тот же — false.</summary>

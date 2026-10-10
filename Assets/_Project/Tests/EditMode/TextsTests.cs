@@ -37,5 +37,15 @@ namespace DeepFrontier.Tests
             foreach (var tech in MineAssemblerTests.Mars.techs)
                 Assert.DoesNotThrow(() => Texts.TechName(tech.id), tech.id);
         }
+
+        [Test]
+        public void TechEffectTakesNumbersFromModifiers() // решение 10.10.2026: числа — из TechDef
+        {
+            foreach (var tech in MineAssemblerTests.Mars.techs)
+                Assert.DoesNotThrow(() => Texts.TechEffect(tech), tech.id);
+            string Effect(string id) => Texts.TechEffect(System.Array.Find(MineAssemblerTests.Mars.techs, t => t.id == id));
+            Assert.AreEqual(("+30 HP, броня +10%", "Ветряки +25% энергии", "Рюкзак +15"),
+                (Effect("suit"), Effect("aerodynamics"), Effect("backpack")));
+        }
     }
 }

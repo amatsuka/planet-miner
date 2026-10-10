@@ -5,7 +5,7 @@ namespace DeepFrontier.Game
 {
     /// <summary>
     /// Точка входа (GDD §16): создаёт состояние и симуляцию, собирает виды обоих миров, аватар,
-    /// переход между ними, HUD и меню стройки. Каждый кадр: ввод → тики симуляции → переход в мир аватара →
+    /// переход между ними, HUD, меню стройки и плавильни, дерево технологий. Каждый кадр: ввод → тики симуляции → переход в мир аватара →
     /// виды базы и аватара. Идёт после EventSystem: ввод уже знает, над интерфейсом ли указатель.
     /// </summary>
     [DefaultExecutionOrder(1)]
@@ -18,6 +18,8 @@ namespace DeepFrontier.Game
         [SerializeField] WorldTransition transition;
         [SerializeField] HudView hud;
         [SerializeField] BuildMenuView menu;
+        [SerializeField] SmelterMenuView smelter;
+        [SerializeField] TechTreeView tree;
 
         GameState state;
         Simulation simulation;
@@ -37,6 +39,8 @@ namespace DeepFrontier.Game
             transition.Bind(surface, mine, avatar, planet.Lift.position);
             hud.Bind(state, planet);
             menu.Bind(state, planet, simulation.construction);
+            smelter.Bind(state, planet, simulation.smelting);
+            tree.Bind(state, planet, simulation.research);
             input = new AvatarInput(Camera.main, state, mine, avatar);
         }
 

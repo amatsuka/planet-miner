@@ -8,8 +8,8 @@ namespace DeepFrontier.Game
 {
     /// <summary>
     /// HUD поверх обоих миров (раскладка visual4): слева вверху таймер партии, справа вверху склад
-    /// «ресурс / лимит», под ним энергия «выработка / потребление» (дефицит — цветом), слева внизу батарея
-    /// и рюкзак аватара. Строка меняется, только когда число.
+    /// «ресурс / лимит», под ним энергия «выработка / потребление» (дефицит — цветом) и идущее исследование
+    /// с процентом (GDD §12), слева внизу батарея и рюкзак аватара. Строка меняется, только когда число.
     /// </summary>
     public sealed class HudView : MonoBehaviour
     {
@@ -17,11 +17,13 @@ namespace DeepFrontier.Game
         [SerializeField] TMP_Text storage;
         [SerializeField] TMP_Text avatar;
         [SerializeField] TMP_Text energy;
+        [SerializeField] GameObject researchPanel; // скрыта, когда ничего не изучается
+        [SerializeField] TMP_Text research;
         [SerializeField] Color deficit = new(1, 0.55f, 0.2f); // выработки меньше потребления (GDD §4)
 
         GameState state;
         PlanetDef planet;
-        int shownSeconds = -1, shownBattery = -1, shownLoad = -1, shownGeneration = -1, shownConsumption = -1;
+        int shownSeconds = -1, shownBattery = -1, shownLoad = -1, shownGeneration = -1, shownConsumption = -1, shownResearch = -2, shownPercent = -1;
         Color normal;
         int[] shownStorage = Array.Empty<int>();
 
@@ -59,6 +61,15 @@ namespace DeepFrontier.Game
                 (shownGeneration, shownConsumption) = (generation, consumption);
                 energy.text = $"{(string)Texts.Energy} {generation}/{consumption}";
                 energy.color = power.consumption > power.generation ? deficit : normal;
+            }
+
+            int percent = state.research < 0 ? 0 : (int)(100 * state.researchDone / planet.techs[state.research].time);
+            if (state.research != shownResearch || percent != shownPercent)
+            {
+                (shownResearch, shownPercent) = (state.research, percent);
+                researchPanel.SetActive(state.research >= 0);
+                if (state.research >= 0)
+                    research.text = $"{(string)Texts.TechName(planet.techs[state.research].id)} {string.Format(Texts.Percent, percent)}";
             }
 
             if (!state.storage.AsSpan().SequenceEqual(shownStorage)) // без аллокаций каждый кадр

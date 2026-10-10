@@ -44,6 +44,18 @@ namespace DeepFrontier.Core
             return true;
         }
 
+        /// <summary>Время технологии на скорости лаборатории, с; лаборатории нет — на скорости 1-го уровня.</summary>
+        public float Seconds(int tech) => planet.techs[tech].time / planet.Lab.building.Stat("speed", Math.Max(Level, 1));
+
+        /// <summary>С какого уровня лаборатория открывает тир — для причины Refusal.Lab.</summary>
+        public int LabFor(int tier)
+        {
+            var lab = planet.Lab.building;
+            for (int level = 1; level <= lab.levels.Length; level++)
+                if (lab.Stat("tier", level) >= tier) return level;
+            return lab.levels.Length;
+        }
+
         public void Tick()
         {
             if (state.research < 0) return;

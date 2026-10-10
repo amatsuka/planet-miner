@@ -7,9 +7,9 @@ namespace DeepFrontier.Game
 {
     /// <summary>
     /// Разрез шахты (GDD §2, §9, §16): блоки — кубы-заглушки в палитре базы, по мешу на тип блока,
-    /// в плоскости разреза; лежащая руда — кубик цвета своей руды. Сетка разошлась с показанной —
+    /// уровня в плоскости разреза; лежащая руда — кубик цвета своей руды. Сетка разошлась с показанной —
     /// меши пересобираются. Ствол стоит на оси участка лифта, плоскость разреза проходит через неё;
-    /// клеть едет по состоянию, под дном ствола — темнота.
+    /// клеть едет по состоянию, ниже того, что можно бурить, — темнота (GDD §9).
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class MineView : MonoBehaviour
@@ -17,16 +17,21 @@ namespace DeepFrontier.Game
         const float Wide = 100; // крышка, задник и темнота шире кадра 2D, но внутри земли базы (120 м)
         const float PileSize = 0.4f;
 
-        // Ячейка палитры по Block: порода — тёмный камень холмов, глыба — серая, железо — ржавое,
-        // медь — сталисто-синяя (временно, цвет L2 — шаг 3 M4).
-        static readonly Vector2Int[] Cells = { default, new(2, 7), new(7, 7), new(4, 7), new(4, 6) };
+        // Ячейка палитры по уровню и Block: порода L1 — тёмный камень холмов, L2 — базальт, сланцево-серый;
+        // глыба — серая, железо — ржавое, медь — медно-терракотовая.
+        static readonly Vector2Int[][] Cells =
+        {
+            new Vector2Int[] { default, new(2, 7), new(7, 7), new(4, 7), new(1, 7) },
+            new Vector2Int[] { default, new(5, 7), new(7, 7), new(4, 7), new(1, 7) },
+        };
 
         GameState state;
         PlanetDef planet;
-        MeshFilter[] layers; // по Block; Empty пуст
+        readonly Dictionary<Vector2Int, MeshFilter> layers = new(); // по ячейке палитры
+        Material palette;
         Block[,] shown;
         readonly List<Pile> piles = new();
-        Transform lid, cage;
+        Transform lid, cage, dark;
 
         public void Bind(GameState state, PlanetDef planet)
         {
@@ -36,11 +41,7 @@ namespace DeepFrontier.Game
             var lift = planet.Lift.position;
             transform.position = new Vector3(lift.x - width / 2f, 0, lift.z);
 
-            var palette = GetComponent<MeshRenderer>().sharedMaterial;
-            layers = new MeshFilter[Cells.Length];
-            layers[(int)Block.Rock] = GetComponent<MeshFilter>();
-            for (int b = (int)Block.Rock + 1; b < layers.Length; b++)
-                layers[b] = PaletteMesh.Spawn(transform, new Mesh { name = ((Block)b).ToString() }, palette).GetComponent<MeshFilter>();
+            palette = GetComponent<MeshRenderer>().sharedMaterial;
             Build();
 
             var wall = PaletteMesh.Part(PaletteMesh.Quad,
@@ -50,12 +51,11 @@ namespace DeepFrontier.Game
                 .localPosition = new Vector3(0, 0, 0.6f);
             // Крышка грунта перед разрезом: закрывает шахту, пока база в 3D; на раскрытии уходит вниз.
             lid = PaletteMesh.Spawn(transform, PaletteMesh.Build("Lid", new() { wall }, 0, 7), palette);
-            // Под дном ствола — темнота перед разрезом (GDD §9): туда бур не берёт.
-            var dark = Matrix4x4.TRS(new Vector3(width / 2f, -state.ShaftDepth(planet) - Wide / 2, 0), Quaternion.identity, new Vector3(Wide, Wide, 1));
-            PaletteMesh.Spawn(transform, PaletteMesh.Build("Dark", new() { PaletteMesh.Part(PaletteMesh.Quad, dark) }, 2, 5), palette)
-                .localPosition = new Vector3(0, 0, -0.7f);
+            // Темнота перед разрезом ниже того, что можно бурить (GDD §9); верх — на нуле, двигает LateUpdate.
+            var box = Matrix4x4.TRS(new Vector3(width / 2f, -Wide / 2, 0), Quaternion.identity, new Vector3(Wide, Wide, 1));
+            dark = PaletteMesh.Spawn(transform, PaletteMesh.Build("Dark", new() { PaletteMesh.Part(PaletteMesh.Quad, box) }, 2, 5), palette);
             // Клеть лифта — заглушка под полом, верх вровень с полом.
-            var box = Matrix4x4.TRS(new Vector3(width / 2f, -1.2f, 0), Quaternion.identity, new Vector3(planet.shaftWidth - 0.2f, 2.4f, 0.8f));
+            box = Matrix4x4.TRS(new Vector3(width / 2f, -1.2f, 0), Quaternion.identity, new Vector3(planet.shaftWidth - 0.2f, 2.4f, 0.8f));
             cage = PaletteMesh.Spawn(transform, PaletteMesh.Build("Cage", new() { PaletteMesh.Part(PaletteMesh.Cube, box) }, 1, 6), palette);
             Open(0, 0);
         }
@@ -80,6 +80,7 @@ namespace DeepFrontier.Game
             if (state == null) return; // вью живёт со сцены, собрано только в Bind
             if (Changed()) Build();
             cage.localPosition = new Vector3(0, -state.avatar.cage, 0);
+            dark.localPosition = new Vector3(0, -state.DrillDepth(planet), -0.7f); // Бур II и лифт её сдвигают
         }
 
         // Количество руды в куче вида не меняет — сравниваются только клетки и ресурсы.
@@ -102,23 +103,39 @@ namespace DeepFrontier.Game
             piles.Clear();
             piles.AddRange(state.piles);
 
-            var parts = new List<CombineInstance>[layers.Length];
-            for (int b = 0; b < parts.Length; b++) parts[b] = new List<CombineInstance>();
+            var parts = new Dictionary<Vector2Int, List<CombineInstance>>();
+            foreach (var cell in layers.Keys) parts[cell] = new List<CombineInstance>(); // опустевшая ячейка — пустой меш
+            void Add(Vector2Int cell, CombineInstance part)
+            {
+                if (!parts.TryGetValue(cell, out var list)) parts[cell] = list = new List<CombineInstance>();
+                list.Add(part);
+            }
             for (int y = 0; y < shown.GetLength(1); y++)
+            {
+                var cells = Cells[Level(y)];
                 for (int x = 0; x < shown.GetLength(0); x++)
                     if (shown[x, y] != Block.Empty)
-                        parts[(int)shown[x, y]].Add(PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.Translate(new Vector3(x + 0.5f, -y - 0.5f, 0))));
+                        Add(cells[(int)shown[x, y]], PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.Translate(new Vector3(x + 0.5f, -y - 0.5f, 0))));
+            }
             foreach (var p in piles) // кубик на полу клетки, цветом руды, из которой выпал
             {
-                parts[(int)OreOf(p.resource)].Add(PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.TRS(
+                Add(Cells[Level(p.cell.y)][(int)OreOf(p.resource)], PaletteMesh.Part(PaletteMesh.Cube, Matrix4x4.TRS(
                     new Vector3(p.cell.x + 0.5f, -p.cell.y - 1 + PileSize / 2, 0), Quaternion.identity, Vector3.one * PileSize)));
             }
-            for (int b = (int)Block.Rock; b < layers.Length; b++)
+            foreach (var (cell, list) in parts)
             {
-                if (layers[b].sharedMesh) Destroy(layers[b].sharedMesh);
-                layers[b].sharedMesh = PaletteMesh.Build(((Block)b).ToString(), parts[b], Cells[b].x, Cells[b].y);
+                var mesh = PaletteMesh.Build(cell.ToString(), list, cell.x, cell.y);
+                if (!layers.TryGetValue(cell, out var layer))
+                    layers[cell] = PaletteMesh.Spawn(transform, mesh, palette).GetComponent<MeshFilter>();
+                else
+                {
+                    Destroy(layer.sharedMesh);
+                    layer.sharedMesh = mesh;
+                }
             }
         }
+
+        int Level(int y) => Array.IndexOf(planet.depthLevels, planet.LevelAt(y));
 
         // Руда могла упасть на другой уровень — блок ищется по всем.
         Block OreOf(int resource)

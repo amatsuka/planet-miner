@@ -72,13 +72,18 @@ namespace DeepFrontier.Tests
             state.hp[ore.x, ore.y] = planet.LevelAt(ore.y).Hp(Block.Iron);
             int iron = Array.IndexOf(planet.resources, Array.Find(planet.LevelAt(ore.y).ores, o => o.block == Block.Iron).resource);
             yield return null; // вид пересобрался с новым блоком
-            var ironMesh = mine.transform.Find("Iron").GetComponent<MeshFilter>();
-            int vertices = ironMesh.sharedMesh.vertexCount;
+            int Vertices() // слои вида — по ячейкам палитры, не по типу блока
+            {
+                int n = 0;
+                foreach (var f in mine.GetComponentsInChildren<MeshFilter>()) n += f.sharedMesh ? f.sharedMesh.vertexCount : 0;
+                return n;
+            }
+            int vertices = Vertices();
             yield return Hold(() => mine.ToWorld(new Vector2(ore.x - 4, ore.y + 0.5f)), () => a.backpack[iron] > 0, 3);
             Assert.AreEqual(Block.Empty, state.mine[ore.x, ore.y]);
             Assert.Less(a.battery, planet.avatar.battery, "бур сажает батарею");
             yield return null;
-            Assert.AreEqual(vertices - 24, ironMesh.sharedMesh.vertexCount, "вид без разбитого блока");
+            Assert.AreEqual(vertices - 24, Vertices(), "вид без разбитого блока");
 
             // Назад в ствол — клеть; курсор выше — подъём до верхней станции, переход сам.
             yield return Hold(() => mine.ToWorld(new Vector2(shaft, ore.y + 0.5f)), () => a.place == Place.Cage, 2);

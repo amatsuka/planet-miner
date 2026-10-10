@@ -64,6 +64,43 @@ namespace DeepFrontier.Core
         public static readonly Text CargoModule = new("Грузовой модуль", "Cargo Module");
         public static readonly Text SmeltingAutomation = new("Автоматизация плавки", "Smelting Automation");
 
+        // Эффекты технологий: {0}, {1}… — модификаторы TechDef по порядку (TechEffect). Без модификаторов
+        // числа — из GDD §8, §12; эффект стадии, где у технологии появятся модификаторы, переходит на них.
+        public static readonly Text Drill2Effect = new("Бур быстрее и берёт базальт L2", "Faster drill that cuts L2 basalt");
+        public static readonly Text MinerDroneEffect = new("Открывает дрона-шахтёра", "Unlocks the miner drone");
+        public static readonly Text Drill3Effect = new("Бур ещё быстрее и берёт породу L4", "Even faster drill that cuts L4 rock");
+        public static readonly Text DrillingRigEffect = new("Установка на крупное месторождение", "A rig for large deposits");
+        public static readonly Text ResonantDrillEffect = new("Бур быстрее, шанс двойной добычи 25%", "Faster drill, 25% chance of double yield");
+        public static readonly Text SuitEffect = new("+{0} HP, броня +{1:0%}", "+{0} HP, armor +{1:0%}");
+        public static readonly Text CombatDroneEffect = new("Открывает боевого дрона", "Unlocks the combat drone");
+        public static readonly Text PulseBlasterEffect = new("Бластер сильнее и бьёт дальше", "Stronger, longer-range blaster");
+        public static readonly Text RocketTurretEffect = new("Открывает ракетную турель", "Unlocks the rocket turret");
+        public static readonly Text PlasmaCutterEffect = new("Резак пробивает 3 цели", "The cutter pierces 3 targets");
+        public static readonly Text BaseShieldEffect = new("ЦК +30% HP и щит 800 между волнами", "CC +30% HP and an 800 shield between waves");
+        public static readonly Text BackpackEffect = new("Рюкзак +{0}", "Backpack +{0}");
+        public static readonly Text AerodynamicsEffect = new("Ветряки +{0:0%} энергии", "Wind turbines +{0:0%} power");
+        public static readonly Text JetpackEffect = new("Подъём в шахте 3 м/с", "Rise in the mine at 3 m/s");
+        public static readonly Text CargoModuleEffect = new("Рюкзак 70, батарея 250", "Backpack 70, battery 250");
+        public static readonly Text EffectPending = new("Эффект уточняется", "Effect to be announced"); // H9
+
+        // Окно дерева у лаборатории (GDD §12); {0}, {1} — числа и имена.
+        public static readonly Text Techs = new("Технологии", "Technologies");
+        public static readonly Text Close = new("×", "×");
+        public static readonly Text Researched = new("Изучено", "Researched");
+        public static readonly Text Open = new("Доступно", "Available");
+        public static readonly Text Closed = new("Закрыто", "Locked");
+        public static readonly Text Percent = new("{0}%", "{0}%");
+        public static readonly Text Research = new("Исследовать", "Research");
+        public static readonly Text Researching = new("Изучается {0}%", "Researching {0}%");
+        public static readonly Text NeedLab = new("Нужна Лаборатория ур. {0}", "Requires Laboratory lvl {0}");
+        public static readonly Text NeedTier = new("Откроется после {0} технологий T{1}", "Unlocks after {0} T{1} techs");
+        public static readonly Text NeedTech = new("Сначала: {0}", "Requires {0}");
+        public static readonly Text ResearchBusy = new("Идёт другое исследование", "Another research is running");
+
+        // Плавильня и склад (GDD §3).
+        public static readonly Text Fetch = new("Взять руду для плавильни", "Take ore for the smelter");
+        public static readonly Text NothingToFetch = new("Нечего взять для плавильни", "Nothing to take for the smelter");
+
         /// <summary>Название здания по id его дефа.</summary>
         public static Text BuildingName(string id) => id switch
         {
@@ -107,6 +144,31 @@ namespace DeepFrontier.Core
             "fast_lift" => FastLift,
             "cargo_module" => CargoModule,
             "smelting_automation" => SmeltingAutomation,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(id), id),
+        };
+
+        /// <summary>Эффект технологии строкой: в шаблон подставлены её модификаторы — add как есть, mul приростом.</summary>
+        public static string TechEffect(TechDef tech) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            TechEffectText(tech.id), System.Array.ConvertAll(tech.modifiers, m => (object)(m.op == Op.Add ? m.value : m.value - 1)));
+
+        static Text TechEffectText(string id) => id switch
+        {
+            "drill_2" => Drill2Effect,
+            "miner_drone" => MinerDroneEffect,
+            "drill_3" => Drill3Effect,
+            "drilling_rig" => DrillingRigEffect,
+            "resonant_drill" => ResonantDrillEffect,
+            "suit" => SuitEffect,
+            "combat_drone" => CombatDroneEffect,
+            "pulse_blaster" => PulseBlasterEffect,
+            "rocket_turret" => RocketTurretEffect,
+            "plasma_cutter" => PlasmaCutterEffect,
+            "base_shield" => BaseShieldEffect,
+            "backpack" => BackpackEffect,
+            "aerodynamics" => AerodynamicsEffect,
+            "jetpack" => JetpackEffect,
+            "cargo_module" => CargoModuleEffect,
+            "seismic_scanner" or "fast_lift" or "smelting_automation" => EffectPending,
             _ => throw new System.ArgumentOutOfRangeException(nameof(id), id),
         };
 
