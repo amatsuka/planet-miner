@@ -25,6 +25,7 @@ namespace DeepFrontier.Game
         GameState state;
         Simulation simulation;
         AvatarInput input;
+        DebugMenu debug; // только в редакторе и Development Build
 
         public GameState State => state;
         public PlanetDef Planet => planet;
@@ -44,12 +45,14 @@ namespace DeepFrontier.Game
             hub.Bind(state, planet, simulation.hub);
             tree.Bind(state, planet, simulation.research);
             input = new AvatarInput(Camera.main, state, mine, avatar);
+            if (Debug.isDebugBuild) (debug = gameObject.AddComponent<DebugMenu>()).Bind(state, planet);
         }
 
         void Update()
         {
-            simulation.intent = transition.Playing ? default : input.Read(); // управление заблокировано на время перехода (GDD §2)
-            simulation.Advance(Time.deltaTime);
+            // Управление заблокировано на время перехода (GDD §2) и под отладочным меню.
+            simulation.intent = transition.Playing || debug && debug.Holds ? default : input.Read();
+            simulation.Advance(Time.deltaTime * (debug ? debug.Speed : 1));
             transition.Go(state.avatar.place != Place.Surface);
             surface.Sync();
             avatar.Sync();
