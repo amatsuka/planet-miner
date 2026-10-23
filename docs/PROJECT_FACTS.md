@@ -69,6 +69,7 @@
 | `Assets/TextMesh Pro/**` | TMP Essential Resources: шейдеры, `TMP Settings` (дефолтный шрифт — Exo 2 Regular SDF), стиль и таблицы переносов. LiberationSans удалён | `com.unity.ugui` 2.5.0, `Package Resources/TMP Essential Resources.unitypackage`, импорт 05.10.2026 | Unity Companion License |
 | `godot/assets/models/MarsBase.glb` | То же окружение MarsBase для Godot (G1), без картинок | Экспорт из `MarsBase_UnityReady.blend` Blender 5.2.2 без окна, 23.10.2026 (§10) | своя, сделана в Blender |
 | `godot/assets/textures/T_Palette_Albedo.png`, `T_Palette_Emission.png` | Палитра 32×32 для `M_Palette.tres` | Копия из `Assets/_Project/Models/Textures/MarsBase/` | своя |
+| `godot/assets/fonts/Exo2-Regular.ttf`, `Exo2-Bold.ttf` | Шрифт интерфейса Godot: динамический TTF, без атласа; системный запасной выключен (§10) | Копия из `Assets/_Project/Fonts/` (Google Fonts, Exo 2 v26), 23.10.2026 | SIL OFL 1.1, текст — `godot/assets/fonts/Exo2-OFL.txt` |
 
 Экспорт FBX из Blender — общее (проверено на удалённом `scene1` и на MarsBase):
 - FBX, `-Z Forward`/`Y Up`, `FBX Units Scale`, только видимое. Apply Transform — см. MarsBase ниже.
@@ -200,4 +201,19 @@
   (реальный темп, цикл аватара ~9 с). **Ловушка:** без окна окно 64×36, вьюпорт 1920×1080 растянут в него ×30, а мышь
   runner'а — в координатах окна: точку камеры переводить `get_viewport().get_final_transform() * unproject_position(…)`,
   иначе курсор улетает в ×30 и тест падает по таймауту.
+- Интерфейс (G3 шаг 2): одна тема — `game/theme.tres`, она же тема проекта (`gui/theme/custom`): Exo 2 Regular,
+  кегль 40, панели `rgba(0.05, 0.08, 0.14, 0.85)` со скруглением, кнопка `(0.29, 0.43, 0.62)` с тинтами Unity;
+  варианты `FlatPanel` (без скругления — в Unity панели без спрайта) и `TitleLabel` (Bold). Раскладка HUD и меню
+  стройки — якорями из сцены Unity 1920×1080. У `Label` нет автоподбора кегля TMP — взят верхний. Слой `UI` —
+  `CanvasLayer` 2, над виньеткой; панели HUD — `mouse_filter` IGNORE (в Unity луч не ловили), меню — STOP.
+  Виды интерфейса тоже `sync()` из `GameSession._process`, после шахты.
+- Шрифт — динамический TTF, атласа нет: знаки всех `Texts` проверяет `has_char` (`tests/test_texts.gd`).
+  В `.import` шрифтов `allow_system_fallback=false`: иначе редактор дорисует знак системным шрифтом, а в вебе
+  системных шрифтов нет — та же ловушка, что встроенный Arial в Unity.
+- Отладочное меню (`game/debug_menu.gd`) — кодом при `OS.is_debug_build()` (редактор и отладочный экспорт),
+  скорость — множитель `delta` симуляции. **Ловушка:** у Control, созданного кодом, `set_anchors_preset` оставляет
+  нулевой размер — нужен `set_anchors_and_offsets_preset`.
+- Сценовые тесты: ожидание таймеров правил, пока аватар стоит, — `_runner.set_time_factor(9)` (`Engine.time_scale`,
+  потолок 9), потом назад в 1; время по-прежнему сумма дельт кадров. Кнопка — центр `get_global_rect()` через
+  `get_final_transform()`, как точка мира.
 - Шаблоны экспорта 4.7.2 ставит человек из редактора: Editor → Manage Export Templates.

@@ -1,0 +1,43 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Exo2-Regular.ttf" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/Exo2-Bold.ttf" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.05, 0.08, 0.14, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="flat_panel"]
+bg_color = Color(0.05, 0.08, 0.14, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.29, 0.43, 0.62, 1)
+
+[sub_resource type="StyleBoxFlat" id="button_hover"]
+bg_color = Color(0.2786, 0.4131, 0.5957, 1)
+
+[sub_resource type="StyleBoxFlat" id="button_pressed"]
+bg_color = Color(0.2274, 0.3372, 0.4863, 1)
+
+[sub_resource type="StyleBoxFlat" id="button_disabled"]
+bg_color = Color(0.2274, 0.3372, 0.4863, 0.502)
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 40
+Button/styles/disabled = SubResource("button_disabled")
+Button/styles/focus = SubResource("none")
+Button/styles/hover = SubResource("button_hover")
+Button/styles/hover_pressed = SubResource("button_pressed")
+Button/styles/normal = SubResource("button")
+Button/styles/pressed = SubResource("button_pressed")
+FlatPanel/base_type = &"Panel"
+FlatPanel/styles/panel = SubResource("flat_panel")
+Panel/styles/panel = SubResource("panel")
+TitleLabel/base_type = &"Label"
+TitleLabel/fonts/font = ExtResource("2")

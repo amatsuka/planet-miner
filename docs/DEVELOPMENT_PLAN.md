@@ -24,7 +24,7 @@
   и сценовый цикл аватара).
 - Спека — `docs/gdd/GDD.md` (карта в шапке, архитектура — §16). Решения человека — `AGENTS.md`.
 - Ручные проверки ждут человека: M1 — WT1–WT4, HU1–HU2, SC3–SC4; M2 — AV1–AV6, HU3;
-  M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5; G3 — GW1 (`docs/runbooks/manual-testing.md`). SM3 — решение
+  M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5; G3 — GW1–GW3 (`docs/runbooks/manual-testing.md`). SM3 — решение
   человека: панели меню накрывают устье лифта.
 
 ## Текущая стадия — переезд на Godot 4.7.2 (G0–G5)
@@ -48,8 +48,10 @@
   `GameSession`, `SurfaceView` (здания — копии узлов glb по `SurfaceView.MODELS`, юниты — из `Drone_1`), `MineView`,
   `AvatarView`, `AvatarInput`, `WorldTransition`, `PaletteMesh` → `ArrayMesh`. Тест «спуск, бур, подъём, сдача» —
   `tests/test_avatar_cycle.gd`; gdUnit4 104/104. Ручная — GW1.
-- [ ] Шаг 2 — Exo 2 TTF в `assets/fonts/` (строка в §7), тест «каждый знак `Texts` есть в TTF» (`has_char`); HUD,
-  меню стройки — Control в сцене, одна общая `Theme`; отладочное меню при `OS.is_debug_build()`; тест стройки.
+- [x] Шаг 2 (23.10.2026): Exo 2 TTF в `assets/fonts/` (§7), тест `has_char` по всем `Texts`; `HudView`, `BuildMenuView` —
+  Control в `main.tscn` (слой `UI`), раскладка из Unity; тема проекта `game/theme.tres`; `DebugMenu` кодом при
+  `OS.is_debug_build()` (кнопка DEBUG — под таймером: в Unity при 1080 она его перекрывала). Тест стройки —
+  `test_lay_and_build_on_empty_plot`; gdUnit4 106/106. Ручные — GW2, GW3.
 - [ ] Шаг 3 — меню плавильни и хаба, дерево технологий; сценовые тесты 3–5; ручные проверки M1–M5 на Godot
   (Р — редактор F5, веб-пункты WT3, WT4, AV6, BM4, SM4, HB4 — на сборку G4), закрытие стадии.
 
@@ -78,7 +80,7 @@ M8 Глубина L3–L4 · M9 Королева улья · M10 Сохране�
 ## Открытые хвосты
 
 - Вопросы и задачи человека — `docs/HUMAN_TASKS.md`.
-- Из G2: веб-экспорт — без `tests/` и `addons/gdUnit4` (фильтр пресета, G4); тест атласа шрифта по `Texts` — со шрифтом (G3).
+- Из G2: веб-экспорт — без `tests/` и `addons/gdUnit4` (фильтр пресета, G4).
 - Из M1: гейт `GameSession.Stopped` — с первым, кто останавливает игру.
 - Из M3: эффекты зданий (тиры, слоты) — со своими стадиями; HP, починка и стрельба турелей — M7.
 - Из M4: эффекты H9 — к T2/T3; L3 в данных нет — Лифт 3 до M8 упадёт за краем сетки; скафандр — с HP.

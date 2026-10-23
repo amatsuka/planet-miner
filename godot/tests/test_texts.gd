@@ -1,5 +1,22 @@
-# Порт TextsTests (Unity), кроме атласа шрифта — он с видом (G3).
+# Порт TextsTests (Unity); атлас шрифта TMP → глифы TTF.
 extends GdUnitTestSuite
+
+
+# Знака нет в TTF — в игре квадрат, а редактор этого не покажет.
+func test_font_has_every_character() -> void:
+	var script: GDScript = Texts
+	var all := "0123456789:/+-" # таймер мм:сс, «есть/лимит» на HUD, знак энергии в меню стройки
+	for p in script.get_property_list():
+		var text = script.get(p.name)
+		if text is Texts.Text:
+			all += text.ru + text.en
+	for path in ["res://assets/fonts/Exo2-Regular.ttf", "res://assets/fonts/Exo2-Bold.ttf"]:
+		var font: FontFile = load(path)
+		var missing := ""
+		for c in all:
+			if not font.has_char(c.unicode_at(0)) and not missing.contains(c):
+				missing += c
+		assert_str(missing).override_failure_message("нет в %s: %s" % [path, missing]).is_empty()
 
 
 func test_every_building_has_name() -> void:

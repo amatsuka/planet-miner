@@ -1,18 +1,21 @@
-## Точка входа (GDD §16): создаёт состояние и симуляцию, собирает виды обоих миров, аватар, ввод
-## и переход между ними. Каждый кадр: ввод → тики симуляции → переход в мир аватара → виды базы,
-## аватара, камера и шахта.
+## Точка входа (GDD §16): создаёт состояние и симуляцию, собирает виды обоих миров, аватар, ввод,
+## переход между ними, HUD, меню стройки и — в отладочной сборке — отладочное меню. Каждый кадр:
+## ввод → тики симуляции → переход в мир аватара → виды базы, аватара, камера, шахта и интерфейс.
 class_name GameSession
 extends Node3D
 
 var planet: PlanetDef = preload("res://defs/mars.tres")
 var state: GameState
 var simulation: Simulation
+var _debug: DebugMenu # только в редакторе и отладочной сборке
 
 @onready var _surface: SurfaceView = $Surface
 @onready var _mine: MineView = $Mine
 @onready var _avatar: AvatarView = $Avatar
 @onready var _transition: WorldTransition = $Transition
 @onready var _input: AvatarInput = $Input
+@onready var _hud: HudView = $UI/Hud
+@onready var _menu: BuildMenuView = $UI/BuildMenu
 
 
 func _ready() -> void:
@@ -29,17 +32,27 @@ func _ready() -> void:
 	_avatar.bind(state, planet, _mine, _transition)
 	_transition.bind(_surface, _mine, _avatar, planet.lift.position)
 	_input.bind($Camera, state, _mine, _avatar)
+	_hud.bind(state, planet)
+	_menu.bind(state, planet, simulation.construction)
+	if OS.is_debug_build():
+		_debug = DebugMenu.new()
+		$UI.add_child(_debug)
+		_debug.bind(state, planet)
 
 
 func _process(delta: float) -> void:
 	# Управление заблокировано на время перехода (GDD §2).
 	simulation.intent = AvatarIntent.new() if _transition.playing else _input.read()
-	simulation.advance(delta)
+	simulation.advance(delta * (_debug.speed if _debug else 1.0))
 	_transition.go(state.avatar.place != GameState.Place.SURFACE)
 	_surface.sync()
 	_avatar.sync()
 	_transition.step(delta)
 	_mine.sync()
+	_hud.sync()
+	_menu.sync()
+	if _debug:
+		_debug.sync()
 
 
 # Материал glb M_Palette → палитра со сплющиванием (PROJECT_FACTS §10).

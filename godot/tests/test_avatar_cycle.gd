@@ -86,6 +86,68 @@ func test_descend_drill_ascend_deposit() -> void:
 	assert_int(a.backpack.reduce(func(s: int, n: int) -> int: return s + n, 0)).is_equal(0)
 
 
+# Готово когда (M3): аватар у пустого участка → меню, кнопка → закладка 2 с → списание → таймер → здание
+# на участке. Нажатие кнопки не ведёт аватара — иначе он ушёл бы с участка и закладка сбросилась бы.
+func test_lay_and_build_on_empty_plot() -> void:
+	var state := _session.state
+	var planet := _session.planet
+	var surface: SurfaceView = _session.get_node("Surface")
+	var button: Button = _session.get_node("UI/BuildMenu/Button")
+	var smelter := planet.plots.find(planet.smelter)
+	var plot := planet.plots[smelter]
+	assert_int(state.plots[smelter]).override_failure_message("плавильня на старте пуста").is_equal(0)
+	assert_bool(button.is_visible_in_tree()).override_failure_message("у лифта меню нет").is_false()
+
+	if not await _hold(func() -> Vector3: return plot.position, func() -> bool: return AvatarOnSurface.at(state, planet) == smelter, 5):
+		return
+	await _frame() # меню увидело участок и разложилось
+	assert_bool(button.is_visible_in_tree()).override_failure_message("у участка — меню").is_true()
+	assert_bool(button.disabled).override_failure_message("на плавильню 1 хватает стартовых ресурсов").is_false()
+
+	var stored := state.storage.duplicate()
+	var standing := state.avatar.pos
+	await _click(button)
+	assert_int(state.laying).override_failure_message("кнопка начала закладку").is_equal(smelter)
+	assert_vector(state.avatar.pos).override_failure_message("нажатие над меню не ведёт аватара").is_equal(standing)
+
+	# Дальше аватар стоит: ждём таймеры правил с ускорением раннера.
+	_runner.set_time_factor(9)
+	var level := plot.building.levels[0]
+	if not await _wait(func() -> bool: return state.build[smelter] > 0, planet.lay_time + 0.1, "закладка"):
+		return
+	for r in level.cost:
+		var i := planet.resources.find(r)
+		assert_int(state.storage[i]).override_failure_message(r.id).is_equal(stored[i] - level.cost[r])
+
+	var built := surface.buildings().size()
+	if not await _wait(func() -> bool: return state.plots[smelter] > 0, level.build_time + 0.1, "стройка"):
+		return
+	_runner.set_time_factor(1)
+	await _frame() # вид поставил здание
+	assert_int(surface.buildings().size()).override_failure_message("здание на участке").is_equal(built + 1)
+
+
+# Нажатие мышью по кнопке интерфейса: точка — в координатах окна, как у _screen.
+func _click(button: Button) -> void:
+	_runner.simulate_mouse_move(_session.get_viewport().get_final_transform() * button.get_global_rect().get_center())
+	await _runner.simulate_frames(1)
+	_runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	await _runner.simulate_frames(1)
+	_runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	await _runner.simulate_frames(1)
+
+
+# Кадры без ввода, пока не done; время — игровое (с ускорением раннера).
+func _wait(done: Callable, seconds: float, what: String) -> bool:
+	var t := 0.0
+	while not done.call():
+		if t >= seconds:
+			fail("%s: не дождался за %.1f с" % [what, seconds])
+			return false
+		t += await _frame()
+	return true
+
+
 # Точка мира → координаты окна: без окна вьюпорт 1920×1080 растянут в окно поменьше, а мышь runner'а — в окне.
 func _screen(world: Vector3) -> Vector2:
 	var camera: Camera3D = _session.get_node("Camera")
