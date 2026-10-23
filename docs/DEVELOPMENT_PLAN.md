@@ -40,11 +40,13 @@
 
 ### G1 — пилот, чеклист
 
-- [ ] База из `MarsBase_UnityReady.blend` → glb, палитра, камера и свет как в `MarsBase.unity`, glow и тонмаппинг.
-- [ ] Сплющивание 3D → 2D: глобалы `df_cut_z`, `df_depth_squash` как в `Flatten.hlsl`.
-- [ ] `Power` на GDScript и тест формулы без окна.
-- [ ] Веб-экспорт: размер, загрузка, FPS на ПК (автоматика), на телефоне (человек).
-- [ ] `ysdk`: `LoadingAPI.ready()` через `JavaScriptBridge`, проверка в D (человек).
+- [x] База из `MarsBase_UnityReady.blend` → glb, палитра, камера и свет как в `MarsBase.unity`, glow и тонмаппинг —
+  `godot/pilot/base.tscn`; тон против Unity сверяет человек (GP1).
+- [x] Сплющивание 3D → 2D: глобалы `df_cut_z`, `df_depth_squash` как в `Flatten.hlsl` (GP2).
+- [x] `Power` на GDScript и тест формулы без окна: 1/1, раннер ловит провал; 10⁶ `Power.new` ~0.9 с.
+- [ ] Веб-экспорт: пресет готов, ждёт шаблонов экспорта 4.7.2 (ставит человек); дальше размер — автоматика,
+  загрузка и FPS — GP3, GP4.
+- [ ] `ysdk`: `LoadingAPI.ready()` через `JavaScriptBridge` — в коде, проверка в D — GP5.
 
 ## После переезда — M5.5 «Крюки»
 

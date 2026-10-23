@@ -67,6 +67,8 @@
 | `Assets/_Project/Fonts/Exo2-Regular.ttf`, `Exo2-Bold.ttf` | Шрифт интерфейса: латиница и кириллица, 911 знаков | Google Fonts, Exo 2 v26 (`fonts.gstatic.com`), скачан 05.10.2026 | SIL OFL 1.1, текст — `Fonts/Exo2-OFL.txt` |
 | `Assets/_Project/Fonts/Exo2-Regular SDF.asset`, `Exo2-Bold SDF.asset` | TMP SDF-атласы шрифта: статические, 1024², 72 pt, отступ 7, SDFAA, шейдер Mobile SDF; 172 знака — ASCII, кириллица, `«»—–…№°×’“”`. Атлас заполнен почти до края: новые знаки — атлас 2048 или кегль ниже | Собраны из `Exo2-*.ttf` 05.10.2026; настройки и набор знаков — в Creation Settings ассета, пересборка — Font Asset Creator | SIL OFL 1.1 (производное от шрифта) |
 | `Assets/TextMesh Pro/**` | TMP Essential Resources: шейдеры, `TMP Settings` (дефолтный шрифт — Exo 2 Regular SDF), стиль и таблицы переносов. LiberationSans удалён | `com.unity.ugui` 2.5.0, `Package Resources/TMP Essential Resources.unitypackage`, импорт 05.10.2026 | Unity Companion License |
+| `godot/assets/models/MarsBase.glb` | То же окружение MarsBase для Godot (G1), без картинок | Экспорт из `MarsBase_UnityReady.blend` Blender 5.2.2 без окна, 23.10.2026 (§10) | своя, сделана в Blender |
+| `godot/assets/textures/T_Palette_Albedo.png`, `T_Palette_Emission.png` | Палитра 32×32 для `M_Palette.tres` | Копия из `Assets/_Project/Models/Textures/MarsBase/` | своя |
 
 Экспорт FBX из Blender — общее (проверено на удалённом `scene1` и на MarsBase):
 - FBX, `-Z Forward`/`Y Up`, `FBX Units Scale`, только видимое. Apply Transform — см. MarsBase ниже.
@@ -134,6 +136,28 @@
 - Проект — `godot/`, не корень: из корня Godot импортировал бы картинки `docs/`. Unity эту папку
   не видит, Godot не видит ничего выше `project.godot` — оба живут рядом до G5.
 - Рендер — Compatibility (WebGL 2): на вебе другого нет, редактор рисует тем же.
-- В git: `project.godot`, `export_presets.cfg`, `*.import`, `*.uid` — аналог `.meta`, руками не править.
-  Вне git: `.godot/` (кэш импорта), `build/`.
+- В git: `project.godot`, `export_presets.cfg`, `*.import`, `*.uid` — аналог `.meta`. В `.import` правится
+  только `[params]` (настройки импорта), `uid` не трогать. Вне git: `.godot/` (кэш импорта), `build/`.
+- Импорт без окна: `… --headless --path godot --import`. Тесты: `… --headless --path godot --script
+  res://tests/run.gd`, код выхода 1 при провале (пилотный раннер, в G2 — gdUnit4).
+- Веб: `… --headless --path godot --export-release Web build/web/index.html`; однопоточная сборка
+  (`thread_support=false`: без COOP/COEP, рамка и реклама Яндекса работают), `sdk.js` — в `<head>` пресета.
+  Посмотреть локально — конфигурация `godot-web` в `.claude/launch.json`, порт 8060.
+- Модели: `.blend` → `.glb` через Blender без окна, без картинок (`export_image_format='NONE'`,
+  `export_apply=True`, камера и свет не выгружаются). Палитра — `assets/materials/M_Palette.tres` поверх
+  материала glb `M_Palette` по имени. Текстуры палитры — без сжатия (`compress/mode=0`,
+  `detect_3d/compress_to=0`), выборка `filter_nearest` в шейдере.
+- Оси: Blender → Unity было (x, z, y), Blender → glTF/Godot — (x, z, −y), значит Unity → Godot — z меняет
+  знак. Камера базы: из (24.5, 20, 24.5) на ноль, ортографическая `size` 30 (в Unity половина — 15).
+  Камера 2D — без поворота, смотрит вдоль −z.
+- Сплющивание — глобалы шейдеров `df_cut_z`, `df_depth_squash` (`[shader_globals]` в `project.godot`),
+  вершины в мировых координатах (`world_vertex_coords`).
+- Постобработка вместо URP: Neutral → `Filmic`, `tonemap_white` 5.3 (белый Neutral), экспозиция 0.933
+  (−0.1 EV), контраст 1.08, насыщенность 0.95, glow — порог 1, сила 0.6, сложение. Виньетки в Godot
+  нет — слой `shaders/vignette.gdshader` поверх 3D с формулой URP. Тон против Unity не сверен (GP1).
+- **Ловушка:** в Compatibility фон Environment цветом (Color или Clear Color) со включённым glow выбеливает
+  весь кадр, порог и режим смешивания не помогают. Фон — небом: `shaders/sky.gdshader` рисует цвет камеры
+  на экране и градиент Trilight в свет окружения (`AT_CUBEMAP_PASS`).
+- Скорость GDScript (M1, без окна): 10⁶ `Power.new` — ~0.9 с; бот баланса на нём в разы медленнее C#,
+  партии параллелить процессами.
 - Шаблоны экспорта 4.7.2 ставит человек из редактора: Editor → Manage Export Templates.

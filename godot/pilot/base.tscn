@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/MarsBase.glb" id="1"]
+[ext_resource type="Script" path="res://pilot/base.gd" id="2"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="3"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("4")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 2
+tonemap_exposure = 0.933
+tonemap_white = 5.3
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.0
+glow_blend_mode = 0
+glow_hdr_threshold = 1.0
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 0.95
+
+[sub_resource type="ShaderMaterial" id="vignette"]
+shader = ExtResource("3")
+
+[node name="Base" type="Node3D"]
+script = ExtResource("2")
+
+[node name="World" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+light_color = Color(1, 0.93, 0.85, 1)
+light_energy = 1.4
+shadow_enabled = true
+shadow_opacity = 0.75
+
+[node name="Camera" type="Camera3D" parent="."]
+projection = 1
+size = 30.0
+near = 0.3
+far = 2000.0
+
+[node name="MarsBase" parent="." instance=ExtResource("1")]
+
+[node name="Vignette" type="CanvasLayer" parent="."]
+
+[node name="Rect" type="ColorRect" parent="Vignette"]
+material = SubResource("vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Info" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 12.0
+theme_override_font_sizes/font_size = 28

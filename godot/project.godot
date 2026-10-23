@@ -7,6 +7,7 @@ config_version=5
 
 config/name="Deep Frontier"
 config/features=PackedStringArray("4.7")
+run/main_scene="res://pilot/base.tscn"
 
 [display]
 
@@ -19,3 +20,14 @@ window/stretch/aspect="expand"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[shader_globals]
+
+df_cut_z={
+"type": "float",
+"value": 0.0
+}
+df_depth_squash={
+"type": "float",
+"value": 0.0
+}
