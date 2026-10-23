@@ -142,7 +142,11 @@
   res://tests/run.gd`, код выхода 1 при провале (пилотный раннер, в G2 — gdUnit4).
 - Веб: `… --headless --path godot --export-release Web build/web/index.html`; однопоточная сборка
   (`thread_support=false`: без COOP/COEP, рамка и реклама Яндекса работают), `sdk.js` — в `<head>` пресета.
-  Посмотреть локально — конфигурация `godot-web` в `.claude/launch.json`, порт 8060.
+  Посмотреть локально — конфигурация `godot-web` в `.claude/launch.json`, порт 8060. Экспорт — ~3 с
+  (папку `build/web` создать заранее, сам экспорт её не заводит).
+- Размер веба (пилот G1, 23.10.2026): `index.wasm` 37.7 МБ, gzip 9.6; `index.pck` 0.2; `index.js` 0.3 (gzip 0.1).
+  Unity M5: wasm 10.8 + data 6.7 МБ (gzip). Godot отдаёт файлы несжатыми — сжатие на сервере площадки,
+  иначе игрок качает 38 МБ: проверить в окружении P (G4). Урезать wasm — своя сборка шаблона без модулей.
 - Модели: `.blend` → `.glb` через Blender без окна, без картинок (`export_image_format='NONE'`,
   `export_apply=True`, камера и свет не выгружаются). Палитра — `assets/materials/M_Palette.tres` поверх
   материала glb `M_Palette` по имени. Текстуры палитры — без сжатия (`compress/mode=0`,
