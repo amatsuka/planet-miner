@@ -1,4 +1,4 @@
-# Порт UnitsTests (Unity), дефы юнитов; новая партия — с GameState (G2, шаг 3).
+# Порт UnitsTests (Unity): дефы юнитов и новая партия.
 extends GdUnitTestSuite
 
 var mars: PlanetDef = load("res://defs/mars.tres")
@@ -52,3 +52,14 @@ func test_hub_and_lift_levels_match_gdd() -> void: # GDD §5
 	assert_array(levels.call(hub, "mk")).is_equal([1.0, 2.0, 3.0])
 	assert_array(levels.call(lift, "rate")).is_equal([40.0, 80.0, 150.0])
 	assert_array(levels.call(lift, "buffer")).is_equal([80.0, 160.0, 300.0])
+
+
+func test_new_game_has_no_units_and_empty_cage() -> void: # GDD §5: помощников нет
+	var state := GameState.new(mars, 1)
+	assert_array(state.units).is_empty()
+	assert_array([state.assembly, state.assembly_unit]).is_equal([-1, -1])
+	var zeros := []
+	zeros.resize(mars.resources.size())
+	zeros.fill(0)
+	assert_array(state.cage).is_equal(zeros)
+	assert_array(state.crates).is_equal(zeros)

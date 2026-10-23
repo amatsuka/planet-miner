@@ -153,6 +153,10 @@
   индекс `x + y × width`. `Free` → `backpack_free` (`free` — метод `Object`); `struct` Unity → внутренние
   классы `GameState` (`Pile`, `Line`, `Unit`, `Trip`). Раскладка по seed — `RandomNumberGenerator`, с Unity
   (`System.Random`) не совпадает, тесты шахты — по свойствам. Тесты, где важен z, зеркальны Unity (мир Godot).
+- Порт C# → GDScript (G2): события → сигналы (`Metrics.logged`); исключение → `push_error` и `null`; лямбда
+  GDScript захватывает локальные по значению — замыкание, которое меняет локальную (`Offer` в `CargoDrones`), —
+  методом с возвратом. `Texts` — статические поля `Texts.Text` (ru, en): строка — `str(Texts.battery)`, подстановка
+  `{0}` — `String.format`, `{0:0%}` — только в `tech_effect`; целое в тексте — `"%d"` (`String.num(30.0)` — «30.0»).
 - Дефы — `defs/**/*.tres`, 39 (планета, аватар, 8 зданий, 2 уровня, 7 ресурсов, 18 технологий, 2 юнита);
   классы — `core/defs/*.gd`, `Resource` с `class_name`. Перенесены из Unity 23.10.2026 разовым конвертером
   (YAML → JSON → `ResourceSaver`), сверка всех чисел и строк каждого дефа — 39/39 (в плане было «42» — это

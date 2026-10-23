@@ -19,7 +19,8 @@
   касанием и клавиатурой, стройка через меню у участка, меню плавильни, склада и хаба, окно дерева
   технологий, грузовые дроны и шахтёры, HUD, веб-сборка для окружения В в `Build/WebGL`.
   Тесты: EditMode 105/105, PlayMode 5/5 (фильтр `DeepFrontier`).
-- G0 «Каркас» и G1 «Пилот» закрыты 23.10.2026 (пилот принят), итоги — `docs/archive/stages.md`.
+- G0 «Каркас», G1 «Пилот» (принят) и G2 «Правила» закрыты 23.10.2026, итоги — `docs/archive/stages.md`.
+  `godot/core/` — всё ядро Unity на GDScript, `godot/defs/` — 39 дефов; gdUnit4 103/103 (все EditMode, кроме атласа шрифта).
 - Спека — `docs/gdd/GDD.md` (карта в шапке, архитектура — §16). Решения человека — `AGENTS.md`.
 - Ручные проверки ждут человека: M1 — WT1–WT4, HU1–HU2, SC3–SC4; M2 — AV1–AV6, HU3;
   M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5 (`docs/runbooks/manual-testing.md`). SM3 — решение
@@ -39,19 +40,7 @@
 | **G4** Сборка | Веб-экспорт, `gh-pages`, мост SDK, окружения В, D, P | Сборка собрана и посмотрена локально |
 | **G5** Выпил Unity | Тег `unity-last`; `git rm` Unity, локальный мусор; `.gitignore`, документы и раннбуки под Godot | В репозитории нет Unity |
 
-### G2 — правила, чеклист
-
-Три шага по сессиям (решение 23.10.2026). Порт — построчно с Unity, лифт и клеть как есть; тест — набор
-на файл тестов Unity. Как гонять — `PROJECT_FACTS.md` §10.
-
-- [x] Шаг 1: gdUnit4 6.2.2, классы дефов `core/defs/`, 39 дефов → `defs/**/*.tres` с отличиями §10, сверка
-  с Unity 39/39; тесты дефов (юниты, технологии, рецепты, плавильня, лаборатория, участки, Power) — 38/38.
-- [x] Шаг 2: `GameState`, `MineAssembler`, `Simulation` (пока только аватар), `AvatarIntent`, аватар на базе,
-  в клети и в шахте, `Power.of`; наборы GameState, MineAssembler, AvatarInMine, LiftAndStorage, Simulation —
-  всего 63/63, мутации ядра ловятся. Раскладка по seed — `RandomNumberGenerator`, с Unity не совпадает.
-- [ ] Шаг 3: `Construction`, `Smelting`, `Research`, `Hub`, `Miners`, `LiftCargo`, `CargoDrones`, `Metrics`,
-  `Texts`, остальные системы — в `Simulation._tick` по порядку Unity; наборы PowerAndConstruction, ResearchAndSmelting, Helpers, Units, Texts. Готово — все EditMode
-  Unity, кроме атласа шрифта (G3), зелёные.
+Следующая — **G3** «Вид и ввод», не начата. Перед ней — Feature Readiness.
 
 ## После переезда — M5.5 «Крюки»
 
@@ -74,7 +63,7 @@ M8 Глубина L3–L4 · M9 Королева улья · M10 Сохране�
 ## Открытые хвосты
 
 - Вопросы и задачи человека — `docs/HUMAN_TASKS.md`.
-- Из G2: веб-экспорт — без `tests/` и `addons/gdUnit4` (фильтр пресета, G4).
+- Из G2: веб-экспорт — без `tests/` и `addons/gdUnit4` (фильтр пресета, G4); тест атласа шрифта по `Texts` — со шрифтом (G3).
 - Из M1: гейт `GameSession.Stopped` — с первым, кто останавливает игру.
 - Из M3: эффекты зданий (тиры, слоты) — со своими стадиями; HP, починка и стрельба турелей — M7.
 - Из M4: эффекты H9 — к T2/T3; L3 в данных нет — Лифт 3 до M8 упадёт за краем сетки; скафандр — с HP.
