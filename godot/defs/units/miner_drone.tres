@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="UnitDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/unit_mk.gd" id="1_k1goj"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="2_abvow"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="3_1ad0c"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="4_2vjhp"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="5_aqany"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="6_x5s2n"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="7_v04ea"]
+[ext_resource type="Script" path="res://core/defs/unit_def.gd" id="8_4cb7h"]
+[ext_resource type="Resource" path="res://defs/techs/miner_drone.tres" id="9_fnpc1"]
+
+[sub_resource type="Resource" id="Resource_yupu5"]
+script = ExtResource("1_k1goj")
+cost = Dictionary[ExtResource("2_abvow"), int]({
+ExtResource("3_1ad0c"): 6,
+ExtResource("4_2vjhp"): 10
+})
+build_time = 10.0
+hp = 40
+stats = Dictionary[String, float]({
+"hardness": 1.0,
+"rate": 6.0
+})
+
+[sub_resource type="Resource" id="Resource_1ncfd"]
+script = ExtResource("1_k1goj")
+cost = Dictionary[ExtResource("2_abvow"), int]({
+ExtResource("5_aqany"): 6,
+ExtResource("6_x5s2n"): 3
+})
+build_time = 12.0
+hp = 70
+stats = Dictionary[String, float]({
+"hardness": 2.0,
+"rate": 10.0
+})
+
+[sub_resource type="Resource" id="Resource_xpdtm"]
+script = ExtResource("1_k1goj")
+cost = Dictionary[ExtResource("2_abvow"), int]({
+ExtResource("5_aqany"): 10,
+ExtResource("6_x5s2n"): 5,
+ExtResource("7_v04ea"): 4
+})
+build_time = 15.0
+hp = 110
+stats = Dictionary[String, float]({
+"hardness": 3.0,
+"rate": 15.0
+})
+
+[resource]
+script = ExtResource("8_4cb7h")
+id = "miner_drone"
+type = 1
+tech = ExtResource("9_fnpc1")
+power = -1.0
+mk = Array[ExtResource("1_k1goj")]([SubResource("Resource_yupu5"), SubResource("Resource_1ncfd"), SubResource("Resource_xpdtm")])

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ResourceDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_ppuvc"]
+
+[resource]
+script = ExtResource("1_ppuvc")
+id = "copper_ore"
+per_block = 3

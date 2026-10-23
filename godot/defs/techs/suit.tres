@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_saiae"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="2_lbyhl"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="3_jb1r4"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_yl5yj"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_rrjya"]
+
+[sub_resource type="Resource" id="Resource_nh1ce"]
+script = ExtResource("4_yl5yj")
+stat = "avatar.hp"
+value = 30.0
+
+[sub_resource type="Resource" id="Resource_15m4u"]
+script = ExtResource("4_yl5yj")
+stat = "avatar.armor"
+value = 0.1
+
+[resource]
+script = ExtResource("5_rrjya")
+id = "suit"
+branch = 1
+tier = 1
+cost = Dictionary[ExtResource("1_saiae"), int]({
+ExtResource("2_lbyhl"): 12,
+ExtResource("3_jb1r4"): 15
+})
+time = 25.0
+modifiers = Array[ExtResource("4_yl5yj")]([SubResource("Resource_nh1ce"), SubResource("Resource_15m4u")])

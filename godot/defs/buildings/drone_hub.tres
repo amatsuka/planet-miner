@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/building_level.gd" id="1_e0nvy"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="2_yfco7"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="3_w0wrf"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="4_jykyu"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="5_6sqin"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="6_l2nr3"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="7_w52sq"]
+[ext_resource type="Resource" path="res://defs/resources/crystal.tres" id="8_vrt0j"]
+[ext_resource type="Script" path="res://core/defs/building_def.gd" id="9_lc4ok"]
+
+[sub_resource type="Resource" id="Resource_bticx"]
+script = ExtResource("1_e0nvy")
+cost = Dictionary[ExtResource("2_yfco7"), int]({
+ExtResource("3_w0wrf"): 25,
+ExtResource("4_jykyu"): 15
+})
+build_time = 15.0
+power = -3.0
+effects = Dictionary[String, float]({
+"cargo": 3.0,
+"mk": 1.0,
+"slots": 3.0
+})
+
+[sub_resource type="Resource" id="Resource_ww6jj"]
+script = ExtResource("1_e0nvy")
+cost = Dictionary[ExtResource("2_yfco7"), int]({
+ExtResource("3_w0wrf"): 35,
+ExtResource("5_6sqin"): 12,
+ExtResource("6_l2nr3"): 10
+})
+build_time = 30.0
+power = -4.0
+effects = Dictionary[String, float]({
+"cargo": 5.0,
+"mk": 2.0,
+"slots": 6.0
+})
+
+[sub_resource type="Resource" id="Resource_28tdj"]
+script = ExtResource("1_e0nvy")
+cost = Dictionary[ExtResource("2_yfco7"), int]({
+ExtResource("5_6sqin"): 25,
+ExtResource("6_l2nr3"): 20,
+ExtResource("7_w52sq"): 10,
+ExtResource("8_vrt0j"): 4
+})
+build_time = 70.0
+power = -5.0
+effects = Dictionary[String, float]({
+"cargo": 8.0,
+"mk": 3.0,
+"slots": 10.0
+})
+
+[resource]
+script = ExtResource("9_lc4ok")
+id = "drone_hub"
+pad = Vector2(10.9, 6.6)
+levels = Array[ExtResource("1_e0nvy")]([SubResource("Resource_bticx"), SubResource("Resource_ww6jj"), SubResource("Resource_28tdj")])

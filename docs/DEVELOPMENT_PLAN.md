@@ -19,9 +19,10 @@
   касанием и клавиатурой, стройка через меню у участка, меню плавильни, склада и хаба, окно дерева
   технологий, грузовые дроны и шахтёры, HUD, веб-сборка для окружения В в `Build/WebGL`.
   Тесты: EditMode 105/105, PlayMode 5/5 (фильтр `DeepFrontier`).
+- G0 «Каркас» и G1 «Пилот» закрыты 23.10.2026 (пилот принят), итоги — `docs/archive/stages.md`.
 - Спека — `docs/gdd/GDD.md` (карта в шапке, архитектура — §16). Решения человека — `AGENTS.md`.
 - Ручные проверки ждут человека: M1 — WT1–WT4, HU1–HU2, SC3–SC4; M2 — AV1–AV6, HU3;
-  M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4 (`docs/runbooks/manual-testing.md`). SM3 — решение
+  M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5 (`docs/runbooks/manual-testing.md`). SM3 — решение
   человека: панели меню накрывают устье лифта.
 
 ## Текущая стадия — переезд на Godot 4.7.2 (G0–G5)
@@ -33,20 +34,24 @@
 |---|---|---|
 | **G0** Каркас | `godot/`: `project.godot` (Compatibility), `.gitignore`, факты §10 | Godot без окна импортирует проект без ошибок |
 | **G1** Пилот | База из glTF с палитрой, камера 30°/315°, свет и постобработка; сплющивание 3D → 2D шейдером; одна система правил на GDScript с тестом без окна; веб-экспорт — размер, загрузка, FPS; `ysdk` через `JavaScriptBridge` | Решение человека «да/нет». «Нет» — `godot/` удаляется |
-| **G2** Правила | Всё `Core` → `godot/core/` (с лифтом — как есть); 42 дефа → `.tres` разовым скриптом; EditMode-тесты → gdUnit4 | Тесты зелёные, числа дефов совпадают с Unity |
+| **G2** Правила | Всё `Core` → `godot/core/` (с лифтом — как есть); 39 дефов → `.tres` разовым скриптом; EditMode-тесты → gdUnit4 | Тесты зелёные, числа дефов совпадают с Unity |
 | **G3** Вид и ввод | База и здания из узлов glb (`PROJECT_FACTS.md` §8), шахта, переход, HUD, меню, отладочное меню; PlayMode → сценовые тесты gdUnit4 | Тесты зелёные, ручные проверки M1–M5 заново открыты |
 | **G4** Сборка | Веб-экспорт, `gh-pages`, мост SDK, окружения В, D, P | Сборка собрана и посмотрена локально |
 | **G5** Выпил Unity | Тег `unity-last`; `git rm` Unity, локальный мусор; `.gitignore`, документы и раннбуки под Godot | В репозитории нет Unity |
 
-### G1 — пилот, чеклист
+### G2 — правила, чеклист
 
-- [x] База из `MarsBase_UnityReady.blend` → glb, палитра, камера и свет как в `MarsBase.unity`, glow и тонмаппинг —
-  `godot/pilot/base.tscn`; тон против Unity сверяет человек (GP1).
-- [x] Сплющивание 3D → 2D: глобалы `df_cut_z`, `df_depth_squash` как в `Flatten.hlsl` (GP2).
-- [x] `Power` на GDScript и тест формулы без окна: 1/1, раннер ловит провал; 10⁶ `Power.new` ~0.9 с.
-- [x] Веб-экспорт: gzip ~9.9 МБ (wasm 9.6) против 17.5 у Unity M5; локально кадр 3D и 2D как в нативном,
-  ошибок в консоли нет. Загрузка и FPS — GP3, GP4 (у скрытой панели браузера FPS не мерится).
-- [ ] `ysdk`: `LoadingAPI.ready()` через `JavaScriptBridge` — в коде, проверка в D — GP5.
+Три шага по сессиям (решение 23.10.2026). Порт — построчно с Unity, лифт и клеть как есть; тест — набор
+на файл тестов Unity. Как гонять — `PROJECT_FACTS.md` §10.
+
+- [x] Шаг 1: gdUnit4 6.2.2, классы дефов `core/defs/`, 39 дефов → `defs/**/*.tres` с отличиями §10, сверка
+  с Unity 39/39; тесты дефов (юниты, технологии, рецепты, плавильня, лаборатория, участки, Power) — 38/38.
+- [ ] Шаг 2: `GameState`, `MineAssembler`, `Simulation`, аватар на базе, в клети и в шахте, `Power.of`; наборы
+  GameState, MineAssembler, AvatarInMine, LiftAndStorage, Simulation. Раскладка по seed — `RandomNumberGenerator`,
+  с Unity не совпадёт (тесты — по свойствам); `float` в GDScript 64 бит, `Vector2` — 32: тесты на тик — проверить.
+- [ ] Шаг 3: `Construction`, `Smelting`, `Research`, `Hub`, `Miners`, `LiftCargo`, `CargoDrones`, `Metrics`,
+  `Texts`; наборы PowerAndConstruction, ResearchAndSmelting, Helpers, Units, Texts. Готово — все EditMode
+  Unity, кроме атласа шрифта (G3), зелёные.
 
 ## После переезда — M5.5 «Крюки»
 

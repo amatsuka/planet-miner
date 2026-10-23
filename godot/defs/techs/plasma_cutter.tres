@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_3e67s"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_sfjvj"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_3os5s"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="4_wdpcj"]
+[ext_resource type="Resource" path="res://defs/resources/crystal.tres" id="5_jx0wr"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="6_pjdoe"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="7_blp1c"]
+[ext_resource type="Resource" path="res://defs/techs/pulse_blaster.tres" id="8_rt1bd"]
+
+[resource]
+script = ExtResource("7_blp1c")
+id = "plasma_cutter"
+branch = 1
+tier = 3
+requires = Array[ExtResource("7_blp1c")]([ExtResource("8_rt1bd")])
+cost = Dictionary[ExtResource("1_3e67s"), int]({
+ExtResource("2_sfjvj"): 18,
+ExtResource("3_3os5s"): 12,
+ExtResource("4_wdpcj"): 8,
+ExtResource("5_jx0wr"): 4
+})
+time = 90.0

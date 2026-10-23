@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_gws56"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="2_xwxwy"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="3_t7me7"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_ydejk"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_jjrl1"]
+
+[sub_resource type="Resource" id="Resource_ub5sm"]
+script = ExtResource("4_ydejk")
+stat = "avatar.drill_rate"
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_oua3f"]
+script = ExtResource("4_ydejk")
+stat = "avatar.drill_hardness"
+value = 1.0
+
+[resource]
+script = ExtResource("5_jjrl1")
+id = "drill_2"
+tier = 1
+cost = Dictionary[ExtResource("1_gws56"), int]({
+ExtResource("2_xwxwy"): 12,
+ExtResource("3_t7me7"): 18
+})
+time = 30.0
+modifiers = Array[ExtResource("4_ydejk")]([SubResource("Resource_ub5sm"), SubResource("Resource_oua3f")])

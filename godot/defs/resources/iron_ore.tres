@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ResourceDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_aesmc"]
+
+[resource]
+script = ExtResource("1_aesmc")
+id = "iron_ore"
+per_block = 3
+start = 90

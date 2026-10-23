@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_aqrwe"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_fa2r2"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_wmw5j"]
+[ext_resource type="Resource" path="res://defs/resources/crystal.tres" id="4_q60xp"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="5_w2g7a"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="6_0f8bc"]
+[ext_resource type="Resource" path="res://defs/techs/drill_3.tres" id="7_h6auv"]
+
+[resource]
+script = ExtResource("6_0f8bc")
+id = "resonant_drill"
+tier = 3
+requires = Array[ExtResource("6_0f8bc")]([ExtResource("7_h6auv")])
+cost = Dictionary[ExtResource("1_aqrwe"), int]({
+ExtResource("2_fa2r2"): 18,
+ExtResource("3_wmw5j"): 12,
+ExtResource("4_q60xp"): 4
+})
+time = 90.0

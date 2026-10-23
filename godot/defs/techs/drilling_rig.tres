@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_uc1uf"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_0pe2u"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_pov0x"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_cmi3q"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_r7jsl"]
+[ext_resource type="Resource" path="res://defs/techs/miner_drone.tres" id="6_x7ndc"]
+
+[resource]
+script = ExtResource("5_r7jsl")
+id = "drilling_rig"
+tier = 2
+requires = Array[ExtResource("5_r7jsl")]([ExtResource("6_x7ndc")])
+cost = Dictionary[ExtResource("1_uc1uf"), int]({
+ExtResource("2_0pe2u"): 12,
+ExtResource("3_pov0x"): 10
+})
+time = 50.0

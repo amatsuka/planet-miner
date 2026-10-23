@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/building_level.gd" id="1_pwj5v"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="2_h073y"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="3_0uqk8"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="4_j1s30"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="5_pknnc"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="6_76jjv"]
+[ext_resource type="Script" path="res://core/defs/building_def.gd" id="7_fmk0c"]
+
+[sub_resource type="Resource" id="Resource_opg82"]
+script = ExtResource("1_pwj5v")
+effects = Dictionary[String, float]({
+"capacity": 150.0
+})
+
+[sub_resource type="Resource" id="Resource_6srcp"]
+script = ExtResource("1_pwj5v")
+cost = Dictionary[ExtResource("2_h073y"), int]({
+ExtResource("3_0uqk8"): 50,
+ExtResource("4_j1s30"): 20
+})
+build_time = 20.0
+effects = Dictionary[String, float]({
+"capacity": 300.0
+})
+
+[sub_resource type="Resource" id="Resource_2gpxy"]
+script = ExtResource("1_pwj5v")
+cost = Dictionary[ExtResource("2_h073y"), int]({
+ExtResource("3_0uqk8"): 90,
+ExtResource("5_pknnc"): 20,
+ExtResource("6_76jjv"): 10
+})
+build_time = 45.0
+effects = Dictionary[String, float]({
+"capacity": 600.0
+})
+
+[resource]
+script = ExtResource("7_fmk0c")
+id = "storage"
+pad = Vector2(13, 8.2)
+levels = Array[ExtResource("1_pwj5v")]([SubResource("Resource_opg82"), SubResource("Resource_6srcp"), SubResource("Resource_2gpxy")])

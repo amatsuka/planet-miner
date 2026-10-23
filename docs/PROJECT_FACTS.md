@@ -138,8 +138,22 @@
 - Рендер — Compatibility (WebGL 2): на вебе другого нет, редактор рисует тем же.
 - В git: `project.godot`, `export_presets.cfg`, `*.import`, `*.uid` — аналог `.meta`. В `.import` правится
   только `[params]` (настройки импорта), `uid` не трогать. Вне git: `.godot/` (кэш импорта), `build/`.
-- Импорт без окна: `… --headless --path godot --import`. Тесты: `… --headless --path godot --script
-  res://tests/run.gd`, код выхода 1 при провале (пилотный раннер, в G2 — gdUnit4).
+- Импорт без окна: `… --headless --path godot --import` — после нового `class_name` обязателен, иначе класс
+  не виден скриптам, запущенным через `-s`.
+- Тесты — gdUnit4 6.2.2 (`addons/gdUnit4`, MIT, в git): `… --headless --path godot -s
+  res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -rc 1 -a res://tests`. Итог — строка
+  `Overall Summary`; код выхода 0, провал — 100, ошибка разбора набора — 105. Отчёт — `godot/reports/` (вне git).
+  Набор — `tests/test_*.gd` на файл тестов Unity (`UnitsTests` → `test_units.gd`), тест — `func test_*`.
+  Ловушки: параметр не того типа (`[19, …]` в `float`) — тест `skipped`, прогон зелёный; помощник с именем
+  хука (`after`, `before`) — ошибка разбора набора; строка `%s` от `3.0` — `"3.0"`, числа сравнивать числами.
+- Дефы — `defs/**/*.tres`, 39 (планета, аватар, 8 зданий, 2 уровня, 7 ресурсов, 18 технологий, 2 юнита);
+  классы — `core/defs/*.gd`, `Resource` с `class_name`. Перенесены из Unity 23.10.2026 разовым конвертером
+  (YAML → JSON → `ResourceSaver`), сверка всех чисел и строк каждого дефа — 39/39 (в плане было «42» — это
+  со шрифтами и ассетом сцены). Отличия от Unity: поля и id статов — snake_case, и в модификаторах
+  (`avatar.drillHardness` → `avatar.drill_hardness`); z участков — с обратным знаком (мир Godot); префабов
+  нет (вид — G3); `Stat[]` → `Dictionary[String, float]`, `Cost[]` → `Dictionary[ResourceDef, int]`, рецепт —
+  ресурс и число на вход и выход, шаблон чанка — `PackedStringArray`, `Block` — `DepthLevelDef.Block`.
+  Порядок ключей словаря в `.tres` не хранится (статы легли по алфавиту) — сравнивать словарём.
 - Веб: `… --headless --path godot --export-release Web build/web/index.html`; однопоточная сборка
   (`thread_support=false`: без COOP/COEP, рамка и реклама Яндекса работают), `sdk.js` — в `<head>` пресета.
   Посмотреть локально — конфигурация `godot-web` в `.claude/launch.json`, порт 8060. Экспорт — ~3 с

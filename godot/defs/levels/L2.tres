@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="DepthLevelDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/ore_def.gd" id="1_0j2vf"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="2_lrhpy"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="3_63n38"]
+[ext_resource type="Resource" path="res://defs/resources/copper_ore.tres" id="4_hc548"]
+[ext_resource type="Script" path="res://core/defs/depth_level_def.gd" id="5_u7j5g"]
+
+[sub_resource type="Resource" id="Resource_m7vfk"]
+script = ExtResource("1_0j2vf")
+block = 2
+resource = ExtResource("2_lrhpy")
+hp = 60
+share = 0.1
+
+[sub_resource type="Resource" id="Resource_4oapv"]
+script = ExtResource("1_0j2vf")
+block = 3
+resource = ExtResource("3_63n38")
+hp = 70
+share = 0.06
+
+[sub_resource type="Resource" id="Resource_owyab"]
+script = ExtResource("1_0j2vf")
+block = 4
+resource = ExtResource("4_hc548")
+hp = 80
+share = 0.1
+
+[resource]
+script = ExtResource("5_u7j5g")
+id = "L2"
+chunk_rows = 3
+chunks = Array[PackedStringArray]([PackedStringArray("################", "################", "###....#########", "##......########", "###..#######..##", "###########...##", "################", "######.....#####", "#####.......####", "################"), PackedStringArray("################", "################", "#######..#######", "######....######", "#####......#####", "######....######", "##...########..#", "#.....######...#", "################", "################"), PackedStringArray("################", "################", "##..############", "##...###########", "###...##########", "####...#####..##", "#####..####...##", "##########...###", "################", "################"), PackedStringArray("################", "################", "################", "#..........#####", "##..........####", "########...#####", "################", "####....########", "###......#######", "################"), PackedStringArray("################", "################", "###########..###", "##########....##", "###..#####....##", "##....####...###", "##.....#########", "###...##########", "################", "################"), PackedStringArray("################", "################", "####..####..####", "####..####..####", "####..####..####", "###....##....###", "################", "################", "#######..#######", "################"), PackedStringArray("################", "################", "################", "####.......#####", "###.........####", "####...###...###", "#####.#####.####", "################", "##..########..##", "################"), PackedStringArray("################", "################", "#.....##########", "##.....#########", "################", "#########......#", "########......##", "################", "####...#########", "################")])
+rock_hp = 50
+hardness = 2
+ores = Array[ExtResource("1_0j2vf")]([SubResource("Resource_m7vfk"), SubResource("Resource_4oapv"), SubResource("Resource_owyab")])

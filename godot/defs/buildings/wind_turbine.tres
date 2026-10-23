@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/building_level.gd" id="1_q5it7"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="2_niaok"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="3_ffoc3"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="4_mf6cm"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="5_qrylo"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="6_5cuxj"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="7_4rwmn"]
+[ext_resource type="Script" path="res://core/defs/building_def.gd" id="8_n1a3s"]
+
+[sub_resource type="Resource" id="Resource_re3uw"]
+script = ExtResource("1_q5it7")
+cost = Dictionary[ExtResource("2_niaok"), int]({
+ExtResource("3_ffoc3"): 20,
+ExtResource("4_mf6cm"): 10
+})
+build_time = 10.0
+power = 7.0
+
+[sub_resource type="Resource" id="Resource_wqxks"]
+script = ExtResource("1_q5it7")
+cost = Dictionary[ExtResource("2_niaok"), int]({
+ExtResource("3_ffoc3"): 20,
+ExtResource("5_qrylo"): 6,
+ExtResource("6_5cuxj"): 5
+})
+build_time = 20.0
+power = 11.0
+
+[sub_resource type="Resource" id="Resource_hj48l"]
+script = ExtResource("1_q5it7")
+cost = Dictionary[ExtResource("2_niaok"), int]({
+ExtResource("5_qrylo"): 12,
+ExtResource("6_5cuxj"): 10,
+ExtResource("7_4rwmn"): 5
+})
+build_time = 35.0
+power = 15.0
+
+[resource]
+script = ExtResource("8_n1a3s")
+id = "wind_turbine"
+pad = Vector2(5.1, 5.3)
+levels = Array[ExtResource("1_q5it7")]([SubResource("Resource_re3uw"), SubResource("Resource_wqxks"), SubResource("Resource_hj48l")])

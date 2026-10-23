@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_jpc0k"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_s020w"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_61txe"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="4_wasso"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="5_y00ip"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="6_kek25"]
+
+[resource]
+script = ExtResource("6_kek25")
+id = "rocket_turret"
+branch = 1
+tier = 2
+cost = Dictionary[ExtResource("1_jpc0k"), int]({
+ExtResource("2_s020w"): 15,
+ExtResource("3_61txe"): 10,
+ExtResource("4_wasso"): 6
+})
+time = 60.0

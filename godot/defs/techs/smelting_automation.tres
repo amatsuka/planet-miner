@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_jjkc8"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_57jv6"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_baue3"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="4_rkhua"]
+[ext_resource type="Resource" path="res://defs/resources/crystal.tres" id="5_jmmxn"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="6_ig57u"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="7_8v5mx"]
+
+[resource]
+script = ExtResource("7_8v5mx")
+id = "smelting_automation"
+branch = 2
+tier = 3
+cost = Dictionary[ExtResource("1_jjkc8"), int]({
+ExtResource("2_57jv6"): 18,
+ExtResource("3_baue3"): 12,
+ExtResource("4_rkhua"): 10,
+ExtResource("5_jmmxn"): 3
+})
+time = 80.0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_hjegy"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="2_t47mh"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="3_xahnh"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_pss7h"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_wrk3l"]
+
+[resource]
+script = ExtResource("5_wrk3l")
+id = "combat_drone"
+branch = 1
+tier = 1
+cost = Dictionary[ExtResource("1_hjegy"), int]({
+ExtResource("2_t47mh"): 12,
+ExtResource("3_xahnh"): 15
+})
+time = 25.0

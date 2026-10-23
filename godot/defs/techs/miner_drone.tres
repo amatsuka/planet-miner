@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_eqqj3"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="2_5heoh"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="3_8lpj4"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_vmb81"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_jphnp"]
+
+[resource]
+script = ExtResource("5_jphnp")
+id = "miner_drone"
+tier = 1
+cost = Dictionary[ExtResource("1_eqqj3"), int]({
+ExtResource("2_5heoh"): 12,
+ExtResource("3_8lpj4"): 12
+})
+time = 25.0

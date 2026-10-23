@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AvatarDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/avatar_def.gd" id="1_mngtu"]
+
+[resource]
+script = ExtResource("1_mngtu")
+size = Vector2(0.8, 0.9)
+surface_scale = 2.0
+speed = 5.0
+surface_speed = 6.0
+jump_height = 2.2
+gravity = 30.0
+jump_angle = 45.0
+dead_zone = 0.3
+wall_push = 0.15
+drill_damage = 10
+drill_rate = 4.0
+drill_hardness = 1
+backpack = 30
+battery = 120.0
+drill_drain = 1.0
+hp = 100

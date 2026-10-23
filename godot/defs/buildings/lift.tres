@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/building_level.gd" id="1_nqlqk"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="2_vrjbq"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="3_7qha4"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="4_03l2v"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="5_ej5x3"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="6_dhhp3"]
+[ext_resource type="Script" path="res://core/defs/building_def.gd" id="7_8sp47"]
+
+[sub_resource type="Resource" id="Resource_5gedv"]
+script = ExtResource("1_nqlqk")
+power = -3.0
+effects = Dictionary[String, float]({
+"buffer": 80.0,
+"depth": 30.0,
+"rate": 40.0
+})
+
+[sub_resource type="Resource" id="Resource_i0n8t"]
+script = ExtResource("1_nqlqk")
+cost = Dictionary[ExtResource("2_vrjbq"), int]({
+ExtResource("3_7qha4"): 35,
+ExtResource("4_03l2v"): 12,
+ExtResource("5_ej5x3"): 6
+})
+build_time = 25.0
+power = -5.0
+effects = Dictionary[String, float]({
+"buffer": 160.0,
+"depth": 60.0,
+"rate": 80.0
+})
+
+[sub_resource type="Resource" id="Resource_d132r"]
+script = ExtResource("1_nqlqk")
+cost = Dictionary[ExtResource("2_vrjbq"), int]({
+ExtResource("3_7qha4"): 60,
+ExtResource("4_03l2v"): 25,
+ExtResource("5_ej5x3"): 15,
+ExtResource("6_dhhp3"): 10
+})
+build_time = 60.0
+power = -8.0
+effects = Dictionary[String, float]({
+"buffer": 300.0,
+"depth": 90.0,
+"rate": 150.0
+})
+
+[resource]
+script = ExtResource("7_8sp47")
+id = "lift"
+stats = Dictionary[String, float]({
+"cage_speed": 6.0,
+"charge": 30.0,
+"mouth_zone": 2.5,
+"station_step": 10.0
+})
+levels = Array[ExtResource("1_nqlqk")]([SubResource("Resource_5gedv"), SubResource("Resource_i0n8t"), SubResource("Resource_d132r")])

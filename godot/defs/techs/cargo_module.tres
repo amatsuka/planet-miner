@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_m5mrk"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_xvsgs"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_bq4cj"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="4_fcl0n"]
+[ext_resource type="Resource" path="res://defs/resources/crystal.tres" id="5_f511w"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="6_878pu"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="7_88s5a"]
+
+[resource]
+script = ExtResource("7_88s5a")
+id = "cargo_module"
+branch = 2
+tier = 3
+cost = Dictionary[ExtResource("1_m5mrk"), int]({
+ExtResource("2_xvsgs"): 15,
+ExtResource("3_bq4cj"): 12,
+ExtResource("4_fcl0n"): 6,
+ExtResource("5_f511w"): 3
+})
+time = 80.0

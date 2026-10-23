@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_dff80"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="2_oqe5h"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="3_l5s06"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_2f7o3"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_nl3kj"]
+
+[sub_resource type="Resource" id="Resource_vplxj"]
+script = ExtResource("4_2f7o3")
+stat = "wind_turbine.power"
+op = 1
+value = 1.25
+
+[resource]
+script = ExtResource("5_nl3kj")
+id = "aerodynamics"
+branch = 2
+tier = 1
+cost = Dictionary[ExtResource("1_dff80"), int]({
+ExtResource("2_oqe5h"): 15,
+ExtResource("3_l5s06"): 12
+})
+time = 25.0
+modifiers = Array[ExtResource("4_2f7o3")]([SubResource("Resource_vplxj")])

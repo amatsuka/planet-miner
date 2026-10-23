@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/building_level.gd" id="1_2vta6"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="2_b2h1t"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="3_cowpo"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="4_y7hxr"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="5_joec2"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="6_56trj"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="7_kn1wg"]
+[ext_resource type="Resource" path="res://defs/resources/crystal.tres" id="8_adtmc"]
+[ext_resource type="Script" path="res://core/defs/building_def.gd" id="9_htqvh"]
+
+[sub_resource type="Resource" id="Resource_6800l"]
+script = ExtResource("1_2vta6")
+cost = Dictionary[ExtResource("2_b2h1t"), int]({
+ExtResource("3_cowpo"): 30,
+ExtResource("4_y7hxr"): 20
+})
+build_time = 15.0
+power = -4.0
+effects = Dictionary[String, float]({
+"speed": 1.0,
+"tier": 1.0
+})
+
+[sub_resource type="Resource" id="Resource_tjf4o"]
+script = ExtResource("1_2vta6")
+cost = Dictionary[ExtResource("2_b2h1t"), int]({
+ExtResource("3_cowpo"): 50,
+ExtResource("5_joec2"): 15,
+ExtResource("6_56trj"): 10
+})
+build_time = 35.0
+power = -6.0
+effects = Dictionary[String, float]({
+"speed": 1.5,
+"tier": 2.0
+})
+
+[sub_resource type="Resource" id="Resource_eus3q"]
+script = ExtResource("1_2vta6")
+cost = Dictionary[ExtResource("2_b2h1t"), int]({
+ExtResource("5_joec2"): 30,
+ExtResource("6_56trj"): 20,
+ExtResource("7_kn1wg"): 12,
+ExtResource("8_adtmc"): 5
+})
+build_time = 80.0
+power = -10.0
+effects = Dictionary[String, float]({
+"speed": 2.0,
+"tier": 3.0
+})
+
+[resource]
+script = ExtResource("9_htqvh")
+id = "lab"
+pad = Vector2(4.8, 4.7)
+levels = Array[ExtResource("1_2vta6")]([SubResource("Resource_6800l"), SubResource("Resource_tjf4o"), SubResource("Resource_eus3q")])

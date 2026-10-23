@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/building_level.gd" id="1_ypx1p"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="2_6424o"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="3_28tkl"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="4_fcwa3"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="5_owkef"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="6_x306r"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="7_fsedk"]
+[ext_resource type="Script" path="res://core/defs/building_def.gd" id="8_ibipx"]
+
+[sub_resource type="Resource" id="Resource_2hpay"]
+script = ExtResource("1_ypx1p")
+cost = Dictionary[ExtResource("2_6424o"), int]({
+ExtResource("3_28tkl"): 25,
+ExtResource("4_fcwa3"): 20
+})
+build_time = 15.0
+power = -6.0
+effects = Dictionary[String, float]({
+"lines": 1.0,
+"speed": 1.0
+})
+
+[sub_resource type="Resource" id="Resource_8fya1"]
+script = ExtResource("1_ypx1p")
+cost = Dictionary[ExtResource("2_6424o"), int]({
+ExtResource("3_28tkl"): 35,
+ExtResource("5_owkef"): 12,
+ExtResource("6_x306r"): 6
+})
+build_time = 30.0
+power = -9.0
+effects = Dictionary[String, float]({
+"lines": 2.0,
+"speed": 1.0
+})
+
+[sub_resource type="Resource" id="Resource_dvu5a"]
+script = ExtResource("1_ypx1p")
+cost = Dictionary[ExtResource("2_6424o"), int]({
+ExtResource("5_owkef"): 25,
+ExtResource("6_x306r"): 15,
+ExtResource("7_fsedk"): 12
+})
+build_time = 70.0
+power = -12.0
+effects = Dictionary[String, float]({
+"lines": 2.0,
+"speed": 1.5
+})
+
+[resource]
+script = ExtResource("8_ibipx")
+id = "smelter"
+pad = Vector2(7.7, 6.5)
+stats = Dictionary[String, float]({
+"input_buffer": 20.0,
+"output_buffer": 10.0
+})
+levels = Array[ExtResource("1_ypx1p")]([SubResource("Resource_2hpay"), SubResource("Resource_8fya1"), SubResource("Resource_dvu5a")])

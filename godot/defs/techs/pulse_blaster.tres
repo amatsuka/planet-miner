@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_vggtu"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_bwa24"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_y3d4i"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="4_ykmwl"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="5_6s8xy"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="6_vonp6"]
+
+[resource]
+script = ExtResource("6_vonp6")
+id = "pulse_blaster"
+branch = 1
+tier = 2
+cost = Dictionary[ExtResource("1_vggtu"), int]({
+ExtResource("2_bwa24"): 12,
+ExtResource("3_y3d4i"): 8,
+ExtResource("4_ykmwl"): 6
+})
+time = 50.0

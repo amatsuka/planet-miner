@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ResourceDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_piye7"]
+
+[resource]
+script = ExtResource("1_piye7")
+id = "crystal"
+per_block = 1

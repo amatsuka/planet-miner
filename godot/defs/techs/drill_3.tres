@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_3cogp"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_po7by"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_02v6s"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="4_c71j1"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="5_w66jc"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="6_71ic3"]
+[ext_resource type="Resource" path="res://defs/techs/drill_2.tres" id="7_wdgoi"]
+
+[resource]
+script = ExtResource("6_71ic3")
+id = "drill_3"
+tier = 2
+requires = Array[ExtResource("6_71ic3")]([ExtResource("7_wdgoi")])
+cost = Dictionary[ExtResource("1_3cogp"), int]({
+ExtResource("2_po7by"): 15,
+ExtResource("3_02v6s"): 10,
+ExtResource("4_c71j1"): 10
+})
+time = 60.0

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_4ae5h"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_fmlvk"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_ilryf"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="4_h46sc"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="5_1ogk3"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="6_reoe2"]
+
+[resource]
+script = ExtResource("6_reoe2")
+id = "fast_lift"
+branch = 2
+tier = 2
+cost = Dictionary[ExtResource("1_4ae5h"), int]({
+ExtResource("2_fmlvk"): 12,
+ExtResource("3_ilryf"): 12,
+ExtResource("4_h46sc"): 5
+})
+time = 50.0

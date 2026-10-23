@@ -1,0 +1,187 @@
+[gd_resource type="Resource" script_class="PlanetDef" format=3]
+
+[ext_resource type="Resource" path="res://defs/avatar.tres" id="1_2p1lm"]
+[ext_resource type="Script" path="res://core/defs/building_def.gd" id="2_nwnat"]
+[ext_resource type="Resource" path="res://defs/buildings/command_center.tres" id="3_7xg6g"]
+[ext_resource type="Resource" path="res://defs/buildings/lift.tres" id="4_q6kc5"]
+[ext_resource type="Resource" path="res://defs/buildings/storage.tres" id="5_4lfyx"]
+[ext_resource type="Resource" path="res://defs/buildings/smelter.tres" id="6_x22o2"]
+[ext_resource type="Resource" path="res://defs/buildings/lab.tres" id="7_ledbm"]
+[ext_resource type="Resource" path="res://defs/buildings/drone_hub.tres" id="8_uriuu"]
+[ext_resource type="Resource" path="res://defs/buildings/wind_turbine.tres" id="9_ybvv5"]
+[ext_resource type="Resource" path="res://defs/buildings/gun_turret.tres" id="10_cnejf"]
+[ext_resource type="Script" path="res://core/defs/depth_level_def.gd" id="11_c7mg8"]
+[ext_resource type="Resource" path="res://defs/levels/L1.tres" id="12_vk8la"]
+[ext_resource type="Resource" path="res://defs/levels/L2.tres" id="13_haxy5"]
+[ext_resource type="Script" path="res://core/defs/plot.gd" id="14_yxg5o"]
+[ext_resource type="Script" path="res://core/defs/recipe.gd" id="15_ed7d1"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="16_ih7fx"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="17_joicc"]
+[ext_resource type="Resource" path="res://defs/resources/copper_ore.tres" id="18_ggidx"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="19_lbe7u"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="20_4nt1h"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="21_0fwdo"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="22_lyo6j"]
+[ext_resource type="Resource" path="res://defs/resources/crystal.tres" id="23_vak2n"]
+[ext_resource type="Script" path="res://core/defs/planet_def.gd" id="24_p8ieu"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="25_2ot3n"]
+[ext_resource type="Resource" path="res://defs/techs/drill_2.tres" id="26_0y8da"]
+[ext_resource type="Resource" path="res://defs/techs/miner_drone.tres" id="27_ohnyu"]
+[ext_resource type="Resource" path="res://defs/techs/drill_3.tres" id="28_ell24"]
+[ext_resource type="Resource" path="res://defs/techs/drilling_rig.tres" id="29_x5t74"]
+[ext_resource type="Resource" path="res://defs/techs/resonant_drill.tres" id="30_pl4wx"]
+[ext_resource type="Resource" path="res://defs/techs/seismic_scanner.tres" id="31_pnoqg"]
+[ext_resource type="Resource" path="res://defs/techs/suit.tres" id="32_di73r"]
+[ext_resource type="Resource" path="res://defs/techs/combat_drone.tres" id="33_4u8bw"]
+[ext_resource type="Resource" path="res://defs/techs/pulse_blaster.tres" id="34_vrdr2"]
+[ext_resource type="Resource" path="res://defs/techs/rocket_turret.tres" id="35_o4tew"]
+[ext_resource type="Resource" path="res://defs/techs/plasma_cutter.tres" id="36_we31l"]
+[ext_resource type="Resource" path="res://defs/techs/base_shield.tres" id="37_dc6q1"]
+[ext_resource type="Resource" path="res://defs/techs/backpack.tres" id="38_ws2pd"]
+[ext_resource type="Resource" path="res://defs/techs/aerodynamics.tres" id="39_v0t6u"]
+[ext_resource type="Resource" path="res://defs/techs/jetpack.tres" id="40_4wi00"]
+[ext_resource type="Resource" path="res://defs/techs/fast_lift.tres" id="41_nysga"]
+[ext_resource type="Resource" path="res://defs/techs/cargo_module.tres" id="42_xvvya"]
+[ext_resource type="Resource" path="res://defs/techs/smelting_automation.tres" id="43_e7pqa"]
+[ext_resource type="Script" path="res://core/defs/unit_def.gd" id="44_klxuw"]
+[ext_resource type="Resource" path="res://defs/units/cargo_drone.tres" id="45_yyvqx"]
+[ext_resource type="Resource" path="res://defs/units/miner_drone.tres" id="46_v2mxn"]
+
+[sub_resource type="Resource" id="Resource_b7m2y"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("3_7xg6g")
+position = Vector3(-10.5873, 0, 7.6739273)
+unlock = 1
+start = 1
+
+[sub_resource type="Resource" id="Resource_lpjv5"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("4_q6kc5")
+position = Vector3(7.671772, 0, 7.665621)
+unlock = 1
+start = 1
+
+[sub_resource type="Resource" id="Resource_i3m54"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("5_4lfyx")
+position = Vector3(10.5, 0, -6.5)
+unlock = 1
+start = 1
+
+[sub_resource type="Resource" id="Resource_rjdo8"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("6_x22o2")
+position = Vector3(-3.3740025, 0, -5.7932706)
+unlock = 1
+
+[sub_resource type="Resource" id="Resource_s6cyv"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("7_ledbm")
+position = Vector3(26, 0, 2)
+unlock = 1
+
+[sub_resource type="Resource" id="Resource_q8fm3"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("8_uriuu")
+position = Vector3(1.5818176, 0, 19.836336)
+unlock = 1
+
+[sub_resource type="Resource" id="Resource_bds5h"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("9_ybvv5")
+position = Vector3(11, 0, -15.5)
+unlock = 1
+start = 1
+
+[sub_resource type="Resource" id="Resource_dryrv"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("10_cnejf")
+position = Vector3(23.356922, 0, 9.797134)
+unlock = 1
+start = 1
+
+[sub_resource type="Resource" id="Resource_atwf6"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("9_ybvv5")
+position = Vector3(17.5, 0, -15.5)
+unlock = 1
+
+[sub_resource type="Resource" id="Resource_7qbcv"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("9_ybvv5")
+position = Vector3(4.5, 0, -15.5)
+unlock = 2
+
+[sub_resource type="Resource" id="Resource_aunyb"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("9_ybvv5")
+position = Vector3(-2, 0, -15.5)
+unlock = 3
+
+[sub_resource type="Resource" id="Resource_siwrw"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("10_cnejf")
+position = Vector3(-20, 0, 7.7)
+unlock = 1
+
+[sub_resource type="Resource" id="Resource_ieews"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("10_cnejf")
+position = Vector3(26, 0, -5.5)
+unlock = 2
+
+[sub_resource type="Resource" id="Resource_2evcq"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("10_cnejf")
+position = Vector3(-20, 0, 0)
+unlock = 2
+
+[sub_resource type="Resource" id="Resource_mtypt"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("10_cnejf")
+position = Vector3(23.4, 0, 16.5)
+unlock = 3
+
+[sub_resource type="Resource" id="Resource_f33yt"]
+script = ExtResource("14_yxg5o")
+building = ExtResource("10_cnejf")
+position = Vector3(-20, 0, 15)
+unlock = 3
+
+[sub_resource type="Resource" id="Resource_pw3hd"]
+script = ExtResource("15_ed7d1")
+input = ExtResource("16_ih7fx")
+input_amount = 2
+output = ExtResource("17_joicc")
+output_amount = 1
+time = 3.0
+
+[sub_resource type="Resource" id="Resource_omffc"]
+script = ExtResource("15_ed7d1")
+input = ExtResource("18_ggidx")
+input_amount = 2
+output = ExtResource("19_lbe7u")
+output_amount = 1
+time = 4.0
+
+[resource]
+script = ExtResource("24_p8ieu")
+id = "mars"
+resources = Array[ExtResource("20_4nt1h")]([ExtResource("21_0fwdo"), ExtResource("16_ih7fx"), ExtResource("18_ggidx"), ExtResource("22_lyo6j"), ExtResource("23_vak2n"), ExtResource("17_joicc"), ExtResource("19_lbe7u")])
+buildings = Array[ExtResource("2_nwnat")]([ExtResource("3_7xg6g"), ExtResource("4_q6kc5"), ExtResource("5_4lfyx"), ExtResource("6_x22o2"), ExtResource("7_ledbm"), ExtResource("8_uriuu"), ExtResource("9_ybvv5"), ExtResource("10_cnejf")])
+depth_levels = Array[ExtResource("11_c7mg8")]([ExtResource("12_vk8la"), ExtResource("13_haxy5")])
+plots = Array[ExtResource("14_yxg5o")]([SubResource("Resource_b7m2y"), SubResource("Resource_lpjv5"), SubResource("Resource_i3m54"), SubResource("Resource_rjdo8"), SubResource("Resource_s6cyv"), SubResource("Resource_q8fm3"), SubResource("Resource_bds5h"), SubResource("Resource_dryrv"), SubResource("Resource_atwf6"), SubResource("Resource_7qbcv"), SubResource("Resource_aunyb"), SubResource("Resource_siwrw"), SubResource("Resource_ieews"), SubResource("Resource_2evcq"), SubResource("Resource_mtypt"), SubResource("Resource_f33yt")])
+recipes = Array[ExtResource("15_ed7d1")]([SubResource("Resource_pw3hd"), SubResource("Resource_omffc")])
+techs = Array[ExtResource("25_2ot3n")]([ExtResource("26_0y8da"), ExtResource("27_ohnyu"), ExtResource("28_ell24"), ExtResource("29_x5t74"), ExtResource("30_pl4wx"), ExtResource("31_pnoqg"), ExtResource("32_di73r"), ExtResource("33_4u8bw"), ExtResource("34_vrdr2"), ExtResource("35_o4tew"), ExtResource("36_we31l"), ExtResource("37_dc6q1"), ExtResource("38_ws2pd"), ExtResource("39_v0t6u"), ExtResource("40_4wi00"), ExtResource("41_nysga"), ExtResource("42_xvvya"), ExtResource("43_e7pqa")])
+tech_gate = 2
+units = Array[ExtResource("44_klxuw")]([ExtResource("45_yyvqx"), ExtResource("46_v2mxn")])
+avatar = ExtResource("1_2p1lm")
+base_margin = 4.0
+lay_time = 2.0
+turret_floor = 0.8
+mk_upgrade = 0.6
+miner_far = 0.5
+mine_width = 32
+shaft_width = 2
+chunk_width = 16
+chunk_height = 10

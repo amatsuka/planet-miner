@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_vin2b"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="2_k1vec"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="3_pkgxb"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_dq18v"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_inx5t"]
+
+[sub_resource type="Resource" id="Resource_dmria"]
+script = ExtResource("4_dq18v")
+stat = "avatar.backpack"
+value = 15.0
+
+[resource]
+script = ExtResource("5_inx5t")
+id = "backpack"
+branch = 2
+tier = 1
+cost = Dictionary[ExtResource("1_vin2b"), int]({
+ExtResource("2_k1vec"): 15,
+ExtResource("3_pkgxb"): 12
+})
+time = 25.0
+modifiers = Array[ExtResource("4_dq18v")]([SubResource("Resource_dmria")])

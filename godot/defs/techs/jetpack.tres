@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="1_x5la1"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="2_5uwse"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="3_5b1k4"]
+[ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_ldyaj"]
+[ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_w2fts"]
+
+[resource]
+script = ExtResource("5_w2fts")
+id = "jetpack"
+branch = 2
+tier = 2
+cost = Dictionary[ExtResource("1_x5la1"), int]({
+ExtResource("2_5uwse"): 12,
+ExtResource("3_5b1k4"): 10
+})
+time = 50.0
