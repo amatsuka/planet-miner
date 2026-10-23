@@ -2,124 +2,68 @@
 
 Вынесено из `AGENTS.md`, чтобы не грузить в каждую сессию. Контракт правил — в `AGENTS.md`;
 здесь подробности, за которыми туда отправляет ссылка. Новый факт — в свой раздел; раздел вырос —
-обнови карту.
+обнови карту. Факты Unity (до G5) — `docs/archive/unity.md`.
 
 **Карта документа** — открывать раздел, а не файл целиком:
 
 | Нужно | Раздел |
 |---|---|
-| Шейдеры не светятся, Forward+, рендереры | §1 Движок и рендер |
-| Постобработка, ambient, палитра | §3 Свет, гамма, палитра |
-| Что за файл лежит в `Assets/`, чья лицензия | §7 Перечень бинарных ассетов |
-| Сборки, ветки, структура папок | §8 Сборка и репозиторий |
+| Движок, оси, камера | §1 Движок и рендер |
+| Палитра, заглушки в палитре | §3 Свет, гамма, палитра |
+| Что за файл лежит в `godot/`, чья лицензия | §7 Перечень бинарных ассетов |
+| Ветки, структура папок, объекты glb → здания | §8 Сборка и репозиторий |
 | Как мерить баланс, бот | §9 Бот баланса |
-| Godot: где стоит, как звать без окна, что в git | §10 Godot |
+| Godot: как звать без окна, тесты, экспорт, рендер, вид, ловушки | §10 Godot |
 
 ---
 
 ## §1 Движок и рендер
 
-- Движок: Unity 6 (6000.5.9), URP 17.5. Y вверх, 1 юнит = 1 м = 1 блок шахты. Камера
-  ортографическая в обоих мирах: база — ракурс сцены MarsBase (наклон 30°, поворот 315°,
-  size 15); при переходе наклон и поворот уходят в 0° (GDD §2).
-- Активная платформа — WebGL. Тиры качества: `PC` (`PC_RPAsset`, `PC_Renderer` — Forward+) и
-  `Mobile` (`Mobile_RPAsset`, `Mobile_Renderer` — Forward). Редактор и WebGL — на `PC`
-  (решение 30.09.2026, горизонтальная ориентация); `Mobile` сейчас не используется ни одной
-  платформой. Отличия тиров — только качество (render scale, тени, каскады), не фичи.
-- Рендереры: `PC_Renderer` — Forward+, `Mobile_Renderer` — Forward. Любой свой шейдер обязан объявлять
-  `#pragma multi_compile _ _FORWARD_PLUS` и `#pragma multi_compile _ _CLUSTER_LIGHT_LOOP`,
-  иначе `GetMainLight` возвращает чёрный свет.
-- Мобильный и PC RP-ассеты держат одинаковый набор фич, чтобы телефон рисовал то же, что редактор.
-  Сейчас на обоих: `colorGradingMode: HDR`, depth texture и opaque texture включены. Шейдеру,
-  читающему глубину сцены (вода), нужен `m_RequireDepthTexture` на **обоих** ассетах.
-- Цвет через `MaterialPropertyBlock` держит батчи только при GPU-инстансинге: свойства состояния
-  объявлять в инстанс-буфере шейдера, снимать инстансинг без замера нельзя.
+- Godot 4.7.2, рендер Compatibility (WebGL 2): редактор и веб рисуют одним рендером, подробности — §10.
+  Y вверх, 1 юнит = 1 м = 1 блок шахты. Камера ортографическая в обоих мирах: база — наклон 30°,
+  поворот 315°; при переходе наклон и поворот уходят в 0° (GDD §2).
 
 ## §2 …
 
 ## §3 Свет, гамма, палитра
 
-- Постобработка — `Volume` в сцене, компоненты профиля лежат **подобъектами ассета**
-  (`VolumeProfile.Add<T>()` заводит их только в памяти).
-- Профиль по умолчанию у `PC_RPAsset` и `Mobile_RPAsset` (`m_VolumeProfile`) —
-  `Settings/SampleSceneProfile.asset` из шаблона: Bloom, Vignette и Tonemapping лежат подложкой под
-  профилем сцены. Не остаток шаблона: без него картинка меняется.
-- RP-ассеты в `colorGradingMode: HDR` — в LDR всё выше единицы обрезается до тонмаппинга.
 - Палитра подбирается **под финальный кадр** (с тонмаппингом): меняешь постобработку —
-  пересчитывай палитру, а не подкручивай на глаз.
-- `M_Palette` — на `Shaders/SG_Palette` (Shader Graph Lit, свойства с именами URP/Lit): эмиссия
-  всегда (карта × `_EmissionColor` 2.5). Вершинная функция `Shaders/Flatten.hlsl` сжимает глубину
-  мира к плоскости разреза по глобалам `_DF_CutZ`, `_DF_DepthSquash` — их ставит `WorldTransition`
-  и сбрасывает на выходе из Play (глобал шейдера переживает Play Mode). Сплющивается всё
-  в палитре; материалы вне неё (дым, шлейфы) остаются в 3D-глубине.
-- Заглушки в палитре — `PaletteMesh`: встроенный куб/квад одним мешем, все UV в одной ячейке
+  пересчитывай палитру, а не подкручивай на глаз. Постобработка, палитра и сплющивание в Godot — §10.
+- Заглушки в палитре — `PaletteMesh` (`godot/game/palette_mesh.gd`): куб/квад одним мешем, все UV в одной ячейке
   палитры 8×8 (столбец слева, ряд снизу).
 
 ## §7 Перечень бинарных ассетов
 
-Всё бинарное в `Assets/` — строкой здесь, с источником и лицензией, в том же заходе, что и
-в проект. Нашёлся неучтённый файл — выяснить источник и внести, а не удалять молча.
+Всё бинарное в `godot/` — строкой здесь, с источником и лицензией, в том же заходе, что и
+в проект. Нашёлся неучтённый файл — выяснить источник и внести, а не удалять молча. Ассеты Unity
+(FBX, TMP, SDF-атласы) ушли вместе с `Assets/` в G5 — перечень в `docs/archive/unity.md`, файлы — в теге `unity-last`.
+Аддон `godot/addons/gdUnit4` (MIT) — код, не ассет (§10).
 
 | Путь | Что | Источник | Лицензия |
 |---|---|---|---|
-| `Assets/_Project/Models/MarsBase.fbx` | Окружение сцены MarsBase: изометрическая база, техника, рельеф | Экспорт из `MarsBase_UnityReady.blend` (`~/Desktop/MarsBase_Unity/`) | своя, сделана в Blender |
-| `Assets/_Project/Models/Textures/MarsBase/T_Palette_Albedo.png`, `T_Palette_Emission.png` | Палитра 32×32 (8×8 ячеек) для `M_Palette` | Упакованы в тот же `.blend` | своя |
-| `Assets/_Project/Fonts/Exo2-Regular.ttf`, `Exo2-Bold.ttf` | Шрифт интерфейса: латиница и кириллица, 911 знаков | Google Fonts, Exo 2 v26 (`fonts.gstatic.com`), скачан 05.10.2026 | SIL OFL 1.1, текст — `Fonts/Exo2-OFL.txt` |
-| `Assets/_Project/Fonts/Exo2-Regular SDF.asset`, `Exo2-Bold SDF.asset` | TMP SDF-атласы шрифта: статические, 1024², 72 pt, отступ 7, SDFAA, шейдер Mobile SDF; 172 знака — ASCII, кириллица, `«»—–…№°×’“”`. Атлас заполнен почти до края: новые знаки — атлас 2048 или кегль ниже | Собраны из `Exo2-*.ttf` 05.10.2026; настройки и набор знаков — в Creation Settings ассета, пересборка — Font Asset Creator | SIL OFL 1.1 (производное от шрифта) |
-| `Assets/TextMesh Pro/**` | TMP Essential Resources: шейдеры, `TMP Settings` (дефолтный шрифт — Exo 2 Regular SDF), стиль и таблицы переносов. LiberationSans удалён | `com.unity.ugui` 2.5.0, `Package Resources/TMP Essential Resources.unitypackage`, импорт 05.10.2026 | Unity Companion License |
-| `godot/assets/models/MarsBase.glb` | То же окружение MarsBase для Godot (G1), без картинок | Экспорт из `MarsBase_UnityReady.blend` Blender 5.2.2 без окна, 23.10.2026 (§10) | своя, сделана в Blender |
-| `godot/assets/textures/T_Palette_Albedo.png`, `T_Palette_Emission.png` | Палитра 32×32 для `M_Palette.tres` | Копия из `Assets/_Project/Models/Textures/MarsBase/` | своя |
-| `godot/assets/fonts/Exo2-Regular.ttf`, `Exo2-Bold.ttf` | Шрифт интерфейса Godot: динамический TTF, без атласа; системный запасной выключен (§10) | Копия из `Assets/_Project/Fonts/` (Google Fonts, Exo 2 v26), 23.10.2026 | SIL OFL 1.1, текст — `godot/assets/fonts/Exo2-OFL.txt` |
-
-Экспорт FBX из Blender — общее (проверено на удалённом `scene1` и на MarsBase):
-- FBX, `-Z Forward`/`Y Up`, `FBX Units Scale`, только видимое. Apply Transform — см. MarsBase ниже.
-  Инстансы коллекций (бочки, ящики) перед экспортом превращать в объекты и давать каждому
-  **свой меш**: FBX вешает материал на объект, и объекты с общим мешем, кроме первого,
-  приходят без материалов.
-- Процедурные материалы (ноды) FBX не переносит — приходят серым значением по умолчанию.
-  Поэтому цвет — UV в палитру, как у MarsBase.
-- Свет и камера из FBX не импортируются — они собраны в сцене, значения сняты с объектов FBX.
-
-Импорт `MarsBase.fbx`:
-- Объекты лежат под Empty (`MarsBase/Terrain/Buildings/Vehicles`): экспорт **без**
-  Apply Transform (`bake_space_transform`) (с ним дети пустышек приходят с осями Blender, Z вверх), в импортёре
-  `bakeAxisConversion = true`.
-- Цвет — не ноды, а UV в палитру: один `M_Palette` на шейдере `SG_Palette` (§3; Base Map + Emission Map ×2.5,
-  Smoothness 0.15) на все непрозрачные меши, текстуры Point, без мипов и сжатия.
-  Перекраска — ячейкой в PNG. FX (`M_FX_Smoke`, `M_FX_Trail`) — прозрачные, цвета из Blender.
-- Постобработка и небо сцены — `Scenes/MarsBase/PostFX.asset` и `Sky.mat`.
+| `godot/assets/models/MarsBase.glb` | Окружение MarsBase: изометрическая база, здания, техника, рельеф; без картинок | Экспорт из `MarsBase_UnityReady.blend` (`~/Desktop/MarsBase_Unity/`) Blender 5.2.2 без окна, 23.10.2026 (§10) | своя, сделана в Blender |
+| `godot/assets/textures/T_Palette_Albedo.png`, `T_Palette_Emission.png` | Палитра 32×32 для `M_Palette.tres` | Упакованы в тот же `.blend`; копия из Unity (`Assets/_Project/Models/Textures/MarsBase/`, тег `unity-last`) | своя |
+| `godot/assets/fonts/Exo2-Regular.ttf`, `Exo2-Bold.ttf` | Шрифт интерфейса Godot: динамический TTF, без атласа; системный запасной выключен (§10) | Google Fonts, Exo 2 v26 (`fonts.gstatic.com`), скачан 05.10.2026; копия из Unity (`Assets/_Project/Fonts/`, тег `unity-last`), 23.10.2026 | SIL OFL 1.1, текст — `godot/assets/fonts/Exo2-OFL.txt` |
 
 ## §8 Сборка и репозиторий
 
-- Транспорт автоматизации: официальный Unity CLI, `docs/runbooks/unity-cli.md`.
+- Транспорт автоматизации: Godot без окна — §10.
 - Ветка одна — `main`. Вторая — `gh-pages`, только веб-сборка, одним коммитом с `--force`,
-  с историей `main` не пересекается: `docs/runbooks/webgl-publish.md`.
-- Структура папок и сборки — GDD §16: `Assets/_Project/{Scripts/Core,Scripts/Game,Tests/EditMode,
-  Tests/PlayMode,Prefabs,Shaders,Models,Fonts,ScriptableObjects,Scenes}`.
-- Дефы — `ScriptableObjects/<Класс>s/<id>.asset` (`PlanetDefs/mars.asset`, `BuildingDefs/lift.asset`).
-- Префабы зданий — `Prefabs/Buildings/<id>.prefab`, собраны из объектов `MarsBase.fbx` (меши
-  и `M_Palette` — ссылками на FBX): корень — центр bounds на земле, без поворота; участок —
-  `PlanetDef.plots`. Сменились меши в FBX — пересобрать префаб, позиции деталей в нём запечены.
-  Объекты FBX → id: Dome → `command_center`, Crater + Excavator + Excavator_Pad → `lift`,
-  Hangar_Main → `storage`, ChemPlant → `smelter`, Outpost → `lab`, Hangar_Small → `drone_hub`,
-  Windmill → `wind_turbine`, Dome_Small → `gun_turret`. В экземпляре FBX в сцене выключены
-  `Buildings`, `Vehicles` (дроны и ровер; юниты — своими префабами) и `Excavator_Pad`.
-- Префабы юнитов — `Prefabs/Units/<id>.prefab` (`UnitDef.prefab`) из `Drone_1` того же FBX, так же
-  ссылками: корень — центр меша корпуса, след (`M_FX_Trail`, прозрачный, полосой 2D не сплющивается)
-  выброшен; у `cargo_drone` ящик — ребёнок `Crate` (вид включает его с грузом), у `miner_drone` ящика нет.
-  Папку с именем `Resources` не заводить: Unity кладёт её содержимое в сборку целиком.
-- Веб-сборка: `Build/WebGL` — для окружений В, D, P; `Build/Pages` — для gh-pages. Конец M1 —
-  18.4 МБ (wasm 11.3, data 7.0, Gzip), первая сборка ~10 мин. В консоли браузера два штатных
-  предупреждения URP: FSR-апскейл и GPU Resident Drawer на WebGL не поддержаны — при render scale 1
-  FSR не нужен, отрисовка откатывается на SRP Batcher. Постобработку они не выключают.
+  с историей `main` не пересекается: `docs/runbooks/webgl-publish.md`. Тег `unity-last` — последний `main` с Unity.
+- В корне — только документы (`AGENTS.md`, `CLAUDE.md`, `docs/`) и `.claude/`; проект Godot — `godot/`, папки — GDD §16.
+- Дефы — `godot/defs/<id>.tres` и `godot/defs/<вид>/<id>.tres` (`mars.tres`, `buildings/lift.tres`), классы — `core/defs/`.
+- Здания — копии узлов `MarsBase.glb` (`SurfaceView.MODELS`, §10): Dome → `command_center`,
+  Crater + Excavator + Excavator_Pad → `lift`, Hangar_Main → `storage`, ChemPlant → `smelter`, Outpost → `lab`,
+  Hangar_Small → `drone_hub`, Windmill → `wind_turbine`, Dome_Small → `gun_turret`; юниты — из `Drone_1`.
+- Веб-сборка — `godot/build/web` (вне git) для окружений В, D, P и gh-pages; размер — §10.
 
 ## §9 Бот баланса
 
 - **Бота в проекте пока нет** (решение 10.10.2026: карта случайна по seed, предрасчёта баланса
   не делаем). Пункты ниже — уроки прошлого бота, применять, когда он появится.
-- Правила игры — чистые C#, поэтому `Core/Balance/BalanceBot` играет партию **без сцены**.
+- Правила игры — GDScript без сцены (`godot/core/`), поэтому бот играет партию **без сцены**.
   Любое число баланса проверяется его прогоном на 200 сидах, а не на глаз. Сверка вариантов —
-  копией конфига через eval (`docs/runbooks/unity-cli.md`), ассет не трогается.
+  копией дефа (`duplicate()`), `.tres` не трогается.
 - Бот играет как человек: **потолок действий в секунду** (было 5). Без него он мерит игру,
   в которую человек не играет, и все потолки уровней врут.
 - Резерв ресурса у бота нельзя вешать на мгновенное состояние поля или чужой флаг, мигающий
@@ -130,12 +74,12 @@
   а не сбросом ресурса.
 - Доля тупиков на 200 сидах — метрика, её пишут в отчёт стадии рядом с потолками.
 
-## §10 Godot (переезд, с 23.10.2026)
+## §10 Godot
 
 - Godot 4.7.2 stable, обычная сборка без .NET: `/Applications/Godot.app`, в PATH нет. Без окна —
   `/Applications/Godot.app/Contents/MacOS/Godot --headless --path godot …`.
-- Проект — `godot/`, не корень: из корня Godot импортировал бы картинки `docs/`. Unity эту папку
-  не видит, Godot не видит ничего выше `project.godot` — оба живут рядом до G5.
+- Проект — `godot/`, не корень: из корня Godot импортировал бы картинки `docs/`; Godot не видит
+  ничего выше `project.godot`.
 - Рендер — Compatibility (WebGL 2): на вебе другого нет, редактор рисует тем же.
 - В git: `project.godot`, `export_presets.cfg`, `*.import`, `*.uid` — аналог `.meta`. В `.import` правится
   только `[params]` (настройки импорта), `uid` не трогать. Вне git: `.godot/` (кэш импорта), `build/`.

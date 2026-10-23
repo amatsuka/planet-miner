@@ -339,3 +339,32 @@ lang ru`. Абсолютных адресов в `index.html`/`index.js` нет,
 **Осталось `degraded`** (`docs/runbooks/manual-testing.md`): скрытая панель браузера — ~1 кадр/с, игра не проходилась,
 FPS не мерился: WT3, WT4, AV5, AV6, BM4, SM4, HB4, GP3, GP4 (H12); живой SDK — GP5 (D), GB1 (P, ждёт черновика);
 сжатие на сервере площадки — GB1, на загруженном черновике.
+
+## G5 «Выпил Unity» — 24.10.2026
+
+**Что делалось.** Тег `unity-last` (аннотированный, на a73c38f — последний `main` с Unity; не запушен, удалённого
+`origin` у репозитория нет). `git rm` всего Unity в корне: `Assets/` (343 файла с `.meta`), `Packages/`, `ProjectSettings/`,
+`.vscode/` (отладчик Unity), `README.md` (шаблон «Claude kit», решение человека 24.10.2026). Вне git удалено с «да»
+человека ~3.34 ГБ: `Library/` 3.3 ГБ, `Build/WebGL` 18 МБ, `Logs/`, `Data/Plugins` (Burst), `UserSettings/`, `*.csproj`,
+`planet-miner.slnx`. `.gitignore` корня — только ОС и `settings.local.json`, правила Godot — `godot/.gitignore`.
+`.claude/launch.json` — без `web-B`. Документы под одну Godot: `AGENTS.md` (факты, оверрайды «Godot без окна»,
+«Архитектура» — `RefCounted` и узлы, «Конфиг» — `.tres`/`@export`, «Не трогать» — `uid`, `.godot/`, аддоны; решения,
+завязанные только на Unity, — с пометкой «(с G5 — …)»), `CLAUDE.md` (маршрут на §10 вместо `unity-cli.md`),
+`PROJECT_FACTS.md` (карта, §1, §3, §7, §8, §9), GDD §16 (папки `godot/`, сигналы, дефы — `Resource`), раннбуки
+`webgl-publish.md` и `yandex-games.md` — только Godot. Ловушки Unity из `AGENTS.md`, факты §1, §3, §7, §8, Unity-части
+раннбуков и `unity-cli.md` — одним файлом `docs/archive/unity.md`. В `manual-testing.md` «Р» — редактор Godot, новый
+абзац «Unity рядом» (`git worktree add ../planet-miner-unity unity-last`), DB2 — отладочный экспорт Godot.
+
+**Замеры.** Из git ушло 377 файлов (~92.6 тыс. строк), в репозитории 805 файлов. Веб — как в G4: `index.wasm` 37.7 МиБ,
+`index.pck` 0.54 МиБ, девять файлов.
+
+**Тупики.** Правило `mcp__unity__*` в `.claude/settings.json` автоматика снять не смогла — правку настроек Claude
+отклонил классификатор режима auto (самоизменение); правила мёртвые, снимает человек.
+
+**Чем проверено.** gdUnit4 без окна после удаления Unity: `Overall Summary: 109 test cases | 0 errors | 0 failures |
+0 flaky | 0 skipped`, 11/11 наборов, код выхода 0. Импорт без окна — код 0. Веб-экспорт `--export-release` — код 0,
+девять файлов, в pck 0 путей `tests`, `addons`, `reports`, `build`; `--export-debug` в `build/web-debug` (команда DB2) —
+код 0, папка удалена. В отслеживаемых файлах нет `.meta`, `.cs` Unity, `.unity`, `.asset` (остался `.cs` аддона gdUnit4 —
+его C#-API, не Unity).
+
+**Осталось `degraded`.** Новых нет; пункты со сверкой с Unity (GP1, GP3, GP4, GW1, GW2, GW4, GW5) — через «Unity рядом» в `manual-testing.md`.

@@ -6,24 +6,21 @@
 
 ## Устройство моста
 
-- `Core/Platform` — единственная точка связи с площадкой: `.jslib` в `Assets/Plugins/WebGL`,
-  колбэки из JS — `SendMessage` на объект с фиксированным именем `Platform`, методы `On…`.
-  **Имя объекта и методов — контракт с JS, не переименовывать.**
-- В редакторе и без SDK (gh-pages, любой чужой URL) — заглушка. Игра обязана работать без SDK:
+- `Platform` (`godot/core/platform.gd`, статический) — единственная точка связи с площадкой: `JavaScriptBridge`,
+  колбэк из JS — `JavaScriptBridge.create_callback`, ссылку держит статическое поле, иначе его соберут.
+- Без SDK (редактор, gh-pages, любой чужой URL) — заглушка. Игра обязана работать без SDK:
   площадка требует, чтобы работа не зависела от URL.
-- `Platform` — **единственная точка остановки от внешнего мира**: реклама, пауза площадки,
-  окно без фокуса. Игра встаёт слагаемым `Platform.Holds` к гейту `GameSession.Stopped`, звук —
-  `AudioListener.pause`, плюс `GameplayAPI.stop()`/`start()`. **`Time.timeScale` не трогать**:
-  у него один владелец (хитстоп), и тот вернёт `timeScale = 1` посреди показа рекламы.
-- Язык выбирает `Platform.Init` до первой сцены: `environment.i18n.lang`; без SDK — язык системы;
-  не `ru` → `en`.
-- **Godot (с G4)** — `godot/core/platform.gd`, статический `Platform`: `Platform.init()` в конце `GameSession._ready`,
-  `YaGames.init()` → `LoadingAPI.ready()`, язык — пока только в лог (`[Platform] LoadingAPI.ready, lang ru`);
-  без SDK — `[Platform] без SDK — заглушка`. `YaGames` берётся свойством `window`
+- Старт: `Platform.init()` в конце `GameSession._ready`, `YaGames.init()` → `LoadingAPI.ready()`; без SDK —
+  `[Platform] без SDK — заглушка`. `YaGames` берётся свойством `window`
   (`JavaScriptBridge.get_interface("window").YaGames`): `JavaScriptBridge.eval` — это `eval()`, его может
-  запретить CSP площадки, а `get_interface("YaGames")` без SDK пишет ошибку в консоль. Колбэк из JS —
-  `JavaScriptBridge.create_callback`, ссылку держит статическое поле, иначе его соберут. Язык, пауза, реклама,
-  вход и облако — M10, по разделам ниже.
+  запретить CSP площадки, а `get_interface("YaGames")` без SDK пишет ошибку в консоль.
+- `Platform` — **единственная точка остановки от внешнего мира** (M10): реклама, пауза площадки,
+  окно без фокуса. Игра встаёт слагаемым к гейту `GameSession.Stopped`, звук глушится отдельно, плюс
+  `GameplayAPI.stop()`/`start()`. **`Engine.time_scale` не трогать**: у него один владелец (хитстоп),
+  и тот вернёт `1` посреди показа рекламы.
+- Язык — `environment.i18n.lang`; без SDK — язык системы (`OS.get_locale_language()`); не `ru` → `en`.
+  Пока только в лог (`[Platform] LoadingAPI.ready, lang ru`); язык, пауза, реклама, вход и облако — M10,
+  по разделам ниже.
 
 ## Что требует SDK от вызовов
 
@@ -41,7 +38,7 @@
 
 ## Облако
 
-`PlayerPrefs` пишутся всегда, облако — поверх, когда объект игрока есть (у гостя тоже). После
+Локальное сохранение (`user://`) пишется всегда, облако — поверх, когда объект игрока есть (у гостя тоже). После
 входа облако аккаунта сливается с локальным **по максимуму каждого поля**. Запись в облако молчит,
 пока облако игрока не прочитано — иначе затрёшь его локальным нулём. Гостевой прогресс
 не теряется ни при каком ответе площадки.
@@ -50,32 +47,29 @@
 
 | Вызов | В редакторе |
 |---|---|
-| `LoadingAPI.ready`, `GameplayAPI.start/stop` | ничего, строка `[Platform] …` в Console |
+| `LoadingAPI.ready`, `GameplayAPI.start/stop` | ничего, строка `[Platform] …` в Output |
 | Межстраничная реклама | сразу «закрыто», переход происходит |
-| Rewarded | **выдаёт награду** и пишет об этом в Console |
+| Rewarded | **выдаёт награду** и пишет об этом в Output |
 | Вход | по нажатию **становится авторизованным** |
-| Облако | ключ в `PlayerPrefs` |
-| Язык | `Application.systemLanguage`, дальше `en` |
+| Облако | локальное сохранение `user://` |
+| Язык | `OS.get_locale_language()`, дальше `en` |
 
 Rewarded выдаёт и вход срабатывает намеренно — иначе награда и слияние прогресса проверяются
-только в браузере. Каждый запуск Play Mode начинается гостем.
+только в браузере. Каждый запуск из редактора начинается гостем.
 
 ## Три окружения
 
-**Р. Редактор** — заглушка, почти вся работа и EditMode-тесты.
+**Р. Редактор** — заглушка, почти вся работа; тесты gdUnit4 — без окна.
 
 **В. Локальный веб без SDK** — то, что увидит игрок вне площадки:
-`python3 -m http.server 8000 --directory Build/WebGL`. Без кнопки входа и без рекламы.
-Godot: `python3 -m http.server 8060 --directory godot/build/web`, в консоли штатная 404 на `sdk.js`.
-
-Godot-сборка в окружениях D и P — те же команды с `-p godot/build/web` вместо `-p Build/WebGL`
-(сборка — `docs/runbooks/webgl-publish.md`, раздел Godot).
+`python3 -m http.server 8060 --directory godot/build/web`. Без кнопки входа и без рекламы, в консоли
+штатная 404 на `sdk.js`. Сборка для В, D и P — `godot/build/web`, `docs/runbooks/webgl-publish.md`.
 
 **D. Dev-прокси** — локально, без регистрации. Моки вместо SDK, **колбэки ходят как в проде**,
 вызовы логируются в консоль браузера:
 
 ```bash
-npx @yandex-games/sdk-dev-proxy -p Build/WebGL --dev-mode=true
+npx @yandex-games/sdk-dev-proxy -p godot/build/web --dev-mode=true
 ```
 
 `https://localhost:8080` (самоподписанный сертификат). Состояние мока — в адресе:
@@ -85,7 +79,7 @@ npx @yandex-games/sdk-dev-proxy -p Build/WebGL --dev-mode=true
 **P. Prod-прокси на черновике** — нужен черновик в Консоли разработчика (заводит человек):
 
 ```bash
-npx @yandex-games/sdk-dev-proxy -p Build/WebGL --app-id=<ID черновика> --csp
+npx @yandex-games/sdk-dev-proxy -p godot/build/web --app-id=<ID черновика> --csp
 ```
 
 Настоящая реклама, вход через Паспорт, данные на сервере. **`--csp` обязателен** — иначе ошибки
