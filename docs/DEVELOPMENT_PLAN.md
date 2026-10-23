@@ -46,11 +46,11 @@
 
 - [x] Шаг 1: gdUnit4 6.2.2, классы дефов `core/defs/`, 39 дефов → `defs/**/*.tres` с отличиями §10, сверка
   с Unity 39/39; тесты дефов (юниты, технологии, рецепты, плавильня, лаборатория, участки, Power) — 38/38.
-- [ ] Шаг 2: `GameState`, `MineAssembler`, `Simulation`, аватар на базе, в клети и в шахте, `Power.of`; наборы
-  GameState, MineAssembler, AvatarInMine, LiftAndStorage, Simulation. Раскладка по seed — `RandomNumberGenerator`,
-  с Unity не совпадёт (тесты — по свойствам); `float` в GDScript 64 бит, `Vector2` — 32: тесты на тик — проверить.
+- [x] Шаг 2: `GameState`, `MineAssembler`, `Simulation` (пока только аватар), `AvatarIntent`, аватар на базе,
+  в клети и в шахте, `Power.of`; наборы GameState, MineAssembler, AvatarInMine, LiftAndStorage, Simulation —
+  всего 63/63, мутации ядра ловятся. Раскладка по seed — `RandomNumberGenerator`, с Unity не совпадает.
 - [ ] Шаг 3: `Construction`, `Smelting`, `Research`, `Hub`, `Miners`, `LiftCargo`, `CargoDrones`, `Metrics`,
-  `Texts`; наборы PowerAndConstruction, ResearchAndSmelting, Helpers, Units, Texts. Готово — все EditMode
+  `Texts`, остальные системы — в `Simulation._tick` по порядку Unity; наборы PowerAndConstruction, ResearchAndSmelting, Helpers, Units, Texts. Готово — все EditMode
   Unity, кроме атласа шрифта (G3), зелёные.
 
 ## После переезда — M5.5 «Крюки»
@@ -74,6 +74,7 @@ M8 Глубина L3–L4 · M9 Королева улья · M10 Сохране�
 ## Открытые хвосты
 
 - Вопросы и задачи человека — `docs/HUMAN_TASKS.md`.
+- Из G2: веб-экспорт — без `tests/` и `addons/gdUnit4` (фильтр пресета, G4).
 - Из M1: гейт `GameSession.Stopped` — с первым, кто останавливает игру.
 - Из M3: эффекты зданий (тиры, слоты) — со своими стадиями; HP, починка и стрельба турелей — M7.
 - Из M4: эффекты H9 — к T2/T3; L3 в данных нет — Лифт 3 до M8 упадёт за краем сетки; скафандр — с HP.
