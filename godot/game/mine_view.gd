@@ -1,0 +1,174 @@
+## Разрез шахты (GDD §2, §9, §16): блоки — кубы-заглушки в палитре базы, по мешу на ячейку палитры,
+## уровня в плоскости разреза; лежащая руда — кубик цвета своей руды. Сетка разошлась с показанной —
+## меши пересобираются. Ствол стоит на оси участка лифта, плоскость разреза проходит через неё;
+## клеть едет по состоянию, ниже того, что можно бурить, — темнота (GDD §9). Шахтёр стоит в пустой
+## клетке рядом со своим блоком, бурить нечего — висит в стволе у верха своего уровня (GDD §6).
+class_name MineView
+extends Node3D
+
+const Block := DepthLevelDef.Block
+const WIDE := 100.0 # крышка, задник и темнота шире кадра 2D, но внутри земли базы (120 м)
+const PILE_SIZE := 0.4
+const MINER_SIZE := 0.5 # дрон с винтами ≈2.1 м → в блок
+const MINER_TILT := 60.0 # сбоку дрон — полоска: верхом к камере, °
+const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)] # x — к стволу; −1 — ряд выше
+
+# Ячейка палитры по уровню и Block: порода L1 — тёмный камень холмов, L2 — базальт, сланцево-серый;
+# глыба — серая, железо — ржавое, медь — медно-терракотовая.
+const CELLS := [
+	[Vector2i.ZERO, Vector2i(2, 7), Vector2i(7, 7), Vector2i(4, 7), Vector2i(1, 7)],
+	[Vector2i.ZERO, Vector2i(5, 7), Vector2i(7, 7), Vector2i(4, 7), Vector2i(1, 7)],
+]
+
+var _state: GameState
+var _planet: PlanetDef
+var _surface: SurfaceView # модели шахтёров
+var _layers := {} # ячейка палитры → MeshInstance3D
+var _shown: Array[int]
+var _piles := [] # [клетка, ресурс] показанных куч
+var _lid: MeshInstance3D
+var _cage: MeshInstance3D
+var _dark: MeshInstance3D
+var _miners: Array[Node3D] = [] # по шахтёрам в state.units по порядку
+
+
+func bind(state: GameState, planet: PlanetDef, surface: SurfaceView) -> void:
+	_state = state
+	_planet = planet
+	_surface = surface
+	var width := state.width
+	var lift := planet.lift.position
+	position = Vector3(lift.x - width / 2.0, 0, lift.z)
+	_build()
+
+	var wall := PaletteMesh.part(PaletteMesh.quad,
+		Transform3D(Basis.from_scale(Vector3(WIDE, state.height, 1)), Vector3(width / 2.0, -state.height / 2.0, 0)))
+	# Задник за разрезом: в стволе и пещерах видна тёмная порода, а не небо.
+	PaletteMesh.spawn(self, PaletteMesh.build([wall], 7, 6), "Backdrop").position = Vector3(0, 0, -0.6)
+	# Крышка грунта перед разрезом: закрывает шахту, пока база в 3D; на раскрытии уходит вниз.
+	_lid = PaletteMesh.spawn(self, PaletteMesh.build([wall], 0, 7), "Lid")
+	# Темнота перед разрезом ниже того, что можно бурить (GDD §9); верх — на нуле, двигает sync.
+	var box := Transform3D(Basis.from_scale(Vector3(WIDE, WIDE, 1)), Vector3(width / 2.0, -WIDE / 2, 0))
+	_dark = PaletteMesh.spawn(self, PaletteMesh.build([PaletteMesh.part(PaletteMesh.quad, box)], 2, 5), "Dark")
+	# Клеть лифта — заглушка под полом, верх вровень с полом.
+	box = Transform3D(Basis.from_scale(Vector3(planet.shaft_width - 0.2, 2.4, 0.8)), Vector3(width / 2.0, -1.2, 0))
+	_cage = PaletteMesh.spawn(self, PaletteMesh.build([PaletteMesh.part(PaletteMesh.cube, box)], 1, 6), "Cage")
+	open(0, 0)
+
+
+## Координаты шахты (x вправо, y — глубина вниз) → мир.
+func to_world(p: Vector2) -> Vector3:
+	return position + Vector3(p.x, -p.y, 0)
+
+
+## Точка мира на плоскости разреза → координаты шахты.
+func to_mine(world: Vector3) -> Vector2:
+	return Vector2(world.x - position.x, position.y - world.y)
+
+
+## Раскрытие разреза (GDD §2, фаза 3): open 0 — крышка у поверхности, 1 — опущена на depth и снята.
+func open(t: float, depth: float) -> void:
+	_lid.visible = t < 1
+	_lid.position = Vector3(0, -t * depth, 0.6)
+
+
+## Встаёт по состоянию: точка входа зовёт после тика.
+func sync() -> void:
+	if _changed():
+		_build()
+	_cage.position = Vector3(0, -_state.avatar.cage, 0)
+	_dark.position = Vector3(0, -_state.drill_depth(_planet), 0.7) # Бур II и лифт её сдвигают
+	_sync_miners()
+
+
+func _sync_miners() -> void:
+	var n := 0
+	for unit in _state.units:
+		var def := _planet.units[unit.def]
+		if def.type != UnitDef.Type.MINER:
+			continue
+		if n == _miners.size():
+			var miner := _surface.model(def.id)
+			miner.scale = Vector3.ONE * MINER_SIZE
+			miner.rotation_degrees.x = MINER_TILT
+			add_child(miner)
+			_miners.append(miner)
+		var spot := _spot(unit)
+		_miners[n].position = Vector3(spot.x, -spot.y, 0)
+		n += 1
+
+
+# Пустая клетка у блока: сначала со стороны ствола, потом сверху, снизу, с другой стороны.
+func _spot(unit: GameState.Unit) -> Vector2:
+	var shaft := _planet.shaft_left + _planet.shaft_width / 2.0
+	var c := unit.cell
+	if c.x >= 0:
+		var toward := 1 if c.x < shaft else -1
+		for side in AROUND:
+			var e := c + Vector2i(side.x * toward, side.y)
+			if e.x >= 0 and e.y >= 0 and e.x < _state.width and e.y < _state.height \
+					and _state.mine[_state.cell(e.x, e.y)] == Block.EMPTY:
+				return Vector2(e) + Vector2.ONE * 0.5
+		return Vector2(c) + Vector2.ONE * 0.5
+	var top := 0
+	for i in unit.level:
+		top += _planet.depth_levels[i].chunk_rows * _planet.chunk_height
+	return Vector2(shaft, mini(top, _state.shaft_depth(_planet) - 1) + 0.5)
+
+
+# Количество руды в куче вида не меняет — сравниваются только клетки и ресурсы.
+func _changed() -> bool:
+	if _piles.size() != _state.piles.size():
+		return true
+	for i in _piles.size():
+		if _piles[i] != [_state.piles[i].cell, _state.piles[i].resource]:
+			return true
+	return _shown != _state.mine
+
+
+# ponytail: пересборка всей сетки на каждый разбитый блок — L1–L2 (32×60) за 9 мс; на 32×120 (M8) мерить
+# и, если дорого, пересобирать по чанкам.
+func _build() -> void:
+	_shown = _state.mine.duplicate()
+	_piles.clear()
+	for p in _state.piles:
+		_piles.append([p.cell, p.resource])
+
+	var parts := {}
+	for cell in _layers:
+		parts[cell] = [] # опустевшая ячейка — пустой меш
+	for y in _state.height:
+		var cells: Array = CELLS[_level(y)]
+		for x in _state.width:
+			var block := _shown[_state.cell(x, y)]
+			if block != Block.EMPTY:
+				_add(parts, cells[block], PaletteMesh.part(PaletteMesh.cube, Transform3D(Basis.IDENTITY, Vector3(x + 0.5, -y - 0.5, 0))))
+	for p in _state.piles: # кубик на полу клетки, цветом руды, из которой выпал
+		_add(parts, CELLS[_level(p.cell.y)][_ore_of(p.resource)], PaletteMesh.part(PaletteMesh.cube, Transform3D(
+			Basis.from_scale(Vector3.ONE * PILE_SIZE), Vector3(p.cell.x + 0.5, -p.cell.y - 1 + PILE_SIZE / 2, 0))))
+	for cell in parts:
+		var mesh := PaletteMesh.build(parts[cell], cell.x, cell.y)
+		if _layers.has(cell):
+			_layers[cell].mesh = mesh
+		else:
+			_layers[cell] = PaletteMesh.spawn(self, mesh, "Layer %d %d" % [cell.x, cell.y])
+
+
+static func _add(parts: Dictionary, cell: Vector2i, part: Array) -> void:
+	if not parts.has(cell):
+		parts[cell] = []
+	parts[cell].append(part)
+
+
+func _level(y: int) -> int:
+	return _planet.depth_levels.find(_planet.level_at(y))
+
+
+# Руда могла упасть на другой уровень — блок ищется по всем.
+func _ore_of(resource: int) -> DepthLevelDef.Block:
+	for level in _planet.depth_levels:
+		for ore in level.ores:
+			if ore.resource == _planet.resources[resource]:
+				return ore.block
+	push_error("%s: нет руды" % _planet.resources[resource].id)
+	return Block.ROCK

@@ -20,10 +20,11 @@
   технологий, грузовые дроны и шахтёры, HUD, веб-сборка для окружения В в `Build/WebGL`.
   Тесты: EditMode 105/105, PlayMode 5/5 (фильтр `DeepFrontier`).
 - G0 «Каркас», G1 «Пилот» (принят) и G2 «Правила» закрыты 23.10.2026, итоги — `docs/archive/stages.md`.
-  `godot/core/` — всё ядро Unity на GDScript, `godot/defs/` — 39 дефов; gdUnit4 103/103 (все EditMode, кроме атласа шрифта).
+  `godot/core/` — всё ядро Unity на GDScript, `godot/defs/` — 39 дефов; gdUnit4 104/104 (EditMode без атласа шрифта
+  и сценовый цикл аватара).
 - Спека — `docs/gdd/GDD.md` (карта в шапке, архитектура — §16). Решения человека — `AGENTS.md`.
 - Ручные проверки ждут человека: M1 — WT1–WT4, HU1–HU2, SC3–SC4; M2 — AV1–AV6, HU3;
-  M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5 (`docs/runbooks/manual-testing.md`). SM3 — решение
+  M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5; G3 — GW1 (`docs/runbooks/manual-testing.md`). SM3 — решение
   человека: панели меню накрывают устье лифта.
 
 ## Текущая стадия — переезд на Godot 4.7.2 (G0–G5)
@@ -43,16 +44,18 @@
 Идёт **G3** «Вид и ввод»: Feature Readiness пройдена 23.10.2026, шаги по сессиям (`AGENTS.md`, 23.10.2026).
 Порт слоя `Game/` Unity построчно, папка `godot/game/` (аналог `Scripts/Game`).
 
-- [ ] Шаг 1 — мир: `game/main.tscn` (окружение, свет, камера, виньетка — из пилота; `pilot/` удалить), точка
-  входа, база (здания — копии узлов `MarsBase.glb` по таблице `PROJECT_FACTS.md` §8, таблица — в виде базы),
-  `PaletteMesh` → `ArrayMesh`, шахта, аватар, переход, ввод; сценовый тест «спуск, бур, подъём, сдача».
+- [x] Шаг 1 — мир (23.10.2026): `game/main.tscn` — окружение, свет, камера и виньетка из пилота (`pilot/` удалён);
+  `GameSession`, `SurfaceView` (здания — копии узлов glb по `SurfaceView.MODELS`, юниты — из `Drone_1`), `MineView`,
+  `AvatarView`, `AvatarInput`, `WorldTransition`, `PaletteMesh` → `ArrayMesh`. Тест «спуск, бур, подъём, сдача» —
+  `tests/test_avatar_cycle.gd`; gdUnit4 104/104. Ручная — GW1.
 - [ ] Шаг 2 — Exo 2 TTF в `assets/fonts/` (строка в §7), тест «каждый знак `Texts` есть в TTF» (`has_char`); HUD,
   меню стройки — Control в сцене, одна общая `Theme`; отладочное меню при `OS.is_debug_build()`; тест стройки.
 - [ ] Шаг 3 — меню плавильни и хаба, дерево технологий; сценовые тесты 3–5; ручные проверки M1–M5 на Godot
   (Р — редактор F5, веб-пункты WT3, WT4, AV6, BM4, SM4, HB4 — на сборку G4), закрытие стадии.
 
-Ввод: касание Godot эмулирует мышь сам; нажатие, начатое над интерфейсом, аватара не ведёт —
-`gui_get_hovered_control` в момент нажатия. Сценовые тесты — gdUnit4 `scene_runner` без окна, виртуальная мышь.
+Ввод: касание Godot эмулирует мышь сам; нажатие, начатое над интерфейсом, аватара не ведёт — нажатие
+ловится в `_unhandled_input`, значит панели меню (шаг 2) — `mouse_filter` STOP. Сценовые тесты — gdUnit4
+`scene_runner` без окна, виртуальная мышь в координатах окна (`PROJECT_FACTS.md` §10).
 
 ## После переезда — M5.5 «Крюки»
 

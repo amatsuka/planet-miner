@@ -298,6 +298,8 @@
   (`godot/shaders/sky.gdshader`). → `PROJECT_FACTS.md` §10
 - gdUnit4: параметр теста не того типа (`19` в `float`) — тест молча `skipped`, прогон зелёный и код
   выхода 0. В сводке `Overall Summary` обязательно `0 skipped`. → `PROJECT_FACTS.md` §10
+- gdUnit4 `scene_runner` без окна: окно 64×36, вьюпорт растянут ×30 — мышь подавать в координатах окна
+  (`get_final_transform()`), иначе курсор улетает. → `PROJECT_FACTS.md` §10
 - Ловушки бота баланса (резерв ресурса на мгновенном состоянии, недостижимая цель вешает
   партию) — в `PROJECT_FACTS.md` § «Бот».
 
