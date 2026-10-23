@@ -1,6 +1,7 @@
 ## Точка входа (GDD §16): создаёт состояние и симуляцию, собирает виды обоих миров, аватар, ввод,
-## переход между ними, HUD, меню стройки и — в отладочной сборке — отладочное меню. Каждый кадр:
-## ввод → тики симуляции → переход в мир аватара → виды базы, аватара, камера, шахта и интерфейс.
+## переход между ними, HUD, меню стройки, плавильни и хаба, дерево технологий и — в отладочной сборке —
+## отладочное меню. Каждый кадр: ввод → тики симуляции → переход в мир аватара → виды базы, аватара,
+## камера, шахта и интерфейс.
 class_name GameSession
 extends Node3D
 
@@ -16,6 +17,9 @@ var _debug: DebugMenu # только в редакторе и отладочно
 @onready var _input: AvatarInput = $Input
 @onready var _hud: HudView = $UI/Hud
 @onready var _menu: BuildMenuView = $UI/BuildMenu
+@onready var _smelter: SmelterMenuView = $UI/Smelter
+@onready var _hub: HubMenuView = $UI/HubMenu
+@onready var _tree: TechTreeView = $UI/Tech
 
 
 func _ready() -> void:
@@ -34,6 +38,9 @@ func _ready() -> void:
 	_input.bind($Camera, state, _mine, _avatar)
 	_hud.bind(state, planet)
 	_menu.bind(state, planet, simulation.construction)
+	_smelter.bind(state, planet, simulation.smelting)
+	_hub.bind(state, planet, simulation.hub)
+	_tree.bind(state, planet, simulation.research)
 	if OS.is_debug_build():
 		_debug = DebugMenu.new()
 		$UI.add_child(_debug)
@@ -51,6 +58,9 @@ func _process(delta: float) -> void:
 	_mine.sync()
 	_hud.sync()
 	_menu.sync()
+	_smelter.sync()
+	_hub.sync()
+	_tree.sync()
 	if _debug:
 		_debug.sync()
 

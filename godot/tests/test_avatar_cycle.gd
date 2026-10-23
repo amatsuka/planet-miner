@@ -127,6 +127,164 @@ func test_lay_and_build_on_empty_plot() -> void:
 	assert_int(surface.buildings().size()).override_failure_message("здание на участке").is_equal(built + 1)
 
 
+# Готово когда (M4): у лаборатории — окно дерева, карточка «Бур II», старт → цена списана, изучение
+# идёт → бур берёт базальт L2 под дном ствола Лифта 1. Лаборатория построена сразу — стройку проверяет M3.
+func test_research_drill2_and_drill_below_shaft() -> void:
+	var state := _session.state
+	var planet := _session.planet
+	var a := state.avatar
+	var transition: WorldTransition = _session.get_node("Transition")
+	var mine: MineView = _session.get_node("Mine")
+	var window: Control = _session.get_node("UI/Tech/TechWindow")
+	var lab := planet.plots.find(planet.lab)
+	var drill2 := Mars.tech("drill_2")
+	state.plots[lab] = 1
+	var depth := state.shaft_depth(planet)
+	assert_int(state.drill_depth(planet)).override_failure_message("без Бура II базальт L2 не бурится").is_equal(depth)
+
+	if not await _hold(func() -> Vector3: return planet.lab.position, func() -> bool: return AvatarOnSurface.at(state, planet) == lab, 5):
+		return
+	await _frame() # панель увидела лабораторию
+	await _click(_session.get_node("UI/Tech/LabMenu/Button"))
+	var card: Button
+	for label: Label in window.find_children("Name", "Label", true, false):
+		if label.text == str(Texts.tech_name("drill_2")):
+			card = label.get_parent()
+	await _click(card)
+	await _frame() # деталь показала выбранную
+	var stored := state.storage.duplicate()
+	var start: Button = window.get_node("Detail/Start")
+	await _click(start)
+	assert_int(state.research).override_failure_message("старт кнопкой, без закладки: " + start.get_node("Label").text) \
+		.is_equal(drill2)
+	var cost := planet.techs[drill2].cost
+	for r in cost:
+		var i := planet.resources.find(r)
+		assert_int(state.storage[i]).override_failure_message(r.id).is_equal(stored[i] - cost[r])
+
+	_runner.set_time_factor(9)
+	var seconds := Research.new(state, planet).seconds(drill2) / Power.of(state, planet).other_k
+	if not await _wait(func() -> bool: return state.researched[drill2], seconds + 0.1, "изучение"):
+		return
+	_runner.set_time_factor(1)
+	assert_int(state.drill_depth(planet)).override_failure_message("Лифт 1 + Бур II → L2").is_greater(depth)
+
+	# Окно — крестом: оно закрывает пол-экрана, нажатие в нём аватара не ведёт.
+	await _click(window.get_node("Close"))
+	assert_bool(window.visible).override_failure_message("окно закрыто").is_false()
+
+	# Вниз к дну ствола и вбок в проём нижней станции; под ним — базальт L2. Устье на экране — под панелью
+	# лаборатории: сначала отойти вверх по кадру, панели гаснут.
+	if not await _hold(func() -> Vector3: return planet.lab.position + Vector3(-6, 0, -6), func() -> bool: return AvatarOnSurface.at(state, planet) < 0, 2):
+		return
+	if not await _hold(func() -> Vector3: return planet.lift.position, func() -> bool: return transition.playing, 5):
+		return
+	await _transit(transition, state, 1.5)
+	var shaft := planet.shaft_left + planet.shaft_width / 2.0
+	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(shaft, a.cage + 5)), func() -> bool: return a.cage == depth, 10):
+		return
+	await _frame() # отпустил — клеть на станции
+	var basalt := Vector2i(planet.shaft_left - 1, depth)
+	state.mine[state.cell(basalt.x, basalt.y)] = Block.ROCK
+	state.hp[state.cell(basalt.x, basalt.y)] = planet.level_at(depth).hp(Block.ROCK)
+	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(basalt.x + 0.5, depth - 0.5)), func() -> bool: return a.place == Place.MINE, 2):
+		return
+	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(basalt.x + 0.5, depth + 3)), func() -> bool: return state.mine[state.cell(basalt.x, basalt.y)] == Block.EMPTY, 3):
+		return
+
+
+# Готово когда (M4): у склада кнопка «Взять руду для плавильни» → рюкзак с железом → у плавильни руда
+# во вход, сталь в рюкзак → на склад. Плавильня построена сразу — стройку проверяет M3.
+func test_ore_to_smelter_steel_to_storage() -> void:
+	var state := _session.state
+	var planet := _session.planet
+	var a := state.avatar
+	var smelter := planet.plots.find(planet.smelter)
+	var storage := planet.plots.find(planet.storage)
+	state.plots[smelter] = 1
+	var recipe := planet.recipes[state.lines[0].recipe]
+	var ore := planet.resources.find(recipe.input)
+	var steel := planet.resources.find(recipe.output)
+	var buffer := int(planet.smelter.building.stat("input_buffer", 1))
+
+	if not await _hold(func() -> Vector3: return planet.storage.position, func() -> bool: return AvatarOnSurface.at(state, planet) == storage, 5):
+		return
+	await _frame() # меню увидело склад
+	var stored := state.storage[ore]
+	await _click(_session.get_node("UI/Smelter/Fetch/Button"))
+	assert_int(a.backpack[ore]).override_failure_message("руды — сколько примет вход линии").is_equal(buffer)
+	assert_int(state.storage[ore]).is_equal(stored - buffer)
+
+	if not await _hold(func() -> Vector3: return planet.smelter.position, func() -> bool: return AvatarOnSurface.at(state, planet) == smelter, 5):
+		return
+	assert_int(a.backpack[ore]).override_failure_message("руда сдана во вход").is_equal(0)
+	assert_int(state.lines[0].input).is_equal(buffer)
+	await _frame()
+	assert_bool(_session.get_node("UI/Smelter/Lines").visible).override_failure_message("у плавильни — её меню").is_true()
+
+	_runner.set_time_factor(9)
+	var batch := recipe.time / (planet.smelter.building.stat("speed", 1) * Power.of(state, planet).other_k)
+	if not await _wait(func() -> bool: return a.backpack[steel] > 0, batch + 0.1, "партия"):
+		return
+	_runner.set_time_factor(1)
+
+	var carried := a.backpack[steel]
+	if not await _hold(func() -> Vector3: return planet.storage.position, func() -> bool: return state.storage[steel] > 0, 5):
+		return
+	assert_int(state.storage[steel]).override_failure_message("сталь на складе").is_equal(carried)
+
+
+# Готово когда (M5): у хаба — меню, «Собрать Mk I» → цена списана, сборка × K → дрон над базой; руда
+# в клети внизу поднимается ящиками и доходит до склада без аватара. Хаб построен сразу — стройку проверяет M3.
+func test_assemble_cargo_drone_carries_cage_to_storage() -> void:
+	var state := _session.state
+	var planet := _session.planet
+	var surface: SurfaceView = _session.get_node("Surface")
+	var hub := planet.plots.find(planet.drone_hub)
+	var cargo := -1
+	for i in planet.units.size():
+		if planet.units[i].type == UnitDef.Type.CARGO:
+			cargo = i
+	var mk1 := planet.units[cargo].mk[0]
+	state.plots[hub] = 1
+
+	if not await _hold(func() -> Vector3: return planet.drone_hub.position, func() -> bool: return AvatarOnSurface.at(state, planet) == hub, 5):
+		return
+	await _frame() # меню увидело хаб
+	var stored := state.storage.duplicate()
+	var build: Button
+	for row in _session.get_node("UI/HubMenu/List").get_children():
+		if row.visible and row.has_node("Build") and row.get_node("Name").text.begins_with(str(Texts.unit_name(planet.units[cargo].id))):
+			build = row.get_node("Build")
+	await _click(build)
+	assert_int(state.assembly).override_failure_message("кнопка начала сборку, без закладки").is_equal(cargo)
+	for r in mk1.cost:
+		var i := planet.resources.find(r)
+		assert_int(state.storage[i]).override_failure_message(r.id).is_equal(stored[i] - mk1.cost[r])
+
+	_runner.set_time_factor(9)
+	var seconds := mk1.build_time / Power.of(state, planet).other_k
+	if not await _wait(func() -> bool: return state.units.size() > 0, seconds + 0.1, "сборка"):
+		return
+	await _frame() # вид поставил дрона
+	var drones := surface.get_children().filter(func(n: Node) -> bool: return n.has_node("Body/Crate"))
+	assert_int(drones.size()).override_failure_message("дрон над базой").is_equal(1)
+
+	# Руда в клети внизу: лифт поднимает её ящиками, дрон возит на склад.
+	var iron := -1
+	for o in planet.depth_levels[0].ores:
+		if o.block == Block.IRON:
+			iron = planet.resources.find(o.resource)
+	var before := state.storage[iron]
+	state.cage[iron] = 5
+	if not await _wait(func() -> bool: return state.storage[iron] >= before + 5, 30, "руда из клети на складе"):
+		return
+	_runner.set_time_factor(1)
+	var left: int = state.cage.reduce(func(s: int, n: int) -> int: return s + n, 0) \
+		+ state.crates.reduce(func(s: int, n: int) -> int: return s + n, 0)
+	assert_int(left).override_failure_message("клеть и ящики пусты").is_equal(0)
+
+
 # Нажатие мышью по кнопке интерфейса: точка — в координатах окна, как у _screen.
 func _click(button: Button) -> void:
 	_runner.simulate_mouse_move(_session.get_viewport().get_final_transform() * button.get_global_rect().get_center())

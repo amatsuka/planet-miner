@@ -19,12 +19,13 @@
   касанием и клавиатурой, стройка через меню у участка, меню плавильни, склада и хаба, окно дерева
   технологий, грузовые дроны и шахтёры, HUD, веб-сборка для окружения В в `Build/WebGL`.
   Тесты: EditMode 105/105, PlayMode 5/5 (фильтр `DeepFrontier`).
-- G0 «Каркас», G1 «Пилот» (принят) и G2 «Правила» закрыты 23.10.2026, итоги — `docs/archive/stages.md`.
-  `godot/core/` — всё ядро Unity на GDScript, `godot/defs/` — 39 дефов; gdUnit4 104/104 (EditMode без атласа шрифта
-  и сценовый цикл аватара).
+- G0 «Каркас», G1 «Пилот» (принят), G2 «Правила» и G3 «Вид и ввод» закрыты 23.10.2026, итоги — `docs/archive/stages.md`.
+  `godot/core/` — всё ядро Unity на GDScript, `godot/defs/` — 39 дефов, `godot/game/` — слой вида Unity `Game/`,
+  сцена `game/main.tscn`; gdUnit4 109/109 (все EditMode и PlayMode Unity, атлас шрифта — тестом `has_char`).
 - Спека — `docs/gdd/GDD.md` (карта в шапке, архитектура — §16). Решения человека — `AGENTS.md`.
 - Ручные проверки ждут человека: M1 — WT1–WT4, HU1–HU2, SC3–SC4; M2 — AV1–AV6, HU3;
-  M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5; G3 — GW1–GW3 (`docs/runbooks/manual-testing.md`). SM3 — решение
+  M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5; G3 — GW1–GW5, где GW5 — пункты M1–M5
+  заново на Godot (`docs/runbooks/manual-testing.md`). SM3 — решение
   человека: панели меню накрывают устье лифта.
 
 ## Текущая стадия — переезд на Godot 4.7.2 (G0–G5)
@@ -41,23 +42,8 @@
 | **G4** Сборка | Веб-экспорт, `gh-pages`, мост SDK, окружения В, D, P | Сборка собрана и посмотрена локально |
 | **G5** Выпил Unity | Тег `unity-last`; `git rm` Unity, локальный мусор; `.gitignore`, документы и раннбуки под Godot | В репозитории нет Unity |
 
-Идёт **G3** «Вид и ввод»: Feature Readiness пройдена 23.10.2026, шаги по сессиям (`AGENTS.md`, 23.10.2026).
-Порт слоя `Game/` Unity построчно, папка `godot/game/` (аналог `Scripts/Game`).
-
-- [x] Шаг 1 — мир (23.10.2026): `game/main.tscn` — окружение, свет, камера и виньетка из пилота (`pilot/` удалён);
-  `GameSession`, `SurfaceView` (здания — копии узлов glb по `SurfaceView.MODELS`, юниты — из `Drone_1`), `MineView`,
-  `AvatarView`, `AvatarInput`, `WorldTransition`, `PaletteMesh` → `ArrayMesh`. Тест «спуск, бур, подъём, сдача» —
-  `tests/test_avatar_cycle.gd`; gdUnit4 104/104. Ручная — GW1.
-- [x] Шаг 2 (23.10.2026): Exo 2 TTF в `assets/fonts/` (§7), тест `has_char` по всем `Texts`; `HudView`, `BuildMenuView` —
-  Control в `main.tscn` (слой `UI`), раскладка из Unity; тема проекта `game/theme.tres`; `DebugMenu` кодом при
-  `OS.is_debug_build()` (кнопка DEBUG — под таймером: в Unity при 1080 она его перекрывала). Тест стройки —
-  `test_lay_and_build_on_empty_plot`; gdUnit4 106/106. Ручные — GW2, GW3.
-- [ ] Шаг 3 — меню плавильни и хаба, дерево технологий; сценовые тесты 3–5; ручные проверки M1–M5 на Godot
-  (Р — редактор F5, веб-пункты WT3, WT4, AV6, BM4, SM4, HB4 — на сборку G4), закрытие стадии.
-
-Ввод: касание Godot эмулирует мышь сам; нажатие, начатое над интерфейсом, аватара не ведёт — нажатие
-ловится в `_unhandled_input`, значит панели меню (шаг 2) — `mouse_filter` STOP. Сценовые тесты — gdUnit4
-`scene_runner` без окна, виртуальная мышь в координатах окна (`PROJECT_FACTS.md` §10).
+Следующая — **G4** «Сборка»: не начата, Feature Readiness — в начале её сессии. Веб-пункты M1–M5 (WT3, WT4,
+AV5, AV6, BM4, SM4, HB4) ждут её сборки; веб-экспорт — без `tests/` и `addons/gdUnit4` (фильтр пресета).
 
 ## После переезда — M5.5 «Крюки»
 
@@ -80,7 +66,6 @@ M8 Глубина L3–L4 · M9 Королева улья · M10 Сохране�
 ## Открытые хвосты
 
 - Вопросы и задачи человека — `docs/HUMAN_TASKS.md`.
-- Из G2: веб-экспорт — без `tests/` и `addons/gdUnit4` (фильтр пресета, G4).
 - Из M1: гейт `GameSession.Stopped` — с первым, кто останавливает игру.
 - Из M3: эффекты зданий (тиры, слоты) — со своими стадиями; HP, починка и стрельба турелей — M7.
 - Из M4: эффекты H9 — к T2/T3; L3 в данных нет — Лифт 3 до M8 упадёт за краем сетки; скафандр — с HP.

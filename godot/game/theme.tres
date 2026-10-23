@@ -25,6 +25,22 @@ bg_color = Color(0.2274, 0.3372, 0.4863, 1)
 [sub_resource type="StyleBoxFlat" id="button_disabled"]
 bg_color = Color(0.2274, 0.3372, 0.4863, 0.502)
 
+[sub_resource type="StyleBoxFlat" id="menu_panel"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.08, 0.14, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="tint"]
+bg_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="tint_hover"]
+bg_color = Color(0.96, 0.96, 0.96, 1)
+
+[sub_resource type="StyleBoxFlat" id="tint_pressed"]
+bg_color = Color(0.78, 0.78, 0.78, 1)
+
 [sub_resource type="StyleBoxEmpty" id="none"]
 
 [resource]
@@ -38,6 +54,13 @@ Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("button_pressed")
 FlatPanel/base_type = &"Panel"
 FlatPanel/styles/panel = SubResource("flat_panel")
+MenuPanel/base_type = &"PanelContainer"
+MenuPanel/styles/panel = SubResource("menu_panel")
 Panel/styles/panel = SubResource("panel")
+TintButton/base_type = &"Button"
+TintButton/styles/hover = SubResource("tint_hover")
+TintButton/styles/hover_pressed = SubResource("tint_pressed")
+TintButton/styles/normal = SubResource("tint")
+TintButton/styles/pressed = SubResource("tint_pressed")
 TitleLabel/base_type = &"Label"
 TitleLabel/fonts/font = ExtResource("2")

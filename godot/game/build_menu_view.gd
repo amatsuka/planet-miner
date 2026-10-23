@@ -58,12 +58,17 @@ func sync() -> void:
 	_button.disabled = refusal != Refusal.NONE
 
 
-# Цена — в порядке ресурсов планеты: порядок ключей словаря дефа не хранится (PROJECT_FACTS §10).
 func _details_of(level: BuildingLevel) -> String:
-	var costs := PackedStringArray()
-	for r in _planet.resources:
-		if level.cost.has(r):
-			costs.append("%d %s" % [level.cost[r], Texts.resource(r.id)])
 	var power := roundi(level.power)
-	return "  ".join(costs) + "    %s    %s %s" % [
+	return "  ".join(costs(_planet, level.cost)) + "    %s    %s %s" % [
 		str(Texts.seconds).format(["%d" % level.build_time]), Texts.energy, ("+%d" if power > 0 else "%d") % power]
+
+
+## «10 Fe», «5 Кам» — цена в порядке ресурсов планеты: порядок ключей словаря дефа не хранится
+## (PROJECT_FACTS §10). Меню стройки, хаба и дерево технологий.
+static func costs(planet: PlanetDef, cost: Dictionary[ResourceDef, int]) -> PackedStringArray:
+	var shown := PackedStringArray()
+	for r in planet.resources:
+		if cost.has(r):
+			shown.append("%d %s" % [cost[r], Texts.resource(r.id)])
+	return shown

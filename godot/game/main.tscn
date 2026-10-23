@@ -11,6 +11,9 @@
 [ext_resource type="Script" path="res://game/avatar_input.gd" id="9"]
 [ext_resource type="Script" path="res://game/hud_view.gd" id="10"]
 [ext_resource type="Script" path="res://game/build_menu_view.gd" id="11"]
+[ext_resource type="Script" path="res://game/smelter_menu_view.gd" id="12"]
+[ext_resource type="Script" path="res://game/hub_menu_view.gd" id="13"]
+[ext_resource type="Script" path="res://game/tech_tree_view.gd" id="14"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("4")
@@ -36,6 +39,12 @@ adjustment_saturation = 0.95
 
 [sub_resource type="ShaderMaterial" id="vignette"]
 shader = ExtResource("3")
+
+[sub_resource type="StyleBoxFlat" id="tech_window"]
+bg_color = Color(0.05, 0.08, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="tech_detail"]
+bg_color = Color(0.08, 0.12, 0.2, 1)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
@@ -282,6 +291,366 @@ layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Smelter" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("12")
+
+[node name="Lines" type="PanelContainer" parent="UI/Smelter"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -252.0
+offset_right = 380.0
+offset_bottom = -252.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"MenuPanel"
+
+[node name="List" type="VBoxContainer" parent="UI/Smelter/Lines"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Line" type="HBoxContainer" parent="UI/Smelter/Lines/List"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Recipe" type="Button" parent="UI/Smelter/Lines/List/Line"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_type_variation = &"TintButton"
+theme_override_font_sizes/font_size = 28
+
+[node name="Buffers" type="Label" parent="UI/Smelter/Lines/List/Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Fetch" type="Panel" parent="UI/Smelter"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -352.0
+offset_right = 380.0
+offset_bottom = -252.0
+theme_type_variation = &"FlatPanel"
+
+[node name="Button" type="Button" parent="UI/Smelter/Fetch"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -38.0
+offset_right = 280.0
+offset_bottom = 38.0
+theme_override_font_sizes/font_size = 34
+
+[node name="HubMenu" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -252.0
+offset_right = 430.0
+offset_bottom = -252.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"MenuPanel"
+script = ExtResource("13")
+
+[node name="List" type="VBoxContainer" parent="UI/HubMenu"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Status" type="Label" parent="UI/HubMenu/List"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="Type" type="HBoxContainer" parent="UI/HubMenu/List"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="UI/HubMenu/List/Type"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="Build" type="Button" parent="UI/HubMenu/List/Type"]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 3
+
+[node name="Upgrade" type="Button" parent="UI/HubMenu/List/Type"]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 3
+
+[node name="Miner" type="HBoxContainer" parent="UI/HubMenu/List"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="UI/HubMenu/List/Miner"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="Level" type="Button" parent="UI/HubMenu/List/Miner"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="Ore" type="Button" parent="UI/HubMenu/List/Miner"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="Tech" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("14")
+
+[node name="LabMenu" type="Panel" parent="UI/Tech"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -352.0
+offset_right = 380.0
+offset_bottom = -252.0
+theme_type_variation = &"FlatPanel"
+
+[node name="Button" type="Button" parent="UI/Tech/LabMenu"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -38.0
+offset_right = 280.0
+offset_bottom = 38.0
+theme_override_font_sizes/font_size = 34
+
+[node name="TechWindow" type="Panel" parent="UI/Tech"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -750.0
+offset_top = -824.0
+offset_right = 750.0
+offset_bottom = -24.0
+theme_override_styles/panel = SubResource("tech_window")
+
+[node name="Branches" type="HBoxContainer" parent="UI/Tech/TechWindow"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 610.0
+theme_override_constants/separation = 16
+
+[node name="Mining" type="VBoxContainer" parent="UI/Tech/TechWindow/Branches"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="UI/Tech/TechWindow/Branches/Mining"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Card" type="Button" parent="UI/Tech/TechWindow/Branches/Mining"]
+self_modulate = Color(0.1, 0.14, 0.22, 1)
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_type_variation = &"TintButton"
+
+[node name="Fill" type="ColorRect" parent="UI/Tech/TechWindow/Branches/Mining/Card"]
+layout_mode = 1
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.25)
+
+[node name="Name" type="Label" parent="UI/Tech/TechWindow/Branches/Mining/Card"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 14.0
+offset_top = 8.0
+offset_right = -14.0
+offset_bottom = 44.0
+theme_override_font_sizes/font_size = 26
+vertical_alignment = 1
+
+[node name="Status" type="Label" parent="UI/Tech/TechWindow/Branches/Mining/Card"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -38.0
+offset_right = -14.0
+offset_bottom = -8.0
+theme_override_font_sizes/font_size = 22
+vertical_alignment = 1
+
+[node name="Outline" type="ReferenceRect" parent="UI/Tech/TechWindow/Branches/Mining/Card"]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+mouse_filter = 2
+border_color = Color(0.43, 0.78, 1, 1)
+border_width = 3.0
+editor_only = false
+
+[node name="Combat" type="VBoxContainer" parent="UI/Tech/TechWindow/Branches"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="UI/Tech/TechWindow/Branches/Combat"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Logistics" type="VBoxContainer" parent="UI/Tech/TechWindow/Branches"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="UI/Tech/TechWindow/Branches/Logistics"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="UI/Tech/TechWindow"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 64.0
+
+[node name="Detail" type="Panel" parent="UI/Tech/TechWindow"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -170.0
+offset_right = -20.0
+offset_bottom = -20.0
+theme_override_styles/panel = SubResource("tech_detail")
+
+[node name="Title" type="Label" parent="UI/Tech/TechWindow/Detail"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 12.0
+offset_right = -520.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="Effect" type="Label" parent="UI/Tech/TechWindow/Detail"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 58.0
+offset_right = -520.0
+offset_bottom = 98.0
+theme_override_font_sizes/font_size = 26
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="UI/Tech/TechWindow/Detail"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 100.0
+offset_right = -520.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
+
+[node name="Start" type="Button" parent="UI/Tech/TechWindow/Detail"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -38.0
+offset_right = -20.0
+offset_bottom = 38.0
+
+[node name="Fill" type="ColorRect" parent="UI/Tech/TechWindow/Detail/Start"]
+layout_mode = 1
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.3)
+
+[node name="Label" type="Label" parent="UI/Tech/TechWindow/Detail/Start"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

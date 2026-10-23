@@ -216,4 +216,15 @@
 - Сценовые тесты: ожидание таймеров правил, пока аватар стоит, — `_runner.set_time_factor(9)` (`Engine.time_scale`,
   потолок 9), потом назад в 1; время по-прежнему сумма дельт кадров. Кнопка — центр `get_global_rect()` через
   `get_final_transform()`, как точка мира.
+- Меню зданий (G3 шаг 3): скрипт вида — на панели, если она одна (`BuildMenu`, `HubMenu`), или на `Control` во весь
+  экран с IGNORE, если их две (`Smelter`: `Lines`, `Fetch`; `Tech`: `LabMenu`, `TechWindow`). Панель со строками —
+  `PanelContainer` варианта `MenuPanel` (отступы 16/12 — VerticalLayoutGroup Unity): якорь — низ по центру,
+  `offset_top = offset_bottom = −252`, `grow_vertical` BEGIN — растёт вверх по содержимому и сжимается сама.
+  Строки — `duplicate()` шаблона из сцены, шаблон скрыт. Цвет кнопки по состоянию (рецепт, карточка дерева) —
+  вариант `TintButton`: белые стили с тинтами Unity × `self_modulate`, как цвет Image × ColorTint; надписи-дети
+  `self_modulate` не наследуют. Рамка выбранной карточки — `ReferenceRect` (Outline Unity). Автоподбора кегля TMP
+  нет — длинная подпись кнопки переносится (`autowrap_mode`). Цена в меню — `BuildMenuView.costs`.
+- Касание Godot сам переводит в мышь (`emulate_mouse_from_touch` по умолчанию). Нажатие над интерфейсом до
+  `_unhandled_input` ввода аватара не доходит, если панель STOP: `Panel` и `PanelContainer` — STOP по умолчанию,
+  `HBoxContainer`/`VBoxContainer` — PASS. Сценовый набор `test_avatar_cycle.gd` (5 тестов) — ~37 с без окна.
 - Шаблоны экспорта 4.7.2 ставит человек из редактора: Editor → Manage Export Templates.
