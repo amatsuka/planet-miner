@@ -82,8 +82,8 @@
   заходе, что и в проект. → §7
 - Каждая строка, которую видит игрок, — ключ в `Core/Texts.cs` с русской и английской строкой
   рядом; литерал на кириллице в вызове `.text =` — ошибка. Шрифт — свой TMP SDF, не встроенный.
-- Площадка — `Core/Platform`: мост к SDK через `.jslib`, в редакторе и без SDK — заглушка.
-  Порядок — `docs/runbooks/yandex-games.md`.
+- Площадка — `Core/Platform`: мост к SDK через `.jslib`, в редакторе и без SDK — заглушка; в Godot —
+  `godot/core/platform.gd` через `JavaScriptBridge`. Порядок — `docs/runbooks/yandex-games.md`.
 - Транспорт автоматизации: официальный Unity CLI, порядок и ловушки —
   `docs/runbooks/unity-cli.md`. Ветка одна — `main`; `gh-pages` — только веб-сборка,
   `docs/runbooks/webgl-publish.md`. → §8
@@ -302,6 +302,8 @@
   (`get_final_transform()`), иначе курсор улетает. → `PROJECT_FACTS.md` §10
 - Godot: Control, созданный кодом, — `set_anchors_and_offsets_preset`; `set_anchors_preset` оставляет нулевой
   размер. Шрифт TTF — без системного запасного, иначе редактор рисует знак, которого нет в вебе. → `PROJECT_FACTS.md` §10
+- Godot, веб: объект SDK — `JavaScriptBridge.get_interface("window").YaGames`; `get_interface("YaGames")` без SDK
+  пишет ошибку в консоль, `JavaScriptBridge.eval` может запретить CSP площадки. → `PROJECT_FACTS.md` §10
 - Ловушки бота баланса (резерв ресурса на мгновенном состоянии, недостижимая цель вешает
   партию) — в `PROJECT_FACTS.md` § «Бот».
 

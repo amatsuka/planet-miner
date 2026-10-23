@@ -45,6 +45,7 @@ func _ready() -> void:
 		_debug = DebugMenu.new()
 		$UI.add_child(_debug)
 		_debug.bind(state, planet)
+	Platform.init()
 
 
 func _process(delta: float) -> void:

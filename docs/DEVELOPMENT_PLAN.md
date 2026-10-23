@@ -19,14 +19,16 @@
   касанием и клавиатурой, стройка через меню у участка, меню плавильни, склада и хаба, окно дерева
   технологий, грузовые дроны и шахтёры, HUD, веб-сборка для окружения В в `Build/WebGL`.
   Тесты: EditMode 105/105, PlayMode 5/5 (фильтр `DeepFrontier`).
-- G0 «Каркас», G1 «Пилот» (принят), G2 «Правила» и G3 «Вид и ввод» закрыты 23.10.2026, итоги — `docs/archive/stages.md`.
-  `godot/core/` — всё ядро Unity на GDScript, `godot/defs/` — 39 дефов, `godot/game/` — слой вида Unity `Game/`,
-  сцена `game/main.tscn`; gdUnit4 109/109 (все EditMode и PlayMode Unity, атлас шрифта — тестом `has_char`).
+- G0 «Каркас», G1 «Пилот» (принят), G2 «Правила», G3 «Вид и ввод» и G4 «Сборка» закрыты 23.10.2026, итоги —
+  `docs/archive/stages.md`. `godot/core/` — всё ядро Unity на GDScript и мост SDK `Platform`, `godot/defs/` — 39 дефов,
+  `godot/game/` — слой вида Unity `Game/`, сцена `game/main.tscn`; gdUnit4 109/109 (все EditMode и PlayMode Unity,
+  атлас шрифта — тестом `has_char`). Веб-сборка Godot — `godot/build/web` для окружений В, D, P и gh-pages
+  (`docs/runbooks/webgl-publish.md`, раздел Godot); в gh-pages пока Unity — публикация только по просьбе.
 - Спека — `docs/gdd/GDD.md` (карта в шапке, архитектура — §16). Решения человека — `AGENTS.md`.
 - Ручные проверки ждут человека: M1 — WT1–WT4, HU1–HU2, SC3–SC4; M2 — AV1–AV6, HU3;
   M3 — BM1–BM4; M4 — SM1–SM4, TT1–TT2, MN1; M5 — HB1–HB4; G1 — GP1–GP5; G3 — GW1–GW5, где GW5 — пункты M1–M5
-  заново на Godot (`docs/runbooks/manual-testing.md`). SM3 — решение
-  человека: панели меню накрывают устье лифта.
+  заново на Godot; G4 — GB1 (окружение P, ждёт черновика). Веб-пункты M1–M5 и GP3–GP5 — на Godot-сборке
+  (`docs/runbooks/manual-testing.md`). SM3 — решение человека: панели меню накрывают устье лифта.
 
 ## Текущая стадия — переезд на Godot 4.7.2 (G0–G5)
 
@@ -42,8 +44,8 @@
 | **G4** Сборка | Веб-экспорт, `gh-pages`, мост SDK, окружения В, D, P | Сборка собрана и посмотрена локально |
 | **G5** Выпил Unity | Тег `unity-last`; `git rm` Unity, локальный мусор; `.gitignore`, документы и раннбуки под Godot | В репозитории нет Unity |
 
-Следующая — **G4** «Сборка»: не начата, Feature Readiness — в начале её сессии. Веб-пункты M1–M5 (WT3, WT4,
-AV5, AV6, BM4, SM4, HB4) ждут её сборки; веб-экспорт — без `tests/` и `addons/gdUnit4` (фильтр пресета).
+Следующая — **G5** «Выпил Unity»: не начата, Feature Readiness — в начале её сессии. Тег `unity-last` — до `git rm`;
+раннбуки (`webgl-publish.md`, `yandex-games.md`, `unity-cli.md`) и окружения `manual-testing.md` — под одну Godot.
 
 ## После переезда — M5.5 «Крюки»
 

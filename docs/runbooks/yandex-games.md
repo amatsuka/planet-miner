@@ -17,6 +17,13 @@
   у него один владелец (хитстоп), и тот вернёт `timeScale = 1` посреди показа рекламы.
 - Язык выбирает `Platform.Init` до первой сцены: `environment.i18n.lang`; без SDK — язык системы;
   не `ru` → `en`.
+- **Godot (с G4)** — `godot/core/platform.gd`, статический `Platform`: `Platform.init()` в конце `GameSession._ready`,
+  `YaGames.init()` → `LoadingAPI.ready()`, язык — пока только в лог (`[Platform] LoadingAPI.ready, lang ru`);
+  без SDK — `[Platform] без SDK — заглушка`. `YaGames` берётся свойством `window`
+  (`JavaScriptBridge.get_interface("window").YaGames`): `JavaScriptBridge.eval` — это `eval()`, его может
+  запретить CSP площадки, а `get_interface("YaGames")` без SDK пишет ошибку в консоль. Колбэк из JS —
+  `JavaScriptBridge.create_callback`, ссылку держит статическое поле, иначе его соберут. Язык, пауза, реклама,
+  вход и облако — M10, по разделам ниже.
 
 ## Что требует SDK от вызовов
 
@@ -59,6 +66,10 @@ Rewarded выдаёт и вход срабатывает намеренно — 
 
 **В. Локальный веб без SDK** — то, что увидит игрок вне площадки:
 `python3 -m http.server 8000 --directory Build/WebGL`. Без кнопки входа и без рекламы.
+Godot: `python3 -m http.server 8060 --directory godot/build/web`, в консоли штатная 404 на `sdk.js`.
+
+Godot-сборка в окружениях D и P — те же команды с `-p godot/build/web` вместо `-p Build/WebGL`
+(сборка — `docs/runbooks/webgl-publish.md`, раздел Godot).
 
 **D. Dev-прокси** — локально, без регистрации. Моки вместо SDK, **колбэки ходят как в проде**,
 вызовы логируются в консоль браузера:

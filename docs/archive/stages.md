@@ -312,3 +312,30 @@ Unity 1920×1080 (разбор YAML сцены). Отличия от Unity — `
 
 **Осталось `degraded`** (`docs/runbooks/manual-testing.md`): GW1–GW4 — вид и ощущение (кадр не снимался), GW5 — ручные
 M1–M5 заново на Godot; веб-пункты M1–M5 (WT3, WT4, AV5, AV6, BM4, SM4, HB4) — на сборку G4.
+
+## G4 «Сборка» — 23.10.2026
+
+**Что делалось.** Веб-экспорт игры (`game/main.tscn`) пресетом `Web`: фильтр `tests/*, addons/gdUnit4/*, reports/*`;
+`godot/build/.gdignore` в git — Godot не импортирует сборку и не тянет её картинки в следующий pck. Мост SDK пилота
+вернулся из 44ae2ca в `core/platform.gd` (`Platform`, статический): `init()` в конце `GameSession._ready` →
+`YaGames.init()` → `LoadingAPI.ready()`, язык — в лог; в Unity `Core/Platform` кода не было (SDK — M10), портировать
+нечего. Раннбуки: `webgl-publish.md` — раздел Godot (сборка, проверка, gh-pages), `yandex-games.md` — мост и окружения
+В, D, P с `godot/build/web`. Веб-пункты M1–M5 и GP3–GP5 переписаны на Godot-сборку, новый GB1 — окружение P.
+Шаблоны экспорта 4.7.2 человек уже поставил. gh-pages не трогали — публикация только по просьбе.
+
+**Замеры.** Экспорт ~2.6 с. `index.wasm` 37.7 МиБ (gzip 9.6), `index.pck` 0.54 (gzip 0.47), `index.js` 0.27 (gzip 0.07);
+всего gzip ~10.1 против 17.5 у Unity M5. Локально `Load` 30–320 мс, wasm скачан к 0.1–0.4 с.
+
+**Тупики.** Пилотный `JavaScriptBridge.eval("typeof YaGames …")` — это `eval()`, под CSP площадки (окружение P, `--csp`)
+может не пройти; `get_interface("YaGames")` без SDK пишет красную `No interface 'YaGames' registered`. Взято свойством
+`window` — `null` без ошибки (ловушка в `AGENTS.md`).
+
+**Чем проверено.** gdUnit4 без окна 109/109, 0 skipped, код выхода 0 (до замены `eval`; путь без веба в замене тот же).
+pck без `tests`, `addons`, `reports`, `build` (`strings`). Встроенный браузер, окружение В, эмуляция 1280×720: кадр базы
+в палитре, HUD кириллицей без квадратов, DEBUG нет; в консоли `[Platform] без SDK — заглушка` и из красных только 404
+на `sdk.js`. Подменный `sdk.js` в папке сборки (удалён): `LoadingAPI.ready` вызван, `[Platform] LoadingAPI.ready,
+lang ru`. Абсолютных адресов в `index.html`/`index.js` нет, кроме `/sdk.js`.
+
+**Осталось `degraded`** (`docs/runbooks/manual-testing.md`): скрытая панель браузера — ~1 кадр/с, игра не проходилась,
+FPS не мерился: WT3, WT4, AV5, AV6, BM4, SM4, HB4, GP3, GP4 (H12); живой SDK — GP5 (D), GB1 (P, ждёт черновика);
+сжатие на сервере площадки — GB1, на загруженном черновике.

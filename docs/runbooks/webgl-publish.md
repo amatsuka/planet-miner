@@ -41,6 +41,41 @@
 
 Один раз руками: Settings → Pages → Deploy from a branch → `gh-pages` / root.
 
+## Godot (с G4)
+
+Сборка Godot заменяет Unity в окружениях В, D, P и в gh-pages; Unity-процедура выше живёт до G5.
+Одна папка `godot/build/web` на всё: имена файлов от папки не зависят. Шаг 5 — только по команде человека.
+
+1. **Шаблоны экспорта 4.7.2** — `ls ~/Library/Application\ Support/Godot/export_templates/4.7.2.stable | grep web_nothreads_release`.
+   Нет — ставит человек: редактор Godot → Editor → Manage Export Templates → Download and Install.
+2. **Собрать** (~3 с; после нового `class_name` — сначала `… --headless --path godot --import`):
+
+   ```
+   rm -rf godot/build/web && mkdir -p godot/build/web && /Applications/Godot.app/Contents/MacOS/Godot \
+     --headless --path godot --export-release Web build/web/index.html
+   ```
+
+   Папку экспорт сам не заводит. Пресет `Web` (`godot/export_presets.cfg`): однопоточный, `sdk.js` в `<head>`,
+   без `tests/`, `addons/gdUnit4/`, `reports/`. Отладочного меню в релизе нет — оно при `OS.is_debug_build()`.
+3. **Проверить итог:** в `godot/build/web` девять файлов (`index.html`, `.js`, `.wasm`, `.pck`, два `audio.*worklet.js`,
+   три `png`), `strings godot/build/web/index.pck | grep -cE "res://(tests|addons|reports|build)/"` — `0`.
+4. **Посмотреть локально:** конфигурация `godot-web` в `.claude/launch.json` (порт 8060) или
+   `python3 -m http.server 8060 --directory godot/build/web`. В консоли — `[Platform] без SDK — заглушка`,
+   из красных — только 404 на `sdk.js`. Скрытая панель встроенного браузера даёт канвас 0×0 (предупреждения WebGL
+   `Attachment has zero size`) и ~1 кадр/с: размер окна — эмуляцией (`resize_window`), FPS там не мерить.
+5. **Опубликовать** — как шаг 5 Unity, из `godot/build/web`, без папки Burst:
+
+   ```
+   cd godot/build/web && rm -rf .git && touch .nojekyll && git init -q && git add -A \
+     && git commit -qm "Deploy ..." && git push --force git@github.com:<owner>/<repo>.git HEAD:gh-pages && rm -rf .git
+   ```
+
+   На gh-pages `sdk.js` тоже нет — заглушка и та же 404, это нормально.
+6. **Синхронизировать ref и посмотреть сайт** — как шаг 6 Unity.
+
+Шаблон страницы — стандартный Godot (резиновый канвас `canvas_resize_policy=2`, без прокрутки, свой лоадер
+без «уведомления о WebGL», кнопки выхода нет). Свой шаблон — по требованиям площадки ниже, если понадобится.
+
 ## Шаблон страницы
 
 Свой шаблон в `Assets/WebGLTemplates/<Имя>`, а не дефолтный Unity:

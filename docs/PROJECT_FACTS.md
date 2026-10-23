@@ -168,11 +168,21 @@
   Порядок ключей словаря в `.tres` не хранится (статы легли по алфавиту) — сравнивать словарём.
 - Веб: `… --headless --path godot --export-release Web build/web/index.html`; однопоточная сборка
   (`thread_support=false`: без COOP/COEP, рамка и реклама Яндекса работают), `sdk.js` — в `<head>` пресета.
-  Посмотреть локально — конфигурация `godot-web` в `.claude/launch.json`, порт 8060. Экспорт — ~3 с
-  (папку `build/web` создать заранее, сам экспорт её не заводит).
-- Размер веба (пилот G1, 23.10.2026): `index.wasm` 37.7 МБ, gzip 9.6; `index.pck` 0.2; `index.js` 0.3 (gzip 0.1).
-  Unity M5: wasm 10.8 + data 6.7 МБ (gzip). Godot отдаёт файлы несжатыми — сжатие на сервере площадки,
-  иначе игрок качает 38 МБ: проверить в окружении P (G4). Урезать wasm — своя сборка шаблона без модулей.
+  Процедура и окружения — `docs/runbooks/webgl-publish.md`, раздел Godot. Посмотреть локально — конфигурация
+  `godot-web` в `.claude/launch.json`, порт 8060. Экспорт — ~3 с (папку `build/web` создать заранее, сам экспорт
+  её не заводит). Фильтр пресета — `tests/*, addons/gdUnit4/*, reports/*`: в pck только `assets`, `core`, `defs`,
+  `game`, `shaders`. `build/.gdignore` (в git, `build/*` с исключением) — иначе Godot импортирует картинки сборки
+  (`index.png` …) и тянет их в следующий pck. Без площадки (окружение В, gh-pages) в консоли одна красная строка —
+  404 на `/sdk.js`, штатно.
+- Размер веба (G4, игра, 23.10.2026): `index.wasm` 37.7 МиБ, gzip 9.6; `index.pck` 0.54, gzip 0.47; `index.js` 0.27,
+  gzip 0.07; всего gzip ~10.1 против 17.5 у Unity M5 (wasm 10.8 + data 6.7). Локально (встроенный браузер,
+  localhost) `Load` — 30–320 мс, wasm скачан к 0.1–0.4 с; время до кадра и FPS — ручной GP3. Godot отдаёт файлы несжатыми — сжатие на сервере
+  площадки, иначе игрок качает 38 МБ: проверить на черновике площадки (GB1). Урезать wasm — своя сборка шаблона без модулей.
+- Мост SDK — `core/platform.gd` (`Platform`, статический), порядок — `docs/runbooks/yandex-games.md`. `YaGames` —
+  `JavaScriptBridge.get_interface("window").YaGames`: отсутствующее свойство `JavaScriptObject` — `null` без
+  ошибки. **Ловушки:** `get_interface("YaGames")` без SDK пишет `ERROR: No interface 'YaGames' registered`
+  в консоль; `JavaScriptBridge.eval` — `eval()` в JS, под CSP площадки может не пройти. Статический метод
+  в `create_callback` из JS вызывается (проверено подменным `sdk.js`).
 - Модели: `.blend` → `.glb` через Blender без окна, без картинок (`export_image_format='NONE'`,
   `export_apply=True`, камера и свет не выгружаются). Палитра — `assets/materials/M_Palette.tres` поверх
   материала glb `M_Palette` по имени. Текстуры палитры — без сжатия (`compress/mode=0`,
@@ -227,4 +237,5 @@
 - Касание Godot сам переводит в мышь (`emulate_mouse_from_touch` по умолчанию). Нажатие над интерфейсом до
   `_unhandled_input` ввода аватара не доходит, если панель STOP: `Panel` и `PanelContainer` — STOP по умолчанию,
   `HBoxContainer`/`VBoxContainer` — PASS. Сценовый набор `test_avatar_cycle.gd` (5 тестов) — ~37 с без окна.
-- Шаблоны экспорта 4.7.2 ставит человек из редактора: Editor → Manage Export Templates.
+- Шаблоны экспорта 4.7.2 ставит человек из редактора: Editor → Manage Export Templates (стоят с 23.10.2026,
+  `~/Library/Application Support/Godot/export_templates/4.7.2.stable`).
