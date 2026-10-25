@@ -1,6 +1,7 @@
 ## HUD поверх обоих миров (раскладка visual4): слева вверху таймер партии, справа вверху склад
 ## «ресурс / лимит», под ним энергия «выработка / потребление» (дефицит — цветом) и идущее исследование
-## с процентом (GDD §12), слева внизу батарея и рюкзак аватара. Строка меняется, только когда число.
+## с процентом (GDD §12), слева внизу батарея и рюкзак аватара, в шахте рядом — кнопка выброса рюкзака
+## (клавиша Q — её шорткат, GDD §8). Строка меняется, только когда число.
 class_name HudView
 extends Control
 
@@ -20,14 +21,17 @@ var _shown_storage: Array[int] = []
 @onready var _clock: Label = $Clock/Label
 @onready var _storage: Label = $Storage/Label
 @onready var _avatar: Label = $Avatar/Label
+@onready var _drop: Button = $Drop # STOP: касание кнопки не доходит до стика и крюков
 @onready var _energy: Label = $Energy/Label
 @onready var _research_panel: Control = $Research # скрыта, когда ничего не изучается
 @onready var _research: Label = $Research/Label
 
 
-func bind(state: GameState, planet: PlanetDef) -> void:
+func bind(state: GameState, planet: PlanetDef, in_mine: AvatarInMine) -> void:
 	_state = state
 	_planet = planet
+	_drop.text = str(Texts.drop)
+	_drop.pressed.connect(in_mine.drop)
 
 
 func sync() -> void:
@@ -37,6 +41,7 @@ func sync() -> void:
 		_clock.text = "%02d:%02d" % [seconds / 60, seconds % 60]
 
 	var a := _state.avatar
+	_drop.visible = a.place == GameState.Place.MINE
 	var battery := ceili(a.battery)
 	var load := 0
 	for n in a.backpack:

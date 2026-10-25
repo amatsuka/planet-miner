@@ -101,6 +101,31 @@ func test_backpack_takes_ore_up_to_limit_rest_falls_to_floor_and_is_picked_up() 
 	assert_array(state.piles).is_empty()
 
 
+func test_drop_puts_backpack_in_pile_on_floor_and_avatar_does_not_pick_it_up() -> void: # решение 25.10.2026, GDD §8
+	room(["..A...", "......", "......", "######"]) # аватар в воздухе, пол — двумя рядами ниже
+	state.avatar.backpack[0] = 5
+	state.avatar.backpack[1] = 3
+	avatar.drop()
+	assert_array(state.avatar.backpack).override_failure_message("на базе не выбрасывается").is_equal([5, 3, 0, 0, 0, 0, 0])
+
+	state.avatar.place = GameState.Place.MINE
+	avatar.drop()
+	assert_array(state.avatar.backpack).override_failure_message("весь рюкзак выброшен").is_equal([0, 0, 0, 0, 0, 0, 0])
+	assert_array(state.piles.map(func(p: GameState.Pile) -> Array: return [p.cell, p.resource, p.amount, p.dropped])) \
+		.override_failure_message("кучей под аватаром, упала до пола").contains_exactly_in_any_order(
+			[[Vector2i(2, TOP + 2), 0, 5, true], [Vector2i(2, TOP + 2), 1, 3, true]])
+
+	for i in Simulation.RATE: # падает на кучу и стоит на ней
+		avatar.tick(AvatarIntent.new())
+	assert_bool(state.avatar.stuck).is_true()
+	assert_int(state.piles.size()).override_failure_message("свою кучу не подбирает").is_equal(2)
+
+	state.piles.append(GameState.Pile.new(Vector2i(2, TOP + 2), 1, 2)) # руда шахтёра в той же клетке
+	avatar.tick(AvatarIntent.new())
+	assert_array(state.avatar.backpack).override_failure_message("чужую подбирает").is_equal([0, 2, 0, 0, 0, 0, 0])
+	assert_int(state.piles.size()).is_equal(2)
+
+
 func test_crawls_up_wall_along_ceiling_and_pushes_off_down() -> void: # GDD §8: стены и потолок — 3 м/с
 	room(["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#A....#", "#######"])
 	var a := state.avatar

@@ -10,6 +10,7 @@ static var english := false # язык ставит площадка (SDK — M1
 
 static var battery := Text.new("Батарея", "Battery")
 static var backpack := Text.new("Рюкзак", "Backpack")
+static var drop := Text.new("Выбросить", "Drop") # рюкзак на пол шахты (GDD §8)
 static var stone := Text.new("Кам", "Stn") # коды ресурсов — GDD §3
 static var iron := Text.new("Fe", "Fe")
 static var copper := Text.new("Cu", "Cu")

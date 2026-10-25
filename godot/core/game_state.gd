@@ -190,11 +190,13 @@ class Pile:
 	var cell: Vector2i
 	var resource: int # индекс в PlanetDef.resources
 	var amount: int
+	var dropped: bool # выброшена из рюкзака: аватар её не подбирает, только подъёмные дроны
 
-	func _init(cell_: Vector2i, resource_: int, amount_: int) -> void:
+	func _init(cell_: Vector2i, resource_: int, amount_: int, dropped_ := false) -> void:
 		cell = cell_
 		resource = resource_
 		amount = amount_
+		dropped = dropped_
 
 
 ## Линия плавильни (GDD §3): рецепт, буферы руды и продукта, ход текущей партии.

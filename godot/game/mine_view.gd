@@ -198,11 +198,11 @@ func _level(y: int) -> int:
 	return _planet.depth_levels.find(_planet.level_at(y))
 
 
-# Руда могла упасть на другой уровень — блок ищется по всем.
+# Руда могла упасть на другой уровень — блок ищется по всем. У продукта плавильни, выброшенного из рюкзака,
+# руды нет — кубик цвета породы.
 func _ore_of(resource: int) -> DepthLevelDef.Block:
 	for level in _planet.depth_levels:
 		for ore in level.ores:
 			if ore.resource == _planet.resources[resource]:
 				return ore.block
-	push_error("%s: нет руды" % _planet.resources[resource].id)
 	return Block.ROCK

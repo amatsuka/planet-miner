@@ -539,14 +539,28 @@ func _break(c: Vector2i) -> void:
 	_state.drop_piles()
 
 
-# Руда на полу — в рюкзак касанием, сколько влезет.
+## Выброс (GDD §8): весь рюкзак — кучей под аватаром, она падает до пола; свою кучу аватар не подбирает,
+## её поднимают подъёмные дроны, без них — ждёт. Только в шахте.
+func drop() -> void:
+	var a := _state.avatar
+	if a.place != GameState.Place.MINE:
+		return
+	var c := Vector2i(_center().floor())
+	for r in a.backpack.size():
+		if a.backpack[r] > 0:
+			_state.piles.append(GameState.Pile.new(c, r, a.backpack[r], true))
+			a.backpack[r] = 0
+	_state.drop_piles()
+
+
+# Руда на полу — в рюкзак касанием, сколько влезет; свою выброшенную — нет.
 func _pick_up() -> void:
 	var min_ := _state.avatar.pos
 	var max_ := min_ + _def.size
 	for i in range(_state.piles.size() - 1, -1, -1):
 		var p := _state.piles[i]
 		var take := mini(p.amount, _state.backpack_free(_planet))
-		if take == 0 or p.cell.x < _lo(min_.x) or p.cell.x > _hi(max_.x) or p.cell.y < _lo(min_.y) or p.cell.y > _hi(max_.y):
+		if take == 0 or p.dropped or p.cell.x < _lo(min_.x) or p.cell.x > _hi(max_.x) or p.cell.y < _lo(min_.y) or p.cell.y > _hi(max_.y):
 			continue
 		_state.avatar.backpack[p.resource] += take
 		p.amount -= take

@@ -47,6 +47,12 @@ bg_color = Color(0.05, 0.08, 0.14, 1)
 [sub_resource type="StyleBoxFlat" id="tech_detail"]
 bg_color = Color(0.08, 0.12, 0.2, 1)
 
+[sub_resource type="InputEventKey" id="key_q"]
+physical_keycode = 81
+
+[sub_resource type="Shortcut" id="drop_key"]
+events = [SubResource("key_q")]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
 
@@ -168,6 +174,20 @@ anchor_bottom = 1.0
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Drop" type="Button" parent="UI/Hud"]
+visible = false
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 336.0
+offset_top = -88.0
+offset_right = 600.0
+offset_bottom = -24.0
+focus_mode = 0
+shortcut = SubResource("drop_key")
 
 [node name="Energy" type="Panel" parent="UI/Hud"]
 layout_mode = 1

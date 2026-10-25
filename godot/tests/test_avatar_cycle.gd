@@ -415,6 +415,59 @@ func test_lift_drone_in_mine_carries_ore_on_beam() -> void:
 		.is_equal([true, true, true])
 
 
+# Готово когда (M5.6 шаг 3): в шахте Q и касание кнопки «Выбросить» выбрасывают рюкзак кучей на пол, касание
+# кнопки — не стик; свою кучу аватар не подбирает, хоть стоит на ней; подъёмный дрон поднимает её в ящики у устья.
+func test_drop_backpack_by_key_and_button_lift_drone_takes_pile() -> void:
+	var state := _session.state
+	var planet := _session.planet
+	var a := state.avatar
+	var input: AvatarInput = _session.get_node("Input")
+	var drop: Button = _session.get_node("UI/Hud/Drop")
+	var iron := Mars.resource("iron_ore")
+	_tunnel(4, Block.ROCK)
+	await _frame()
+	await _frame()
+	assert_bool(drop.visible).override_failure_message("на базе кнопки нет").is_false()
+	AvatarInMine.enter(state, planet)
+	if not await _wait(func() -> bool: return a.stuck and a.pos.y >= 3 and not _session.get_node("Transition").playing, 3,
+			"упал на дно тоннеля"):
+		return
+	assert_bool(drop.visible).override_failure_message("в шахте кнопка есть").is_true()
+
+	a.backpack[iron] = 7
+	await _runner.simulate_key_pressed(KEY_Q)
+	if not await _wait(func() -> bool: return a.backpack[iron] == 0, 0.5, "Q — рюкзак выброшен"):
+		return
+	a.backpack[iron] = 5
+	var at := drop.get_global_rect().get_center()
+	_touch(0, at, true)
+	await _frame()
+	assert_dict(input._touches).override_failure_message("касание кнопки — не стик").is_empty()
+	_touch(0, at, false)
+	if not await _wait(func() -> bool: return a.backpack[iron] == 0, 0.5, "касание кнопки — рюкзак выброшен"):
+		return
+	for t in 10:
+		await _frame()
+	var lying := func() -> int: return state.piles.reduce(func(n: int, p: GameState.Pile) -> int: return n + p.amount, 0)
+	assert_array(state.piles.map(func(p: GameState.Pile) -> Array: return [p.cell.y, p.resource, p.dropped])) \
+		.override_failure_message("две кучи на дне, свои").contains_exactly([[3, iron, true], [3, iron, true]])
+	assert_int(lying.call()).override_failure_message("стоит на куче — не подобрал").is_equal(12)
+	assert_int(a.backpack[iron]).is_equal(0)
+
+	var unit := GameState.Unit.new()
+	unit.def = planet.units.find(planet.units.filter(func(u: UnitDef) -> bool: return u.type == UnitDef.Type.LIFT)[0])
+	unit.mk = 1
+	unit.pos = LiftDrones.center(LiftDrones.mouth(planet))
+	state.units.append(unit)
+	var crates := state.crates[iron]
+	_runner.set_time_factor(9)
+	var lifted := await _wait(func() -> bool: return state.crates[iron] == crates + 12, 30, "подъёмный поднял кучу в ящики")
+	_runner.set_time_factor(1)
+	if lifted:
+		assert_array(state.piles).is_empty()
+		assert_int(a.backpack[iron]).override_failure_message("аватар так и не подобрал").is_equal(0)
+
+
 # Тоннель под устьем шириной в устье до глубины depth: стенки по бокам — порода, дно — floor_ во всю ширину
 # устья, под ним — порода. Шахта партии — по случайному seed, тесту нужен известный разрез.
 func _tunnel(depth: int, floor_: int) -> void:
