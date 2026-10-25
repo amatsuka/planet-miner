@@ -52,8 +52,6 @@ effects = Dictionary[String, float]({
 script = ExtResource("7_8sp47")
 id = "lift"
 stats = Dictionary[String, float]({
-"cage_speed": 6.0,
-"charge": 30.0,
 "mouth_zone": 2.5,
 "station_step": 10.0
 })

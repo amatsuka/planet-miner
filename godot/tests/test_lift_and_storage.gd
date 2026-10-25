@@ -30,71 +30,45 @@ func run(seconds: float, offset: Vector2, target: Variant = null) -> void:
 		i += 1
 
 
-# Отойти от устья, чтобы взвести его, и вернуться — аватар в клети на верхней станции.
-func in_cage() -> void:
+# Отойти от устья, чтобы взвести его, и вернуться — аватар в шахте, в устье.
+func in_mine() -> void:
 	run(0.6, Vector2(10, 0))
 	run(1, Vector2.ZERO, mouth())
-	assert_int(state.avatar.place).override_failure_message("сел у устья").is_equal(Place.CAGE)
+	assert_int(state.avatar.place).override_failure_message("вошёл в устье").is_equal(Place.MINE)
 
 
-func test_mouth_boards_only_after_avatar_left_it() -> void: # GDD §2: зона устья 2.5 м
+func test_mouth_enters_mine_only_after_avatar_left_it_and_avatar_sticks_to_shaft_wall() -> void: # GDD §2: зона 2.5 м
 	run(1, Vector2.ZERO, mouth() + Vector2(0.5, 0))
 	assert_int(state.avatar.place).override_failure_message("после подъёма устье не взведено").is_equal(Place.SURFACE)
 
 	before_test()
-	in_cage()
-	assert_array([state.avatar.cage, state.avatar.cage_dir]).override_failure_message("клеть стоит наверху до команды") \
-		.is_equal([0.0, 0])
+	in_mine()
+	var pos := state.avatar.pos
+	assert_vector(pos).override_failure_message("у поверхности, у левой стенки ствола") \
+		.is_equal(Vector2(Mars.planet.shaft_left, 0))
+	run(1, Vector2.ZERO)
+	assert_vector(state.avatar.pos).override_failure_message("без ввода прилип и стоит").is_equal(pos)
 
 
-func test_cage_rides_at_speed_coasts_to_next_station_and_exits_sideways() -> void: # GDD §5: 6 м/с, станции каждые 10 м
-	in_cage()
-	run(1, Vector2(0, 10))
-	assert_float(state.avatar.cage).override_failure_message("за секунду").is_equal_approx(6.0, 0.01)
-
-	run(4.0 / 6 - Simulation.STEP, Vector2.ZERO)
-	assert_int(state.avatar.cage_dir).override_failure_message("ещё едет").is_equal(1)
-	run(2 * Simulation.STEP, Vector2.ZERO)
-	assert_array([state.avatar.cage, state.avatar.cage_dir]).override_failure_message("отпустил — доехал до станции 10 м") \
-		.is_equal([10.0, 0])
-
-	run(Simulation.STEP, Vector2(-10, 0))
-	assert_int(state.avatar.place).is_equal(Place.MINE)
-	assert_vector(state.avatar.pos).override_failure_message("в проёме станции, на полу") \
-		.is_equal_approx(Vector2(Mars.planet.shaft_left - 0.8, 10 - 0.9), Vector2.ONE * 1e-5)
-	run(0.2, Vector2(-10, 0))
-	assert_int(state.avatar.place).override_failure_message("идёт от ствола").is_equal(Place.MINE)
+func test_climbs_shaft_wall_out_of_mouth_to_base() -> void: # GDD §2, §8: наверх — вылетом из устья
+	in_mine()
+	run(1, Vector2(0, -10))
+	assert_int(state.avatar.place).override_failure_message("вылез из устья — на базе").is_equal(Place.SURFACE)
+	assert_vector(state.avatar.pos).is_equal(mouth())
+	assert_bool(state.avatar.armed).is_false()
 
 
-func test_cage_charges_only_standing_at_station() -> void: # GDD §5: 30 ед./с
-	in_cage()
+func test_battery_charges_on_surface_only() -> void: # GDD §8: 30 ед./с
 	state.avatar.battery = 0
 	run(1, Vector2.ZERO)
-	assert_float(state.avatar.battery).override_failure_message("у верхней станции").is_equal_approx(30.0, 0.01)
-
-	run(1, Vector2(0, 10))
-	assert_float(state.avatar.battery).override_failure_message("на ходу не заряжает").is_equal_approx(30.0, 0.01)
-
+	assert_float(state.avatar.battery).override_failure_message("на базе").is_equal_approx(30.0, 0.01)
 	run(10, Vector2.ZERO)
 	assert_float(state.avatar.battery).override_failure_message("до полной батареи").is_equal(120.0)
 
-
-func test_shaft_from_mine_boards_cage_that_rides_to_nearest_station_and_up_to_surface() -> void:
-	var wall := Mars.planet.shaft_left - 1
-	state.mine[state.cell(wall, 12)] = DepthLevelDef.Block.EMPTY # пробитая стенка ствола между станциями, пол — стенка ряда 13
-	state.avatar.place = Place.MINE
-	state.avatar.pos = Vector2(wall + 0.1, 13 - 0.9)
-	run(0.2, Vector2(10, 0))
-	assert_int(state.avatar.place).override_failure_message("зашёл в ствол — в клети").is_equal(Place.CAGE)
-
+	in_mine()
+	state.avatar.battery = 0
 	run(1, Vector2.ZERO)
-	assert_array([state.avatar.cage, state.avatar.cage_dir]).override_failure_message("с 13 м — до ближайшей станции 10 м") \
-		.is_equal([10.0, 0])
-
-	run(2, Vector2(0, -10))
-	assert_int(state.avatar.place).override_failure_message("доехал до верхней станции — на базе").is_equal(Place.SURFACE)
-	assert_vector(state.avatar.pos).is_equal(mouth())
-	assert_bool(state.avatar.armed).is_false()
+	assert_float(state.avatar.battery).override_failure_message("в шахте не заряжает").is_equal(0.0)
 
 
 func test_storage_takes_backpack_up_to_capacity_on_touch() -> void: # GDD §4: 150 на ресурс, не влезшее — в рюкзаке

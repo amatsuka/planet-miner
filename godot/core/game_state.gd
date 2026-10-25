@@ -5,8 +5,8 @@ extends RefCounted
 
 const Block := DepthLevelDef.Block
 
-## Где аватар: на базе, в клети лифта или в шахте (GDD §2, §5).
-enum Place { SURFACE, CAGE, MINE }
+## Где аватар: на базе или в шахте (GDD §2).
+enum Place { SURFACE, MINE }
 
 ## Точки рейсов грузовых дронов на базе.
 enum Spot { HUB, CRATES, STORAGE, SMELTER }
@@ -189,15 +189,16 @@ class AvatarState:
 	var place: Place
 	var pos: Vector2
 	var vel: Vector2 # м/с, в осях pos
-	var grounded: bool
-	var wall: int # сторона последнего отскока: −1 слева, 1 справа, 0 — с земли любая
-	var push: float # осталось толчка от стены, с
+	var stuck: bool # прилип к поверхности в шахте (GDD §8)
+	var face: Vector2i # грань, к которой прилип: нормаль от неё к аватару; ноль — не прилип
+	var crawl: Vector2 # ползёт вдоль face: единичное направление; ноль — стоит
+	var carry: Vector2 # за наружным углом — ход по новой грани, пока ввод тот же; ноль — нет
+	var carry_wish: Vector2 # куда тянули клавиши на повороте
+	var no_stick: float # после толчка не липнет, с
 	var battery: float
 	var backpack: Array[int] # по PlanetDef.resources
 	var drill: Vector2i # блок под буром
 	var drill_ticks: int # сколько тиков его бурим
-	var cage: float # клеть лифта: глубина пола, м; 0 — верхняя станция
-	var cage_dir: int # клеть едет: −1 вверх, 1 вниз; 0 — стоит на станции
 	var armed: bool # устье взведено: аватар отошёл от него после подъёма (GDD §2)
 	var fetched: bool # взял у склада руду для плавильни: не сдаёт рюкзак, пока не отошёл (GDD §3)
 

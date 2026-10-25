@@ -27,7 +27,6 @@ var _layers := {} # ячейка палитры → MeshInstance3D
 var _shown: Array[int]
 var _piles := [] # [клетка, ресурс] показанных куч
 var _lid: MeshInstance3D
-var _cage: MeshInstance3D
 var _dark: MeshInstance3D
 var _miners: Array[Node3D] = [] # по шахтёрам в state.units по порядку
 
@@ -50,9 +49,6 @@ func bind(state: GameState, planet: PlanetDef, surface: SurfaceView) -> void:
 	# Темнота перед разрезом ниже того, что можно бурить (GDD §9); верх — на нуле, двигает sync.
 	var box := Transform3D(Basis.from_scale(Vector3(WIDE, WIDE, 1)), Vector3(width / 2.0, -WIDE / 2, 0))
 	_dark = PaletteMesh.spawn(self, PaletteMesh.build([PaletteMesh.part(PaletteMesh.quad, box)], 2, 5), "Dark")
-	# Клеть лифта — заглушка под полом, верх вровень с полом.
-	box = Transform3D(Basis.from_scale(Vector3(planet.shaft_width - 0.2, 2.4, 0.8)), Vector3(width / 2.0, -1.2, 0))
-	_cage = PaletteMesh.spawn(self, PaletteMesh.build([PaletteMesh.part(PaletteMesh.cube, box)], 1, 6), "Cage")
 	open(0, 0)
 
 
@@ -76,7 +72,6 @@ func open(t: float, depth: float) -> void:
 func sync() -> void:
 	if _changed():
 		_build()
-	_cage.position = Vector3(0, -_state.avatar.cage, 0)
 	_dark.position = Vector3(0, -_state.drill_depth(_planet), 0.7) # Бур II и лифт её сдвигают
 	_sync_miners()
 

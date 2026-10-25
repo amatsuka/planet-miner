@@ -101,26 +101,6 @@ func test_miner_takes_level_by_hardness_and_ore_of_that_level() -> void: # GDD �
 	assert_bool(sim.hub.assign(0, 1, copper)).is_true()
 
 
-func test_backpack_goes_into_cage_below_only_with_cargo_drone_up_to_shared_buffer() -> void: # GDD §5: буфер Лифта 1 — 80
-	var a := state.avatar
-	var iron := Mars.resource("iron_ore")
-	a.backpack[iron] = 30
-	AvatarInCage.board(state, mars, 10)
-	Mars.run(sim, 0.1)
-	assert_int(a.backpack[iron]).override_failure_message("без грузового дрона рюкзак не сдаётся").is_equal(30)
-
-	add(cargo)
-	state.crates[Mars.resource("stone")] = 60 # ящики у устья — в том же буфере
-	AvatarInCage.board(state, mars, 0)
-	Mars.run(sim, 0.1)
-	assert_int(a.backpack[iron]).override_failure_message("на верхней станции не сдаётся").is_equal(30)
-
-	AvatarInCage.board(state, mars, 10)
-	Mars.run(sim, Simulation.STEP)
-	assert_array([state.cage[iron], a.backpack[iron]]).override_failure_message("сколько примет буфер, остальное — в рюкзаке") \
-		.is_equal([20, 10])
-
-
 func test_cage_lifts_rate_times_k_fullest_first() -> void: # GDD §4, §5: 40 ед./мин × K остальных
 	Mars.first_level_base(state) # 19 против 20: K 0.95
 	var iron := Mars.resource("iron_ore")

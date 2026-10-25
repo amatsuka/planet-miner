@@ -327,9 +327,10 @@ func test_lift_upgrade_digs_shaft_deeper() -> void: # GDD §5, §9: Лифт 2 �
 func test_metrics_log_sortie_and_command_center_level() -> void: # GDD §15
 	var lines: Array[String] = []
 	sim.metrics.logged.connect(func(line: String) -> void: lines.append(line))
-	AvatarInCage.board(state, mars, 0)
+	AvatarInMine.enter(state, mars)
 	Mars.run(sim, 2)
-	Mars.run(sim, Simulation.STEP, state.avatar.pos + Vector2(0, -10)) # клеть наверх — на базу
+	state.avatar.pos.y = -0.5 # вылетел из устья — на базу
+	Mars.run(sim, Simulation.STEP)
 	assert_int(state.avatar.place).is_equal(GameState.Place.SURFACE)
 	state.build[Mars.plot("command_center")] = 1
 	Mars.run(sim, Simulation.STEP)

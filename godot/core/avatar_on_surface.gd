@@ -1,5 +1,5 @@
 ## Аватар на базе (GDD §2, §4, §8): идёт к курсору по земле, упирается в площадки зданий и край
-## базы, у взведённого устья лифта садится в клеть, упёршись в склад — сдаёт рюкзак: каждый
+## базы, заряжает батарею, у взведённого устья уходит в шахту, упёршись в склад — сдаёт рюкзак: каждый
 ## ресурс до лимита; взял руду для плавильни — не сдаёт, пока не отошёл. Площадка твёрдая у здания,
 ## у стройки и с закладки: стоявший на ней уходит свободно, но обратно не войти. Координаты — x, z базы;
 ## коллизия — квадрат ширины аватара на поверхности.
@@ -31,18 +31,19 @@ func _init(state: GameState, planet: PlanetDef) -> void:
 
 func tick(intent: AvatarIntent) -> void:
 	var a := _state.avatar
+	a.battery = minf(_def.battery, a.battery + _def.charge * Simulation.STEP) # зарядка — только на поверхности
 	if intent.held:
 		var step := (intent.target - a.pos).limit_length(_def.surface_speed * Simulation.STEP)
 		_move(0, step.x)
 		_move(1, step.y)
 
-	# Устье (GDD §2): ближе зоны — в клеть, но только когда аватар отошёл от него после подъёма.
+	# Устье (GDD §2): ближе зоны — в шахту, но только когда аватар отошёл от него после подъёма.
 	var lift := _planet.lift
 	var mouth := Vector2(lift.position.x, lift.position.z)
 	if a.pos.distance_to(mouth) >= lift.building.stat("mouth_zone", _state.level(_planet, lift)):
 		a.armed = true
 	elif a.armed:
-		AvatarInCage.board(_state, _planet, 0)
+		AvatarInMine.enter(_state, _planet)
 		return
 
 	var storage := _planet.storage

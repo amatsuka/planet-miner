@@ -16,7 +16,6 @@ var metrics: Metrics
 
 var _state: GameState
 var _on_surface: AvatarOnSurface
-var _in_cage: AvatarInCage
 var _in_mine: AvatarInMine
 var _miners: Miners
 var _lift_cargo: LiftCargo
@@ -27,7 +26,6 @@ var _pending: float
 func _init(state: GameState, planet: PlanetDef) -> void:
 	_state = state
 	_on_surface = AvatarOnSurface.new(state, planet)
-	_in_cage = AvatarInCage.new(state, planet)
 	_in_mine = AvatarInMine.new(state, planet)
 	construction = Construction.new(state, planet)
 	hub = Hub.new(state, planet)
@@ -53,7 +51,6 @@ func _tick() -> void:
 	var place := _state.avatar.place
 	match place:
 		GameState.Place.SURFACE: _on_surface.tick(intent)
-		GameState.Place.CAGE: _in_cage.tick(intent)
 		GameState.Place.MINE: _in_mine.tick(intent)
 	if _state.avatar.place != place:
 		intent = AvatarIntent.new() # курсор был в координатах прежнего мира

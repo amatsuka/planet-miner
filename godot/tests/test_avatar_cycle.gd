@@ -14,8 +14,8 @@ func before_test() -> void:
 	_session = _runner.scene()
 
 
-# Готово когда (M2): к устью — переход сам — клеть до станции — бур, руда в рюкзак — подъём,
-# переход сам — склад, ресурс прибавился. По пути — бюджет перехода M1: вниз ≤ 1.5 с, вверх ≤ 1.2 с,
+# Готово когда (M2, M5.5): к устью — переход сам — ползком по стенке ствола — бур, руда в рюкзак — ползком
+# наверх из устья, переход сам — склад, ресурс прибавился. По пути — бюджет перехода M1: вниз ≤ 1.5 с, вверх ≤ 1.2 с,
 # без потерянных тиков; в 2D здания не перекрываются и все в кадре.
 func test_descend_drill_ascend_deposit() -> void:
 	var state := _session.state
@@ -34,25 +34,18 @@ func test_descend_drill_ascend_deposit() -> void:
 		return
 	await _transit(transition, state, 1.5)
 	assert_bool(transition.underground).is_true()
-	assert_int(a.place).override_failure_message("клеть ждёт на верхней станции").is_equal(Place.CAGE)
+	assert_int(a.place).override_failure_message("в шахте, в устье").is_equal(Place.MINE)
 	_assert_spaced(surface.buildings(), surface.scale.x) # 1 м в масштабе базы
 	_assert_framed(camera, surface.buildings())
 
-	# Курсор ниже — клеть едет; отпустил — доезжает до станции по ходу.
-	var shaft := planet.shaft_left + planet.shaft_width / 2.0
-	var step := planet.lift.building.stat("station_step", 1)
-	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(shaft, a.cage + 5)), func() -> bool: return a.cage > step / 2, 2):
+	# Правая кнопка ниже — ползёт по стенке ствола вниз, пока не встанет напротив двух рядов стенки.
+	var left := planet.shaft_left
+	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(left + 0.4, a.pos.y + 5)), func() -> bool: return a.pos.y >= 2.6, 2, MOUSE_BUTTON_RIGHT):
 		return
-	var t := 0.0
-	while a.cage_dir != 0:
-		if t > 2:
-			fail("клеть встаёт на станцию")
-			return
-		t += await _frame()
-	assert_float(a.cage).is_equal(step)
+	assert_bool(a.stuck).override_failure_message("ползёт прилипшим").is_true()
 
-	# За левой стенкой в ряду проёма — железо: вбок — выход и бур, руда в рюкзак, блок исчезает с вида.
-	var ore := Vector2i(planet.shaft_left - 2, int(step) - 1)
+	# Напротив центра в стенке — железо: правая кнопка в стенку — бур, руда в рюкзак, блок исчезает с вида.
+	var ore := Vector2i(left - 1, 3)
 	state.mine[state.cell(ore.x, ore.y)] = Block.IRON
 	state.hp[state.cell(ore.x, ore.y)] = planet.level_at(ore.y).hp(Block.IRON)
 	var iron := -1
@@ -61,7 +54,7 @@ func test_descend_drill_ascend_deposit() -> void:
 			iron = planet.resources.find(o.resource)
 	await _frame() # вид пересобрался с новым блоком
 	var vertices := _vertices(mine)
-	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(ore.x - 4, ore.y + 0.5)), func() -> bool: return a.backpack[iron] > 0, 3):
+	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(ore.x - 4, a.pos.y + 0.45)), func() -> bool: return a.backpack[iron] > 0, 3, MOUSE_BUTTON_RIGHT):
 		return
 	assert_int(state.mine[state.cell(ore.x, ore.y)]).is_equal(Block.EMPTY)
 	assert_float(a.battery).override_failure_message("бур сажает батарею").is_less(planet.avatar.battery)
@@ -69,10 +62,8 @@ func test_descend_drill_ascend_deposit() -> void:
 	assert_int(_vertices(mine)).override_failure_message("вид без разбитого блока") \
 		.is_equal(vertices - PaletteMesh.cube[Mesh.ARRAY_VERTEX].size())
 
-	# Назад в ствол — клеть; курсор выше — подъём до верхней станции, переход сам.
-	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(shaft, ore.y + 0.5)), func() -> bool: return a.place == Place.CAGE, 2):
-		return
-	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(shaft, a.pos.y - 6)), func() -> bool: return a.place == Place.SURFACE, 4):
+	# Правая кнопка выше — ползёт по стенке вверх и вылезает из устья, переход сам.
+	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(left + 0.4, a.pos.y - 6)), func() -> bool: return a.place == Place.SURFACE, 3, MOUSE_BUTTON_RIGHT):
 		return
 	await _transit(transition, state, 1.2)
 	assert_bool(transition.underground).is_false()
@@ -173,23 +164,19 @@ func test_research_drill2_and_drill_below_shaft() -> void:
 	await _click(window.get_node("Close"))
 	assert_bool(window.visible).override_failure_message("окно закрыто").is_false()
 
-	# Вниз к дну ствола и вбок в проём нижней станции; под ним — базальт L2. Устье на экране — под панелью
-	# лаборатории: сначала отойти вверх по кадру, панели гаснут.
+	# Вниз в устье; под дном ствола — базальт L2. Устье на экране — под панелью лаборатории: сначала отойти
+	# вверх по кадру, панели гаснут.
 	if not await _hold(func() -> Vector3: return planet.lab.position + Vector3(-6, 0, -6), func() -> bool: return AvatarOnSurface.at(state, planet) < 0, 2):
 		return
 	if not await _hold(func() -> Vector3: return planet.lift.position, func() -> bool: return transition.playing, 5):
 		return
 	await _transit(transition, state, 1.5)
-	var shaft := planet.shaft_left + planet.shaft_width / 2.0
-	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(shaft, a.cage + 5)), func() -> bool: return a.cage == depth, 10):
-		return
-	await _frame() # отпустил — клеть на станции
-	var basalt := Vector2i(planet.shaft_left - 1, depth)
+	# Спуск по стволу — не предмет теста: аватар ставится на дно ствола, под ним — базальт L2.
+	a.pos = Vector2(planet.shaft_left, depth - planet.avatar.size.y)
+	var basalt := Vector2i(planet.shaft_left, depth)
 	state.mine[state.cell(basalt.x, basalt.y)] = Block.ROCK
 	state.hp[state.cell(basalt.x, basalt.y)] = planet.level_at(depth).hp(Block.ROCK)
-	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(basalt.x + 0.5, depth - 0.5)), func() -> bool: return a.place == Place.MINE, 2):
-		return
-	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(basalt.x + 0.5, depth + 3)), func() -> bool: return state.mine[state.cell(basalt.x, basalt.y)] == Block.EMPTY, 3):
+	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(basalt.x + 0.4, depth + 3)), func() -> bool: return state.mine[state.cell(basalt.x, basalt.y)] == Block.EMPTY, 3, MOUSE_BUTTON_RIGHT):
 		return
 
 
@@ -318,10 +305,11 @@ func _frame() -> float:
 	return _session.get_process_delta_time()
 
 
-# Держит левую кнопку на точке мира, пока не done; точка пересчитывается в экран каждый кадр — камера едет.
-func _hold(world: Callable, done: Callable, seconds: float) -> bool:
+# Держит кнопку (на базе — левую, в шахте ход — правую) на точке мира, пока не done; точка пересчитывается
+# в экран каждый кадр — камера едет.
+func _hold(world: Callable, done: Callable, seconds: float, button := MOUSE_BUTTON_LEFT) -> bool:
 	_runner.simulate_mouse_move(_screen(world.call()))
-	_runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	_runner.simulate_mouse_button_press(button)
 	var t := 0.0
 	while not done.call():
 		if t >= seconds:
@@ -329,7 +317,7 @@ func _hold(world: Callable, done: Callable, seconds: float) -> bool:
 			return false
 		_runner.simulate_mouse_move(_screen(world.call()))
 		t += await _frame()
-	_runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	_runner.simulate_mouse_button_release(button)
 	return true
 
 

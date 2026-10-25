@@ -1,15 +1,29 @@
-## Аватар в шахте (GDD §8, §9, §16): идёт к курсору, прыгает, отскакивает от стен ёлочкой, бурит
-## блок, в который упёрлось движение, сажает батарею, кладёт руду в рюкзак, а лишнюю роняет
-## на пол; зашёл в ствол — садится в клеть. Коллизия — AABB по сетке, без физики движка. Координаты —
-## как у AvatarState.pos в шахте; блок (x, y) — квадрат [x, x+1] × [y, y+1], за краями сетки —
-## непробиваемая стена.
+## Аватар в шахте (GDD §8, §9, §16): липнет к полу, стенам и потолку; ввод вдоль поверхности — ползёт,
+## в неё — бурит блок, от неё круче угла толчка — отталкивается; наружный угол переползает, как паук.
+## Быстрее stick_speed не липнет — скользит и отскакивает. Бур сажает батарею, руда — в рюкзак, лишняя —
+## на пол. Вход — в устье, прилипшим к стенке ствола; выход — вылетом из устья на базу. Числа ощущения
+## и константы — по прототипу M5.5 (`DEVELOPMENT_PLAN.md`). Коллизия — AABB по сетке, без физики движка.
+## Координаты — как у AvatarState.pos в шахте (y вниз); блок (x, y) — квадрат [x, x+1] × [y, y+1].
+## За краями сетки по бокам и снизу — непробиваемая стена, к ней липнет; выше поверхности — грунт базы:
+## держит, но не липнет, кроме колонок ствола — там устье.
 class_name AvatarInMine
 extends RefCounted
 
 const Block := DepthLevelDef.Block
 const EPS := 1e-4 # касание — ещё не пересечение
-const TOUCH := 0.01 # запас досягаемости бура и стены, м
+const TOUCH := 0.01 # запас досягаемости бура, м
 const MAX_STEP := 0.5 # шаг коллизии меньше блока и аватара: насквозь не проскочить
+const PROBE := 0.03 # касание грани: зазор не больше, м
+const INSET := 0.06 # касание считается без углов аватара: грань под краем — уже кромка, м
+const PRESS := 0.04 # прилипший прижимается к грани без зазора, м
+const NO_STICK := 0.15 # после толчка не липнет, с
+const CEILING_PUSH := 2.0 # толчок от потолка — вниз, м/с
+const MAX_FALL := 25.0 # м/с
+const SLIDE := Vector2(30, 45) # гашение скольжения вдоль пола и потолка, вдоль стен, м/с²
+const BOUNCE_MIN := 2.0 # медленнее о породу не отскакивает, м/с
+# Нормали граней — от грани к аватару.
+const FLOOR := Vector2i(0, -1)
+const CEILING := Vector2i(0, 1)
 
 var _state: GameState
 var _planet: PlanetDef
@@ -22,55 +36,219 @@ func _init(state: GameState, planet: PlanetDef) -> void:
 	_def = planet.avatar
 
 
+## Аватар входит в шахту в устье (GDD §2, §8): прилип к левой стенке ствола у поверхности, без ввода стоит.
+static func enter(state: GameState, planet: PlanetDef) -> void:
+	var a := state.avatar
+	a.place = GameState.Place.MINE
+	a.pos = Vector2(planet.shaft_left, 0)
+	a.vel = Vector2.ZERO
+	a.stuck = true
+	a.face = Vector2i(1, 0)
+	a.crawl = Vector2.ZERO
+	a.carry = Vector2.ZERO
+	a.no_stick = 0
+
+
 func tick(intent: AvatarIntent) -> void:
 	var a := _state.avatar
 	const dt := Simulation.STEP
-	var aim := intent.aim(a.pos + _def.size / 2, _def)
-	var side := aim.x
-	var vertical := aim.y
+	var faces := _faces()
+	a.no_stick = maxf(0, a.no_stick - dt)
+	var bounce := _def.bounce
+	var flying := true
+	if not faces.is_empty() and a.no_stick <= 0 and (a.stuck or a.vel.length() <= _def.stick_speed):
+		a.stuck = true
+		bounce = 0
+		flying = _stick(faces, intent)
+		if flying:
+			faces.clear() # толчок: летит с этого тика, без гашения о грань, от которой оттолкнулся
+	var dy := _fly(faces, intent) if flying else a.vel.y * dt
 
-	# Бур — в блок, в который упёрлось движение к курсору: вбок, вверх или вниз.
-	var dx := side if vertical == 0 else 0
-	var block: Variant = _near(dx, vertical) if dx != 0 or vertical != 0 else null
-	if block != null:
-		_drill(block)
-
-	# Прыжок с земли; на спаде у стены — отскок ёлочкой: от стены, от которой не отскакивал
-	# с последней земли, сначала от той, что дальше от курсора.
-	if vertical < 0 and block == null:
-		var jump := sqrt(2 * _def.gravity * _def.jump_height)
-		if a.grounded:
-			a.vel.y = -jump
-		elif a.vel.y > 0:
-			var s := 1 if side < 0 else -1
-			for i in 2:
-				if s != a.wall and _near(s, 0) != null:
-					a.vel.y = -jump
-					a.wall = s
-					a.push = _def.wall_push
-					break
-				s = -s
-
-	a.vel.x = -a.wall * _def.speed if a.push > 0 else side * _def.speed
-	a.push = maxf(0, a.push - dt)
-
-	var dy := a.vel.y * dt + _def.gravity * dt * dt / 2 # точная парабола: высота прыжка без ошибки шага
-	a.vel.y += _def.gravity * dt
-	_move(0, a.vel.x * dt)
-	var hit := _move(1, dy)
-	if hit:
-		a.vel.y = 0
-	a.grounded = hit and dy > 0
-	if a.grounded:
-		a.wall = 0
+	var before := a.pos
+	if _move(0, a.vel.x * dt):
+		a.vel.x = _bounced(a.vel.x, bounce)
+	if _move(1, dy):
+		a.vel.y = _bounced(a.vel.y, bounce)
+	if a.crawl != Vector2.ZERO and _faces().is_empty():
+		_turn_corner(intent, before)
 
 	_pick_up()
 
-	# Зашёл в ствол — уже в клети на этой глубине (GDD §5): в ствол не упасть.
-	var left := _planet.shaft_left
-	if _hi(a.pos.x + _def.size.x) >= left and _lo(a.pos.x) < left + _planet.shaft_width \
-			and _lo(a.pos.y) < _state.shaft_depth(_planet):
-		AvatarInCage.board(_state, _planet, a.pos.y + _def.size.y)
+	# Вылетел из устья — на базе у оси лифта (GDD §2).
+	if a.pos.y + _def.size.y / 2 < 0:
+		a.place = GameState.Place.SURFACE
+		a.armed = false
+		a.pos = Vector2(_planet.lift.position.x, _planet.lift.position.z)
+		a.vel = Vector2.ZERO
+		a.stuck = false
+		a.face = Vector2i.ZERO
+		a.crawl = Vector2.ZERO
+
+
+# Прилип (GDD §8): ввод вдоль поверхности — ползёт, в неё — бурит, от неё круче угла толчка — толчок;
+# за наружным углом, пока ввод тот же, ход идёт по новой грани. Толкнулся — true.
+func _stick(faces: Array[Vector2i], intent: AvatarIntent) -> bool:
+	var a := _state.avatar
+	a.vel = Vector2.ZERO
+	a.crawl = Vector2.ZERO
+	a.face = faces[0]
+	var axis := 0 if faces[0].x != 0 else 1
+	_move(axis, -faces[0][axis] * PRESS) # прижаться без зазора
+	if not intent.held:
+		a.carry = Vector2.ZERO
+		return false
+	var center := a.pos + _def.size / 2
+	var d := intent.offset(center)
+	if d.length() < _def.dead_zone:
+		return false
+	var u := d.normalized()
+	var v := u
+	if a.carry != Vector2.ZERO and _carries(intent, center) \
+			and faces.all(func(n: Vector2i) -> bool: return a.carry.dot(Vector2(n)) >= 0):
+		v = a.carry
+	else:
+		a.carry = Vector2.ZERO
+		var into := Vector2i(int(signf(u.x)), 0) if absf(u.x) >= absf(u.y) else Vector2i(0, int(signf(u.y)))
+		if faces.has(-into):
+			var block: Variant = _near(into.x, into.y)
+			if block != null:
+				_drill(block)
+			return false
+		var steep := sin(deg_to_rad(_def.jump_angle))
+		if faces.all(func(n: Vector2i) -> bool: return u.dot(Vector2(n)) > steep):
+			_push_off(faces, u)
+			return true
+		for n in faces:
+			var k := v.dot(Vector2(n))
+			if k < 0:
+				v -= k * Vector2(n)
+		if faces.all(func(n: Vector2i) -> bool: return v.dot(Vector2(n)) > 1e-6):
+			# Уходит от всех граней полого — скользит вдоль той, от которой меньше.
+			var best := faces[0]
+			for n in faces:
+				if u.dot(Vector2(n)) < u.dot(Vector2(best)):
+					best = n
+			var t := Vector2(-best.y, best.x)
+			v = t * signf(v.dot(t))
+	if v.length() < 1e-6:
+		return false
+	v = v.normalized()
+	a.vel = v * (_def.speed if faces.size() == 1 and faces[0] == FLOOR else _def.crawl_speed)
+	for n in faces:
+		if absf(v.dot(Vector2(n))) < 1e-6: # грань, вдоль которой ползёт
+			a.crawl = v
+			a.face = n
+			break
+	return false
+
+
+# Толчок (GDD §8): с пола — на высоту прыжка, ввод ведёт вбок; от стены — той же скоростью к курсору;
+# от потолка — вниз.
+func _push_off(faces: Array[Vector2i], u: Vector2) -> void:
+	var a := _state.avatar
+	var v := sqrt(2 * _def.gravity * _def.jump_height)
+	if faces.has(FLOOR):
+		a.vel = Vector2(u.x * _def.speed, -v)
+	elif faces.has(CEILING):
+		a.vel = Vector2(u.x * _def.crawl_speed, CEILING_PUSH)
+	else:
+		a.vel = u * v
+	a.stuck = false
+	a.no_stick = NO_STICK
+
+
+# Полёт: тяжесть, у грани — скольжение с гашением, ввод рулит вбок до скорости хода. Сдвиг по y за тик —
+# трапецией: без гашения и руля это точная парабола, и толчок с пола — ровно на высоту прыжка.
+func _fly(faces: Array[Vector2i], intent: AvatarIntent) -> float:
+	var a := _state.avatar
+	const dt := Simulation.STEP
+	a.stuck = false
+	a.face = Vector2i.ZERO
+	a.crawl = Vector2.ZERO
+	a.carry = Vector2.ZERO
+	var vy := a.vel.y
+	a.vel.y += _def.gravity * dt
+	for n in faces:
+		if n.y != 0:
+			a.vel.x = move_toward(a.vel.x, 0, SLIDE.x * dt)
+		else:
+			a.vel.y = move_toward(a.vel.y, 0, SLIDE.y * dt)
+	var dx := intent.offset(a.pos + _def.size / 2).x
+	if absf(dx) > _def.dead_zone:
+		var want := signf(dx) * _def.speed
+		if a.vel.x * signf(want) < absf(want):
+			a.vel.x = move_toward(a.vel.x, want, _def.air_accel * dt)
+	a.vel.y = minf(a.vel.y, MAX_FALL)
+	return (vy + a.vel.y) / 2 * dt
+
+
+# Наружный угол (GDD §8): грань под аватаром кончилась — поворот на 90° на соседнюю грань того же блока.
+# Ввод тянет прочь от неё или места нет — стоит у кромки: с края не сваливается.
+func _turn_corner(intent: AvatarIntent, before: Vector2) -> void:
+	var a := _state.avatar
+	var n := Vector2(a.face)
+	var t := a.crawl
+	var w := intent.offset(before + _def.size / 2).normalized()
+	var half := func(axis: Vector2) -> float: return absf(axis.x) * _def.size.x / 2 + absf(axis.y) * _def.size.y / 2
+	var center := a.pos + _def.size / 2
+	# По нормали — на толщину аватара за плоскость грани, по ходу — задним краем к кромке: она на целой клетке.
+	var across: float = center.dot(n) - 2 * half.call(n)
+	var along: float = roundf(center.dot(t) - half.call(t)) + half.call(t)
+	var pos := n * across + t * along - _def.size / 2
+	a.vel = Vector2.ZERO
+	if w.dot(n) > 0 or _blocked(pos):
+		a.pos = before
+		return
+	a.pos = pos
+	if a.carry == Vector2.ZERO:
+		a.carry_wish = w
+	a.carry = -n
+
+
+# Держит ли ввод ход за углом: клавиши — то же направление, что на повороте; курсор — ход по новой грани
+# ещё ведёт к нему.
+func _carries(intent: AvatarIntent, center: Vector2) -> bool:
+	var a := _state.avatar
+	var w := intent.offset(center).normalized()
+	return w.dot(a.carry_wish) > 0.95 if intent.dir != Vector2.ZERO else w.dot(a.carry) > 0
+
+
+static func _bounced(v: float, e: float) -> float:
+	return -v * e if absf(v) > BOUNCE_MIN else 0.0
+
+
+# Грани, которых аватар касается, — нормалями: пол, потолок, слева, справа.
+func _faces() -> Array[Vector2i]:
+	var lo := _state.avatar.pos
+	var hi := lo + _def.size
+	var faces: Array[Vector2i] = []
+	if _sticks(Vector2(lo.x + INSET, hi.y), Vector2(hi.x - INSET, hi.y + PROBE)):
+		faces.append(FLOOR)
+	if _sticks(Vector2(lo.x + INSET, lo.y - PROBE), Vector2(hi.x - INSET, lo.y)):
+		faces.append(CEILING)
+	if _sticks(Vector2(lo.x - PROBE, lo.y + INSET), Vector2(lo.x, hi.y - INSET)):
+		faces.append(Vector2i(1, 0))
+	if _sticks(Vector2(hi.x, lo.y + INSET), Vector2(hi.x + PROBE, hi.y - INSET)):
+		faces.append(Vector2i(-1, 0))
+	return faces
+
+
+# Есть ли в прямоугольнике твёрдое, к чему липнут: грунт базы выше поверхности держит, но не липнет.
+func _sticks(from: Vector2, to: Vector2) -> bool:
+	for x in range(_lo(from.x), _hi(to.x) + 1):
+		for y in range(maxi(0, _lo(from.y)), _hi(to.y) + 1):
+			if _solid(Vector2i(x, y)):
+				return true
+	return false
+
+
+# Аватар с углом в pos пересёк бы твёрдое.
+func _blocked(pos: Vector2) -> bool:
+	for x in range(_lo(pos.x), _hi(pos.x + _def.size.x) + 1):
+		for y in range(_lo(pos.y), _hi(pos.y + _def.size.y) + 1):
+			if _solid(Vector2i(x, y)):
+				return true
+	return false
 
 
 # Твёрдый блок в соседней клетке со стороны (dx, dy), до которого аватар дотягивается: зазор
@@ -176,7 +354,10 @@ func _in_mine(c: Vector2i) -> bool:
 	return c.x >= 0 and c.y >= 0 and c.x < _state.width and c.y < _state.height
 
 
+# Выше поверхности — грунт базы, кроме колонок ствола: устье открыто вверх.
 func _solid(c: Vector2i) -> bool:
+	if c.y < 0:
+		return c.x < _planet.shaft_left or c.x >= _planet.shaft_left + _planet.shaft_width
 	return not _in_mine(c) or _state.mine[_state.cell(c.x, c.y)] != Block.EMPTY
 
 
