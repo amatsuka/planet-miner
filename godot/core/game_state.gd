@@ -195,12 +195,27 @@ class AvatarState:
 	var carry: Vector2 # за наружным углом — ход по новой грани, пока ввод тот же; ноль — нет
 	var carry_wish: Vector2 # куда тянули клавиши на повороте
 	var no_stick: float # после толчка не липнет, с
+	var hooks: Array[Hook] = [] # крюки в шахте, старые — первыми
+	var grab: bool # крюки отцеплены: прилипнет к первой поверхности на любой скорости (GDD §8)
 	var battery: float
 	var backpack: Array[int] # по PlanetDef.resources
 	var drill: Vector2i # блок под буром
 	var drill_ticks: int # сколько тиков его бурим
 	var armed: bool # устье взведено: аватар отошёл от него после подъёма (GDD §2)
 	var fetched: bool # взял у склада руду для плавильни: не сдаёт рюкзак, пока не отошёл (GDD §3)
+
+
+## Крюк аватара в шахте (GDD §8): летит, держится за блок или возвращается, отцепленный. Координаты — как AvatarState.pos.
+class Hook:
+	enum Stage { FLY, ON, BACK }
+
+	var stage: Stage
+	var button: int # кто держит: 0 — левая кнопка, 1 — правая
+	var pos: Vector2
+	var vel: Vector2 # м/с, в полёте
+	var age: float # с в полёте
+	var rope: float # длина покоя троса, м
+	var cell: Vector2i # блок, за который зацепился
 
 
 ## Руда на полу шахты: лежит в клетке, пока аватар её не подберёт (GDD §8).

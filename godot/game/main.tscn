@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://game/smelter_menu_view.gd" id="12"]
 [ext_resource type="Script" path="res://game/hub_menu_view.gd" id="13"]
 [ext_resource type="Script" path="res://game/tech_tree_view.gd" id="14"]
+[ext_resource type="Script" path="res://game/hook_view.gd" id="15"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("4")
@@ -75,6 +76,9 @@ script = ExtResource("6")
 
 [node name="Avatar" type="Node3D" parent="."]
 script = ExtResource("7")
+
+[node name="Hooks" type="Node3D" parent="."]
+script = ExtResource("15")
 
 [node name="Transition" type="Node" parent="." node_paths=PackedStringArray("view", "location", "hills")]
 script = ExtResource("8")

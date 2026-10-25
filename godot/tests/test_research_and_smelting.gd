@@ -52,8 +52,8 @@ func test_tech_matches_gdd(id: String, branch: int, tier: int, cost: Dictionary,
 			["base_shield", Branch.COMBAT, 3, {"steel": 20, "cable": 15, "crystal": 5}, 90.0, []],
 			["backpack", Branch.LOGISTICS, 1, {"stone": 15, "iron_ore": 12}, 25.0, []],
 			["aerodynamics", Branch.LOGISTICS, 1, {"stone": 15, "iron_ore": 12}, 25.0, []],
-			["jetpack", Branch.LOGISTICS, 2, {"steel": 12, "cable": 10}, 50.0, []],
-			["fast_lift", Branch.LOGISTICS, 2, {"steel": 12, "cable": 12, "titanium": 5}, 50.0, []],
+			["double_hook", Branch.LOGISTICS, 2, {"steel": 12, "cable": 10}, 50.0, []],
+			["winch", Branch.LOGISTICS, 2, {"steel": 12, "cable": 12, "titanium": 5}, 50.0, []],
 			["cargo_module", Branch.LOGISTICS, 3, {"steel": 15, "cable": 12, "titanium": 6, "crystal": 3}, 80.0, []],
 			["smelting_automation", Branch.LOGISTICS, 3, {"steel": 18, "cable": 12, "titanium": 10, "crystal": 3}, 80.0, []],
 		]) -> void:
@@ -246,21 +246,21 @@ func test_tier_needs_lab_level_and_two_of_previous_tier() -> void: # GDD §12
 	powered()
 	var research := sim.research
 	var lab := Mars.plot("lab")
-	var jetpack := Mars.tech("jetpack")
+	var double_hook := Mars.tech("double_hook")
 	assert_int(research.check(Mars.tech("drill_2"))).override_failure_message("нет лаборатории").is_equal(Refusal.LAB)
 	assert_array([research.lab_for(1), research.lab_for(2), research.lab_for(3)]).override_failure_message("причина — уровень") \
 		.is_equal([1, 2, 3])
 	assert_float(research.seconds(Mars.tech("drill_2"))).override_failure_message("без лаборатории — время ур. 1").is_equal(30.0)
 	state.plots[lab] = 1
 	assert_int(research.check(Mars.tech("drill_2"))).is_equal(Refusal.NONE)
-	assert_int(research.check(jetpack)).override_failure_message("T2 — с лаборатории 2").is_equal(Refusal.LAB)
+	assert_int(research.check(double_hook)).override_failure_message("T2 — с лаборатории 2").is_equal(Refusal.LAB)
 
 	state.plots[lab] = 2
-	assert_float(research.seconds(jetpack)).override_failure_message("время — на скорости лаборатории").is_equal_approx(50 / 1.5, 1e-4)
+	assert_float(research.seconds(double_hook)).override_failure_message("время — на скорости лаборатории").is_equal_approx(50 / 1.5, 1e-4)
 	state.researched[Mars.tech("backpack")] = true
-	assert_int(research.check(jetpack)).override_failure_message("одной T1 мало").is_equal(Refusal.TIER)
+	assert_int(research.check(double_hook)).override_failure_message("одной T1 мало").is_equal(Refusal.TIER)
 	state.researched[Mars.tech("suit")] = true # две из разных веток
-	assert_int(research.check(jetpack)).is_equal(Refusal.COST)
+	assert_int(research.check(double_hook)).is_equal(Refusal.COST)
 	assert_int(research.check(Mars.tech("drill_3"))).override_failure_message("Бур III — после Бура II").is_equal(Refusal.REQUIRES)
 	assert_int(research.check(Mars.tech("suit"))).is_equal(Refusal.DONE)
 

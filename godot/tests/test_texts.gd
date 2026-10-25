@@ -39,5 +39,5 @@ func test_tech_effect_takes_numbers_from_modifiers() -> void: # решение 1
 		assert_object(Texts.tech_effect_text(tech.id)).override_failure_message(tech.id).is_not_null()
 		assert_str(Texts.tech_effect(tech)).override_failure_message(tech.id).not_contains("{")
 	var effect := func(id: String) -> String: return Texts.tech_effect(Mars.planet.techs[Mars.tech(id)])
-	assert_array([effect.call("suit"), effect.call("aerodynamics"), effect.call("backpack")]) \
-		.is_equal(["+30 HP, броня +10%", "Ветряки +25% энергии", "Рюкзак +15"])
+	assert_array([effect.call("suit"), effect.call("aerodynamics"), effect.call("backpack"), effect.call("double_hook")]) \
+		.is_equal(["+30 HP, броня +10%", "Ветряки +25% энергии", "Рюкзак +15", "Крюков +1"])

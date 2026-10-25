@@ -60,8 +60,8 @@ static var plasma_cutter := Text.new("Плазменный резак", "Plasma 
 static var base_shield := Text.new("Щит базы", "Base Shield")
 static var extended_backpack := Text.new("Расширенный рюкзак", "Extended Backpack")
 static var aerodynamics := Text.new("Аэродинамика", "Aerodynamics")
-static var jetpack := Text.new("Джетпак", "Jetpack")
-static var fast_lift := Text.new("Скоростной лифт", "Fast Lift")
+static var double_hook := Text.new("Двойной крюк", "Double Hook")
+static var winch := Text.new("Лебёдка", "Winch")
 static var cargo_module := Text.new("Грузовой модуль", "Cargo Module")
 static var smelting_automation := Text.new("Автоматизация плавки", "Smelting Automation")
 
@@ -80,7 +80,7 @@ static var plasma_cutter_effect := Text.new("Резак пробивает 3 ц�
 static var base_shield_effect := Text.new("ЦК +30% HP и щит 800 между волнами", "CC +30% HP and an 800 shield between waves")
 static var backpack_effect := Text.new("Рюкзак +{0}", "Backpack +{0}")
 static var aerodynamics_effect := Text.new("Ветряки +{0:0%} энергии", "Wind turbines +{0:0%} power")
-static var jetpack_effect := Text.new("Подъём в шахте 3 м/с", "Rise in the mine at 3 m/s")
+static var double_hook_effect := Text.new("Крюков +{0}", "Hooks +{0}")
 static var cargo_module_effect := Text.new("Рюкзак 70, батарея 250", "Backpack 70, battery 250")
 static var effect_pending := Text.new("Эффект уточняется", "Effect to be announced") # H9
 
@@ -165,8 +165,8 @@ static func tech_name(id: String) -> Text:
 		"base_shield": return base_shield
 		"backpack": return extended_backpack
 		"aerodynamics": return aerodynamics
-		"jetpack": return jetpack
-		"fast_lift": return fast_lift
+		"double_hook": return double_hook
+		"winch": return winch
 		"cargo_module": return cargo_module
 		"smelting_automation": return smelting_automation
 	return _missing(id)
@@ -201,9 +201,9 @@ static func tech_effect_text(id: String) -> Text:
 		"base_shield": return base_shield_effect
 		"backpack": return backpack_effect
 		"aerodynamics": return aerodynamics_effect
-		"jetpack": return jetpack_effect
+		"double_hook": return double_hook_effect
 		"cargo_module": return cargo_module_effect
-		"seismic_scanner", "fast_lift", "smelting_automation": return effect_pending
+		"seismic_scanner", "winch", "smelting_automation": return effect_pending
 	return _missing(id)
 
 

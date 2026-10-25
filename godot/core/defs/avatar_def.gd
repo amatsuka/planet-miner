@@ -1,5 +1,5 @@
 ## Аватар (GDD §8): базовые статы до технологий. Числа ощущения (коллизия, тяжесть, углы,
-## мёртвая зона, ползание) — по прототипу M5.5 (25.10.2026), ключ прототипа — поле с тем же смыслом.
+## мёртвая зона, ползание, крюки) — по прототипу M5.5 (25.10.2026), ключ прототипа — поле с тем же смыслом.
 class_name AvatarDef
 extends Resource
 
@@ -15,6 +15,18 @@ extends Resource
 @export var stick_speed: float # медленнее — прилипает к поверхности, быстрее — скользит, м/с
 @export var air_accel: float # руление в полёте, м/с²
 @export var bounce: float # отскок от породы в полёте, доля скорости
+@export var hooks: int # крюков одновременно
+@export var hook_speed: float # вылет крюка, м/с
+@export var hook_drag: float # угасание скорости крюка, 1/с
+@export var hook_gravity: float # тяжесть крюка, м/с²
+@export var rope_rest: float # трос при зацепе — доля расстояния до крюка
+@export var rope_stiffness: float # жёсткость троса-пружины, 1/с²
+@export var rope_damping: float # гашение пружины, 1/с
+@export var swing_accel: float # раскачка курсором и A/D, м/с²
+@export var reel_gain: float # трос колесом и W/S, ×
+@export var rope_max_speed: float # предел скорости на тросе, м/с
+@export var hook_drain: float # ед. батареи за выстрел крюка
+@export var hook_assist: float # помощь прицелу: конус, ±°
 @export var drill_damage: int # за удар
 @export var drill_rate: float # ударов в секунду
 @export var drill_hardness: int

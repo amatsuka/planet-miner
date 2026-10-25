@@ -9,7 +9,7 @@
 
 [resource]
 script = ExtResource("6_reoe2")
-id = "fast_lift"
+id = "winch"
 branch = 2
 tier = 2
 cost = Dictionary[ExtResource("1_4ae5h"), int]({

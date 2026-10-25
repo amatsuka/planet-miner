@@ -180,6 +180,6 @@
   нет — длинная подпись кнопки переносится (`autowrap_mode`). Цена в меню — `BuildMenuView.costs`.
 - Касание Godot сам переводит в мышь (`emulate_mouse_from_touch` по умолчанию). Нажатие над интерфейсом до
   `_unhandled_input` ввода аватара не доходит, если панель STOP: `Panel` и `PanelContainer` — STOP по умолчанию,
-  `HBoxContainer`/`VBoxContainer` — PASS. Сценовый набор `test_avatar_cycle.gd` (5 тестов) — ~37 с без окна.
+  `HBoxContainer`/`VBoxContainer` — PASS. Сценовый набор `test_avatar_cycle.gd` (6 тестов) — ~36 с без окна.
 - Шаблоны экспорта 4.7.2 ставит человек из редактора: Editor → Manage Export Templates (стоят с 23.10.2026,
   `~/Library/Application Support/Godot/export_templates/4.7.2.stable`).

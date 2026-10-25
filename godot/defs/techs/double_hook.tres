@@ -6,9 +6,14 @@
 [ext_resource type="Script" path="res://core/defs/modifier.gd" id="4_ldyaj"]
 [ext_resource type="Script" path="res://core/defs/tech_def.gd" id="5_w2fts"]
 
+[sub_resource type="Resource" id="Resource_hooks"]
+script = ExtResource("4_ldyaj")
+stat = "avatar.hooks"
+value = 1.0
+
 [resource]
 script = ExtResource("5_w2fts")
-id = "jetpack"
+id = "double_hook"
 branch = 2
 tier = 2
 cost = Dictionary[ExtResource("1_x5la1"), int]({
@@ -16,3 +21,4 @@ ExtResource("2_5uwse"): 12,
 ExtResource("3_5b1k4"): 10
 })
 time = 50.0
+modifiers = Array[ExtResource("4_ldyaj")]([SubResource("Resource_hooks")])

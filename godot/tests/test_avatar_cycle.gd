@@ -77,6 +77,52 @@ func test_descend_drill_ascend_deposit() -> void:
 	assert_int(a.backpack.reduce(func(s: int, n: int) -> int: return s + n, 0)).is_equal(0)
 
 
+# Готово когда (M5.5): спуск — ползком по стенке ствола вниз — левая кнопка на противоположную стенку у верха,
+# крюк зацепился — колесо к себе, трос короче — рывок вверх из устья, переход сам, крюки убраны.
+func test_fly_out_of_mouth_on_hook() -> void:
+	var state := _session.state
+	var planet := _session.planet
+	var a := state.avatar
+	var transition: WorldTransition = _session.get_node("Transition")
+	var mine: MineView = _session.get_node("Mine")
+	var mouth := planet.lift.position
+	if not await _hold(func() -> Vector3: return mouth + Vector3.FORWARD * 4, func() -> bool: return a.armed, 2):
+		return
+	if not await _hold(func() -> Vector3: return mouth, func() -> bool: return transition.playing, 2):
+		return
+	await _transit(transition, state, 1.5)
+	var left := planet.shaft_left
+	if not await _hold(func() -> Vector3: return mine.to_world(Vector2(left + 0.4, a.pos.y + 5)), func() -> bool: return a.pos.y >= 6, 3, MOUSE_BUTTON_RIGHT):
+		return
+	var wall := left + planet.shaft_width
+	for y in 3: # стенка ствола у верха — порода, за неё цепляется крюк
+		state.mine[state.cell(wall, y)] = Block.ROCK
+		state.hp[state.cell(wall, y)] = planet.level_at(y).hp(Block.ROCK)
+
+	var battery := a.battery
+	var aim := func() -> Vector3: return mine.to_world(Vector2(wall + 0.5, -3)) # луч к курсору — в стенку у верха
+	var hooked := func() -> bool: return a.hooks.any(func(h: GameState.Hook) -> bool: return h.stage == GameState.Hook.Stage.ON)
+	_runner.simulate_mouse_move(_screen(aim.call()))
+	_runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	var t := 0.0
+	while not hooked.call() and t < 1:
+		_runner.simulate_mouse_move(_screen(aim.call()))
+		t += await _frame()
+	assert_bool(hooked.call()).override_failure_message("крюк зацепился").is_true()
+	assert_float(a.battery).override_failure_message("выстрел — 0.5 ед.").is_equal_approx(battery - planet.avatar.hook_drain, 1e-4)
+	assert_bool(a.stuck).override_failure_message("висит, не липнет").is_false()
+	for i in 8:
+		_runner.simulate_mouse_button_pressed(MOUSE_BUTTON_WHEEL_UP)
+	t = 0.0
+	while a.place != Place.SURFACE and t < 3:
+		_runner.simulate_mouse_move(_screen(aim.call()))
+		t += await _frame()
+	_runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	assert_int(a.place).override_failure_message("вылетел из устья на базу").is_equal(Place.SURFACE)
+	await _transit(transition, state, 1.2)
+	assert_array(a.hooks).override_failure_message("крюки убраны").is_empty()
+
+
 # Готово когда (M3): аватар у пустого участка → меню, кнопка → закладка 2 с → списание → таймер → здание
 # на участке. Нажатие кнопки не ведёт аватара — иначе он ушёл бы с участка и закладка сбросилась бы.
 func test_lay_and_build_on_empty_plot() -> void:

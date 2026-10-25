@@ -1,5 +1,5 @@
 ## Точка входа (GDD §16): создаёт состояние и симуляцию, собирает виды обоих миров, аватар, ввод,
-## переход между ними, HUD, меню стройки, плавильни и хаба, дерево технологий и — в отладочной сборке —
+## крюки, переход между ними, HUD, меню стройки, плавильни и хаба, дерево технологий и — в отладочной сборке —
 ## отладочное меню. Каждый кадр: ввод → тики симуляции → переход в мир аватара → виды базы, аватара,
 ## камера, шахта и интерфейс.
 class_name GameSession
@@ -13,6 +13,7 @@ var _debug: DebugMenu # только в редакторе и отладочно
 @onready var _surface: SurfaceView = $Surface
 @onready var _mine: MineView = $Mine
 @onready var _avatar: AvatarView = $Avatar
+@onready var _hooks: HookView = $Hooks
 @onready var _transition: WorldTransition = $Transition
 @onready var _input: AvatarInput = $Input
 @onready var _hud: HudView = $UI/Hud
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_avatar.bind(state, planet, _mine, _transition)
 	_transition.bind(_surface, _mine, _avatar, planet.lift.position)
 	_input.bind($Camera, state, _mine, _avatar)
+	_hooks.bind(state, planet, _mine, _input, simulation.in_mine, _transition)
 	_hud.bind(state, planet)
 	_menu.bind(state, planet, simulation.construction)
 	_smelter.bind(state, planet, simulation.smelting)
@@ -50,13 +52,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# Управление заблокировано на время перехода (GDD §2).
-	simulation.intent = AvatarIntent.new() if _transition.playing else _input.read()
+	var intent := _input.read() # читается и на переходе: ввод замечает смену мира сразу
+	if _transition.playing:
+		intent = AvatarIntent.new()
+	intent.reel += simulation.intent.reel # колесо, которое тики прошлого кадра не успели применить
+	simulation.intent = intent
 	simulation.advance(delta * (_debug.speed if _debug else 1.0))
 	_transition.go(state.avatar.place != GameState.Place.SURFACE)
 	_surface.sync()
 	_avatar.sync()
 	_transition.step(delta)
 	_mine.sync()
+	_hooks.sync()
 	_hud.sync()
 	_menu.sync()
 	_smelter.sync()
