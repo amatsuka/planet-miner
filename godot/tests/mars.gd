@@ -51,8 +51,19 @@ static func run(sim: Simulation, seconds: float, target: Variant = null) -> void
 		sim.advance(Simulation.STEP)
 
 
-## Все участки, открытые с ЦК 1, — ур. 1: 19 ⚡ против 20, K 0.95.
+## Все участки, открытые с ЦК 1, — ур. 1: 19 ⚡ против 17.
 static func first_level_base(state: GameState) -> void:
 	for i in planet.plots.size():
 		if planet.plots[i].unlock == 1:
 			state.plots[i] = 1
+
+
+## База first_level_base и три шахтёра на камне L1: 19 ⚡ против 20, K 0.95 — дефицит для тестов «× K».
+static func short_base(state: GameState) -> void:
+	first_level_base(state)
+	for i in 3:
+		var miner := GameState.Unit.new()
+		miner.def = planet.units.find(planet.units.filter(func(u: UnitDef) -> bool: return u.type == UnitDef.Type.MINER)[0])
+		miner.mk = 1
+		miner.ore = resource("stone")
+		state.units.append(miner)

@@ -2,7 +2,6 @@
 ## списывается цена и таймер идёт сам; отошёл раньше — закладка сброшена, ничего не потрачено.
 ## Параллельных строек — не больше очереди ЦК, уровень здания не выше ЦК, места открываются
 ## с уровнем ЦК. Пока идёт апгрейд, на участке прежний уровень: здание работает и ест на нём.
-## Достроенный лифт прорывает ствол до новой глубины.
 class_name Construction
 extends RefCounted
 
@@ -49,10 +48,7 @@ func tick() -> void:
 		if _state.build[i] > 0:
 			_state.build[i] -= 1
 			if _state.build[i] == 0:
-				var shaft := _state.shaft_depth(_planet)
 				_state.plots[i] += 1
-				if _planet.plots[i] == _planet.lift:
-					_state.dig_shaft(_planet, shaft)
 
 	var plot := _state.laying
 	if plot < 0:

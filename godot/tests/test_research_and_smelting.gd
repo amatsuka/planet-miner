@@ -1,5 +1,5 @@
 # Порт ResearchAndSmeltingTests (Unity): дефы технологий, рецептов, плавильни и лаборатории, правила
-# исследований и плавки, глубина бура, ствол и метрики.
+# исследований и плавки, глубина бура и метрики.
 extends GdUnitTestSuite
 
 const Block := DepthLevelDef.Block
@@ -166,7 +166,7 @@ func test_line_smelts_recipe_and_stops_when_output_full() -> void: # GDD §3: 2 
 
 
 func test_smelting_and_research_slow_down_with_deficit() -> void: # GDD §4: × K остальных
-	Mars.first_level_base(state)
+	Mars.short_base(state)
 	state.lines[0].input = 20
 	state.research = Mars.tech("drill_2")
 
@@ -296,32 +296,11 @@ func test_modifiers_hit_avatar_and_building_power() -> void: # GDD §8: рюкз
 	assert_float(Power.of(state, mars).generation).is_equal_approx(generation + 7 * 0.25, 1e-4)
 
 
-func test_drill_reaches_one_level_below_shaft(lift: int, drill_2: bool, depth: int, test_parameters := [
-		[1, false, 30], [1, true, 60], [2, true, 60], # L3 в данных — с M8
-	]) -> void: # GDD §9: Лифт 1 + Бур II → L2
-	state.plots[Mars.plot("lift")] = lift
+func test_drill_depth_is_bottom_of_levels_the_drill_takes(drill_2: bool, depth: int, test_parameters := [
+		[false, 30], [true, 60], # L3 в данных — с M8
+	]) -> void: # GDD §9: L1 тв. 1, L2 тв. 2 — Бур II
 	state.researched[Mars.tech("drill_2")] = drill_2
 	assert_int(state.drill_depth(mars)).is_equal(depth)
-
-
-func test_lift_upgrade_digs_shaft_deeper() -> void: # GDD §5, §9: Лифт 2 — 60 м, станции каждые 10 м
-	var left := mars.shaft_left
-	var right := left + mars.shaft_width
-	state.mine[state.cell(left - 1, 35)] = Block.EMPTY # пробитая стенка
-	state.piles.append(GameState.Pile.new(Vector2i(left, 45), 0, 3))
-	state.build[Mars.plot("lift")] = 1
-
-	Mars.run(sim, Simulation.STEP)
-	assert_int(state.shaft_depth(mars)).is_equal(60)
-	for y in range(30, 60):
-		for x in range(left, right):
-			assert_array([state.mine[state.cell(x, y)], state.hp[state.cell(x, y)]]) \
-				.override_failure_message("ствол (%d, %d)" % [x, y]).is_equal([Block.EMPTY, 0])
-	for y in [39, 49, 59]:
-		assert_array([state.mine[state.cell(left - 1, y)], state.mine[state.cell(right, y)]]) \
-			.override_failure_message("проём станции %d м" % (y + 1)).is_equal([Block.EMPTY, Block.EMPTY])
-	assert_int(state.mine[state.cell(left - 1, 35)]).override_failure_message("стенку не заливает").is_equal(Block.EMPTY)
-	assert_array(state.piles).override_failure_message("руда из ствола пропала").is_empty()
 
 
 func test_metrics_log_sortie_and_command_center_level() -> void: # GDD §15

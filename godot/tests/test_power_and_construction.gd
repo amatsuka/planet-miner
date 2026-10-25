@@ -15,7 +15,7 @@ func before_test() -> void:
 
 func test_deficit_feeds_turrets_first(generation: float, turrets: float, others: float, turret_k: float, other_k: float,
 		test_parameters := [
-			[19.0, 4.0, 18.0, 0.864, 0.864], # ~5 мин: ЦК1 + 2 ветряка; лифт, плавильня, лаборатория, хаб + 2 дрона | 2 турели
+			[19.0, 4.0, 18.0, 0.864, 0.864], # дефицит при K выше пола турелей: всем поровну
 			[51.0, 12.0, 31.0, 1.0, 1.0], # ~13 мин: +8 — при K = 1 разбивка на турели не влияет
 			[90.0, 24.0, 49.0, 1.0, 1.0], # ~22 мин: +17
 			[20.0, 10.0, 20.0, 0.8, 0.6], # турели на полу 0.8, остальные — остаток
@@ -28,12 +28,12 @@ func test_deficit_feeds_turrets_first(generation: float, turrets: float, others:
 	assert_float(minf(spent, generation)).is_equal_approx(spent, 1e-3) # тратится не больше выработки
 
 
-func test_first_level_base_runs_short() -> void: # все места ЦК 1, ур. 1, без дронов: 19 против 20
+func test_first_level_base_power() -> void: # все места ЦК 1, ур. 1, без дронов: 19 против 17 — лифта нет (M5.6), замер — шаг 4
 	Mars.first_level_base(state)
 	var power := Power.of(state, Mars.planet)
-	assert_array([power.generation, power.consumption]).is_equal([19.0, 20.0])
-	assert_float(power.turret_k).is_equal_approx(0.95, 1e-4)
-	assert_float(power.other_k).is_equal_approx(0.95, 1e-4)
+	assert_array([power.generation, power.consumption]).is_equal([19.0, 17.0])
+	assert_float(power.turret_k).is_equal_approx(1.0, 1e-4)
+	assert_float(power.other_k).is_equal_approx(1.0, 1e-4)
 
 
 func test_laying_charges_after_two_seconds_then_timer_builds() -> void: # GDD §5: Плавильня 1 — 25 Кам, 20 Fe, 15 с

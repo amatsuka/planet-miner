@@ -1,5 +1,6 @@
 ## Сетка шахты из дефов уровней и seed (GDD §9, §16): уровни идут сверху вниз, каждый
-## собран из своих ручных шаблонов чанков; по центру прорезан ствол лифта до его глубины;
+## собран из своих ручных шаблонов чанков; верхний ряд уровня ниже первого — сплошная порода (замок:
+## пещеры соседних уровней не сообщаются); под устьем по центру — пустой приямок;
 ## руды разложены по породе каждого уровня. Сетка — Block, [x + y × mine_width].
 ## Перестановки — RandomNumberGenerator: раскладка по seed с Unity (System.Random) не совпадает.
 class_name MineAssembler
@@ -8,7 +9,7 @@ extends RefCounted
 const Block := DepthLevelDef.Block
 
 
-static func assemble(planet: PlanetDef, seed_: int, shaft_depth: int) -> Array[int]:
+static func assemble(planet: PlanetDef, seed_: int) -> Array[int]:
 	var cw := planet.chunk_width
 	var ch := planet.chunk_height
 	assert(cw > 0 and ch > 0 and planet.mine_width % cw == 0,
@@ -18,7 +19,6 @@ static func assemble(planet: PlanetDef, seed_: int, shaft_depth: int) -> Array[i
 	var height := 0
 	for level in planet.depth_levels:
 		height += level.chunk_rows * ch
-	assert(shaft_depth <= height, "%s: ствол %d м глубже шахты %d м" % [planet.id, shaft_depth, height])
 
 	var mine: Array[int] = []
 	mine.resize(planet.mine_width * height)
@@ -31,33 +31,20 @@ static func assemble(planet: PlanetDef, seed_: int, shaft_depth: int) -> Array[i
 		var deck := _deal(level, slots, rng)
 		for i in slots:
 			_stamp(mine, planet.mine_width, level, deck[i], (i % across) * cw, top + (i / across) * ch, cw, ch)
+		if top > 0: # замок породой (GDD §9): вниз — только буром нужной твёрдости
+			for x in planet.mine_width:
+				mine[x + top * planet.mine_width] = Block.ROCK
 		top += level.chunk_rows * ch
 
-	dig_shaft(mine, planet, 0, shaft_depth, true)
+	for y in planet.pit_depth: # приямок (GDD §9): ниже — порода чанков
+		for x in range(planet.mouth_left, planet.mouth_left + planet.mouth_width):
+			mine[x + y * planet.mine_width] = Block.EMPTY
 
 	top = 0
 	for level in planet.depth_levels:
 		_scatter(mine, planet.mine_width, level, top, level.chunk_rows * ch, rng)
 		top += level.chunk_rows * ch
 	return mine
-
-
-## Ствол (GDD §9) с глубины from до depth: внутри пусто; у станции проём в обеих стенках — ряд
-## над её полом, где стоит аватар, приехавший на клети. Станция 0 — поверхность. Стенки между
-## проёмами при сборке (walls) — порода; при углублении — как есть: пробитая стенка тоже вход
-## в клеть (GDD §5), а залить породой место, где стоит аватар, нельзя.
-static func dig_shaft(mine: Array[int], planet: PlanetDef, from: int, depth: int, walls: bool) -> void:
-	var step := int(planet.lift.building.stat("station_step", 0))
-	var w := planet.mine_width
-	var left := planet.shaft_left - 1
-	var right := left + planet.shaft_width + 1
-	for y in range(from, depth):
-		for x in range(left + 1, right):
-			mine[x + y * w] = Block.EMPTY
-		var door := (y + 1) % step == 0
-		if door or walls:
-			mine[left + y * w] = Block.EMPTY if door else Block.ROCK
-			mine[right + y * w] = Block.EMPTY if door else Block.ROCK
 
 
 # Шаблоны «переставляются» (GDD §9): колода из повторов шаблонов на все места,

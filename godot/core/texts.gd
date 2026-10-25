@@ -33,7 +33,6 @@ static var queue_full := Text.new("Очередь стройки занята", 
 static var no_resources := Text.new("Не хватает ресурсов", "Not enough resources")
 
 static var command_center := Text.new("Командный центр", "Command Center")
-static var lift := Text.new("Шахтный лифт", "Mine Lift")
 static var storage := Text.new("Склад", "Storage")
 static var wind_turbine := Text.new("Ветрогенератор", "Wind Turbine")
 static var smelter := Text.new("Плавильня", "Smelter")
@@ -110,7 +109,6 @@ static var assembling := Text.new("Сборка: {0} {1} {2}%", "Assembling: {0}
 static var slots_full := Text.new("Мест в хабе нет", "Hub is full")
 static var hub_busy := Text.new("Хаб занят сборкой", "Hub is busy")
 static var depth := Text.new("L{0}", "L{0}") # уровень глубины шахтёра
-static var cage := Text.new("Клеть", "Cage") # буфер грузовой клети (GDD §5)
 
 
 ## Модель юнита: «Mk II».
@@ -122,7 +120,6 @@ static func mk_name(mk_: int) -> String:
 static func building_name(id: String) -> Text:
 	match id:
 		"command_center": return command_center
-		"lift": return lift
 		"storage": return storage
 		"wind_turbine": return wind_turbine
 		"smelter": return smelter

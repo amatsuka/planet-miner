@@ -16,17 +16,18 @@ extends Resource
 @export var lay_time: float # закладка стройки у участка, с (GDD §5)
 @export var turret_floor: float # K турелей при дефиците энергии не ниже этого (GDD §4)
 @export var mk_upgrade: float # апгрейд модели юнита — эта доля цены новой, дробное вверх (GDD §6)
-@export var miner_far: float # шахтёр на уровне ниже глубины лифта — производительность × это (GDD §6)
+
+@export_group("Устье шахты (GDD §2, §5)")
+@export var mouth: Vector3 # на базе: через него проходит плоскость разреза, здания у него нет
+@export var mouth_zone: float # ближе к нему по базе — вход в шахту, м
+@export var mouth_width: int # в шахте, блоков по центру: столбцы устья и приямка под ним
+@export var pit_depth: int # приямок под устьем, рядов
 
 @export_group("Шахта, в блоках (GDD §9)")
 @export var mine_width: int
-@export var shaft_width: int # ствол лифта по центру шахты
 @export var chunk_width: int
 @export var chunk_height: int
 
-## Участок лифта: через ось его ствола проходит плоскость разреза (GDD §2).
-var lift: Plot:
-	get: return plot_of("lift")
 var storage: Plot:
 	get: return plot_of("storage")
 var command_center: Plot:
@@ -38,9 +39,9 @@ var lab: Plot:
 var drone_hub: Plot:
 	get: return plot_of("drone_hub")
 
-## Левый столбец ствола лифта в шахте: ствол — shaft_width столбцов по центру.
-var shaft_left: int:
-	get: return (mine_width - shaft_width) / 2
+## Левый столбец устья в шахте: устье — mouth_width столбцов по центру.
+var mouth_left: int:
+	get: return (mine_width - mouth_width) / 2
 
 
 ## Первый участок здания building.

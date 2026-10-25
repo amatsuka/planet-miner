@@ -19,8 +19,8 @@ func _init(state: GameState, planet: PlanetDef, smelting: Smelting) -> void:
 	_state = state
 	_planet = planet
 	_smelting = smelting
-	for p in [planet.drone_hub, planet.lift, planet.storage, planet.smelter]:
-		_spots.append(Vector2(p.position.x, p.position.z))
+	for p in [planet.drone_hub.position, planet.mouth, planet.storage.position, planet.smelter.position]:
+		_spots.append(Vector2(p.x, p.z))
 
 
 func tick() -> void:

@@ -51,7 +51,7 @@
 - Ветка одна — `main`. Вторая — `gh-pages`, только веб-сборка, одним коммитом с `--force`,
   с историей `main` не пересекается: `docs/runbooks/webgl-publish.md`. Тег `unity-last` — последний `main` с Unity.
 - В корне — только документы (`AGENTS.md`, `CLAUDE.md`, `docs/`) и `.claude/`; проект Godot — `godot/`, папки — GDD §16.
-- Дефы — `godot/defs/<id>.tres` и `godot/defs/<вид>/<id>.tres` (`mars.tres`, `buildings/lift.tres`), классы — `core/defs/`.
+- Дефы — `godot/defs/<id>.tres` и `godot/defs/<вид>/<id>.tres` (`mars.tres`, `buildings/storage.tres`), классы — `core/defs/`.
 - Здания — копии узлов `MarsBase.glb` (`SurfaceView.MODELS`, §10): Dome → `command_center`,
   Crater + Excavator + Excavator_Pad → `lift`, Hangar_Main → `storage`, ChemPlant → `smelter`, Outpost → `lab`,
   Hangar_Small → `drone_hub`, Windmill → `wind_turbine`, Dome_Small → `gun_turret`; юниты — из `Drone_1`.

@@ -135,10 +135,10 @@ func test_turns_outer_corners_like_spider_and_does_not_fall_off_edge() -> void: 
 	assert_vector(a.pos).override_failure_message("без ввода висит, не падает").is_equal(pos)
 
 
-func test_drill_takes_level_below_shaft_only_when_hard_enough(drill_2: bool, drilled: bool, test_parameters := [
-		[false, false], [true, true], # GDD §9: Лифт 1 + Бур II → L2
+func test_drill_takes_rock_lock_of_l2_only_when_hard_enough(drill_2: bool, drilled: bool, test_parameters := [
+		[false, false], [true, true], # GDD §9: L2 тв. 2 — Бур II
 	]) -> void:
-	room(["", "", "", "", "", "", "", "", "", "A", "#"]) # пол — ряд 30, первый ряд L2 под дном ствола
+	room(["", "", "", "", "", "", "", "", "", "A", "#"]) # пол — ряд 30, замок L2
 	state.researched[Mars.tech("drill_2")] = drill_2
 	for i in Simulation.RATE:
 		hold(Vector2(0, 10))
@@ -314,7 +314,7 @@ func test_hook_costs_battery_and_does_not_fire_without_charge() -> void: # GDD �
 func test_misses_above_surface_and_hooks_walls_beyond_grid() -> void: # решение 25.10.2026, план M5.5
 	room([])
 	var a := state.avatar
-	var x := Mars.planet.shaft_left + 1
+	var x := Mars.planet.mouth_left + 1
 	place(Vector2(x, 2.5))
 	hook_tick(Vector2(x, -5)) # вверх из устья — в небо
 	for i in Simulation.RATE:

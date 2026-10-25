@@ -3,7 +3,6 @@
 [ext_resource type="Resource" path="res://defs/avatar.tres" id="1_2p1lm"]
 [ext_resource type="Script" path="res://core/defs/building_def.gd" id="2_nwnat"]
 [ext_resource type="Resource" path="res://defs/buildings/command_center.tres" id="3_7xg6g"]
-[ext_resource type="Resource" path="res://defs/buildings/lift.tres" id="4_q6kc5"]
 [ext_resource type="Resource" path="res://defs/buildings/storage.tres" id="5_4lfyx"]
 [ext_resource type="Resource" path="res://defs/buildings/smelter.tres" id="6_x22o2"]
 [ext_resource type="Resource" path="res://defs/buildings/lab.tres" id="7_ledbm"]
@@ -51,13 +50,6 @@
 script = ExtResource("14_yxg5o")
 building = ExtResource("3_7xg6g")
 position = Vector3(-10.5873, 0, 7.6739273)
-unlock = 1
-start = 1
-
-[sub_resource type="Resource" id="Resource_lpjv5"]
-script = ExtResource("14_yxg5o")
-building = ExtResource("4_q6kc5")
-position = Vector3(7.671772, 0, 7.665621)
 unlock = 1
 start = 1
 
@@ -168,9 +160,9 @@ time = 4.0
 script = ExtResource("24_p8ieu")
 id = "mars"
 resources = Array[ExtResource("20_4nt1h")]([ExtResource("21_0fwdo"), ExtResource("16_ih7fx"), ExtResource("18_ggidx"), ExtResource("22_lyo6j"), ExtResource("23_vak2n"), ExtResource("17_joicc"), ExtResource("19_lbe7u")])
-buildings = Array[ExtResource("2_nwnat")]([ExtResource("3_7xg6g"), ExtResource("4_q6kc5"), ExtResource("5_4lfyx"), ExtResource("6_x22o2"), ExtResource("7_ledbm"), ExtResource("8_uriuu"), ExtResource("9_ybvv5"), ExtResource("10_cnejf")])
+buildings = Array[ExtResource("2_nwnat")]([ExtResource("3_7xg6g"), ExtResource("5_4lfyx"), ExtResource("6_x22o2"), ExtResource("7_ledbm"), ExtResource("8_uriuu"), ExtResource("9_ybvv5"), ExtResource("10_cnejf")])
 depth_levels = Array[ExtResource("11_c7mg8")]([ExtResource("12_vk8la"), ExtResource("13_haxy5")])
-plots = Array[ExtResource("14_yxg5o")]([SubResource("Resource_b7m2y"), SubResource("Resource_lpjv5"), SubResource("Resource_i3m54"), SubResource("Resource_rjdo8"), SubResource("Resource_s6cyv"), SubResource("Resource_q8fm3"), SubResource("Resource_bds5h"), SubResource("Resource_dryrv"), SubResource("Resource_atwf6"), SubResource("Resource_7qbcv"), SubResource("Resource_aunyb"), SubResource("Resource_siwrw"), SubResource("Resource_ieews"), SubResource("Resource_2evcq"), SubResource("Resource_mtypt"), SubResource("Resource_f33yt")])
+plots = Array[ExtResource("14_yxg5o")]([SubResource("Resource_b7m2y"), SubResource("Resource_i3m54"), SubResource("Resource_rjdo8"), SubResource("Resource_s6cyv"), SubResource("Resource_q8fm3"), SubResource("Resource_bds5h"), SubResource("Resource_dryrv"), SubResource("Resource_atwf6"), SubResource("Resource_7qbcv"), SubResource("Resource_aunyb"), SubResource("Resource_siwrw"), SubResource("Resource_ieews"), SubResource("Resource_2evcq"), SubResource("Resource_mtypt"), SubResource("Resource_f33yt")])
 recipes = Array[ExtResource("15_ed7d1")]([SubResource("Resource_pw3hd"), SubResource("Resource_omffc")])
 techs = Array[ExtResource("25_2ot3n")]([ExtResource("26_0y8da"), ExtResource("27_ohnyu"), ExtResource("28_ell24"), ExtResource("29_x5t74"), ExtResource("30_pl4wx"), ExtResource("31_pnoqg"), ExtResource("32_di73r"), ExtResource("33_4u8bw"), ExtResource("34_vrdr2"), ExtResource("35_o4tew"), ExtResource("36_we31l"), ExtResource("37_dc6q1"), ExtResource("38_ws2pd"), ExtResource("39_v0t6u"), ExtResource("40_4wi00"), ExtResource("41_nysga"), ExtResource("42_xvvya"), ExtResource("43_e7pqa")])
 tech_gate = 2
@@ -180,8 +172,10 @@ base_margin = 4.0
 lay_time = 2.0
 turret_floor = 0.8
 mk_upgrade = 0.6
-miner_far = 0.5
+mouth = Vector3(7.671772, 0, 7.665621)
+mouth_zone = 2.5
+mouth_width = 2
+pit_depth = 2
 mine_width = 32
-shaft_width = 2
 chunk_width = 16
 chunk_height = 10

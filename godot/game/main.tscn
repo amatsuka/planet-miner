@@ -169,29 +169,6 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Cage" type="Panel" parent="UI/Hud"]
-visible = false
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 0.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -212.0
-offset_right = 324.0
-offset_bottom = -148.0
-mouse_filter = 2
-theme_type_variation = &"FlatPanel"
-
-[node name="Label" type="Label" parent="UI/Hud/Cage"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 32
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Energy" type="Panel" parent="UI/Hud"]
 layout_mode = 1
 anchor_left = 1.0

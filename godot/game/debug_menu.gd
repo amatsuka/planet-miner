@@ -1,6 +1,6 @@
 ## Отладочное меню — в редакторе и отладочной сборке (`OS.is_debug_build()`), кнопка DEBUG слева под
 ## таймером: склад до капы, здание на уровень, довести таймеры, изучить всё, скорость симуляции. Меняет
-## только состояние, дальше — тики правил: уровень здания и ствол лифта доводит Construction. Собирается
+## только состояние, дальше — тики правил: уровень здания доводит Construction. Собирается
 ## кодом; подписи латиницей и мимо Texts — это не строки игрока. Нажатие над меню аватар не ведёт сам:
 ## кнопки и панель — mouse_filter STOP, до `_unhandled_input` ввода оно не доходит.
 class_name DebugMenu
@@ -31,7 +31,7 @@ func bind(state: GameState, planet: PlanetDef) -> void:
 	toggle.size = Vector2(120, 40)
 	add_child(toggle)
 
-	# Над рюкзаком и клетью HUD.
+	# Над рюкзаком HUD.
 	_window = PanelContainer.new()
 	_window.visible = false
 	_window.offset_left = 24
@@ -117,12 +117,10 @@ func _research_all() -> void:
 	_state.research_done = 0
 
 
-# Идущая стройка доводится всегда; новый уровень — если он есть, а у лифта — если ствол влезет в сетку
-# шахты: L3 в данных нет до M8, dig_shaft упал бы за её краем.
+# Идущая стройка доводится всегда; новый уровень — если он есть.
 func _can_raise(i: int) -> bool:
 	if _state.build[i] > 0:
 		return true
 	var p := _planet.plots[i]
 	var next := _state.plots[i] + 1
-	return next <= p.building.levels.size() \
-		and (p != _planet.lift or p.building.stat("depth", next) <= _state.height)
+	return next <= p.building.levels.size()

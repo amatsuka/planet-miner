@@ -1,11 +1,11 @@
 ## Аватар в шахте (GDD §8, §9, §16): липнет к полу, стенам и потолку; ввод вдоль поверхности — ползёт,
 ## в неё — бурит блок, от неё круче угла толчка — отталкивается; наружный угол переползает, как паук.
 ## Быстрее stick_speed не липнет — скользит и отскакивает. Бур сажает батарею, руда — в рюкзак, лишняя —
-## на пол. Вход — в устье, прилипшим к стенке ствола; выход — вылетом из устья на базу. Числа ощущения
+## на пол. Вход — в устье: падает в приямок и прилипает; выход — вылетом из устья на базу. Числа ощущения
 ## и константы — по прототипу M5.5 (`DEVELOPMENT_PLAN.md`). Коллизия — AABB по сетке, без физики движка.
 ## Координаты — как у AvatarState.pos в шахте (y вниз); блок (x, y) — квадрат [x, x+1] × [y, y+1].
 ## За краями сетки по бокам и снизу — непробиваемая стена, к ней липнет; выше поверхности — грунт базы:
-## держит, но не липнет, кроме колонок ствола — там устье.
+## держит, но не липнет, кроме колонок устья — там открыто.
 ## Крюки: держишь кнопку — крюк летит к курсору дугой и цепляется за первый блок на пути (стену за краями
 ## тоже, выше поверхности — промах), аватар висит маятником на тросе-пружине; отпустил — отцепился, скорость
 ## сохраняется, к первой поверхности прилипает на любой скорости.
@@ -62,19 +62,20 @@ func _init(state: GameState, planet: PlanetDef) -> void:
 	_def = planet.avatar
 
 
-## Аватар входит в шахту в устье (GDD §2, §8): прилип к левой стенке ствола у поверхности, без ввода стоит.
+## Аватар входит в шахту в устье (GDD §2, §8): падает в приямок по центру устья и прилипает к первой
+## поверхности, без ввода стоит.
 static func enter(state: GameState, planet: PlanetDef) -> void:
 	var a := state.avatar
 	a.place = GameState.Place.MINE
-	a.pos = Vector2(planet.shaft_left, 0)
+	a.pos = Vector2(planet.mouth_left + (planet.mouth_width - planet.avatar.size.x) / 2, 0)
 	a.vel = Vector2.ZERO
-	a.stuck = true
-	a.face = Vector2i(1, 0)
+	a.stuck = false
+	a.face = Vector2i.ZERO
 	a.crawl = Vector2.ZERO
 	a.carry = Vector2.ZERO
 	a.no_stick = 0
 	a.hooks.clear()
-	a.grab = false
+	a.grab = true
 
 
 func tick(intent: AvatarIntent) -> void:
@@ -110,11 +111,11 @@ func tick(intent: AvatarIntent) -> void:
 
 	_pick_up()
 
-	# Вылетел из устья — на базе у оси лифта (GDD §2).
+	# Вылетел из устья — на базе у устья (GDD §2).
 	if a.pos.y + _def.size.y / 2 < 0:
 		a.place = GameState.Place.SURFACE
 		a.armed = false
-		a.pos = Vector2(_planet.lift.position.x, _planet.lift.position.z)
+		a.pos = Vector2(_planet.mouth.x, _planet.mouth.z)
 		a.vel = Vector2.ZERO
 		a.stuck = false
 		a.face = Vector2i.ZERO
@@ -516,7 +517,7 @@ func _hits(ticks: int) -> int:
 	return int(ticks * _state.modified(_planet, "avatar", "drill_rate", _def.drill_rate) / Simulation.RATE)
 
 
-# Глубже уровня под дном ствола не бурится по всей ширине шахты (GDD §9); бур слабее породы уровня — тоже.
+# Глубже того, что берёт бур, не бурится по всей ширине шахты (GDD §9); бур слабее породы уровня — тоже.
 func _drillable(c: Vector2i) -> bool:
 	return _in_mine(c) and _state.mine[_state.cell(c.x, c.y)] != Block.EMPTY and c.y < _state.drill_depth(_planet) \
 		and _planet.level_at(c.y).hardness <= _state.drill_hardness(_planet)
@@ -576,10 +577,10 @@ func _in_mine(c: Vector2i) -> bool:
 	return c.x >= 0 and c.y >= 0 and c.x < _state.width and c.y < _state.height
 
 
-# Выше поверхности — грунт базы, кроме колонок ствола: устье открыто вверх.
+# Выше поверхности — грунт базы, кроме колонок устья: оно открыто вверх.
 func _solid(c: Vector2i) -> bool:
 	if c.y < 0:
-		return c.x < _planet.shaft_left or c.x >= _planet.shaft_left + _planet.shaft_width
+		return c.x < _planet.mouth_left or c.x >= _planet.mouth_left + _planet.mouth_width
 	return not _in_mine(c) or _state.mine[_state.cell(c.x, c.y)] != Block.EMPTY
 
 

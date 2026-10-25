@@ -1,4 +1,4 @@
-# Порт HelpersTests (Unity): помощники M5 (GDD §5, §6) — хаб, грузовая клеть, грузовые дроны, шахтёры.
+# Порт HelpersTests (Unity): помощники M5 (GDD §6) — хаб, грузовые дроны, шахтёры.
 extends GdUnitTestSuite
 
 const Block := DepthLevelDef.Block
@@ -101,18 +101,6 @@ func test_miner_takes_level_by_hardness_and_ore_of_that_level() -> void: # GDD �
 	assert_bool(sim.hub.assign(0, 1, copper)).is_true()
 
 
-func test_cage_lifts_rate_times_k_fullest_first() -> void: # GDD §4, §5: 40 ед./мин × K остальных
-	Mars.first_level_base(state) # 19 против 20: K 0.95
-	var iron := Mars.resource("iron_ore")
-	var stone := Mars.resource("stone")
-	state.cage[iron] = 50
-	state.cage[stone] = 10
-	Mars.run(sim, 30.5)
-	assert_array([state.crates[iron], state.crates[stone]]).override_failure_message("30.5 с × 40 / 60 × 0.95 = 19.3") \
-		.is_equal([19, 0])
-	assert_int(state.cage[iron]).is_equal(31)
-
-
 func test_free_cargo_drones_take_biggest_waiting_load_minus_claimed() -> void: # GDD §6
 	state.plots[Mars.plot("drone_hub")] = 1
 	state.plots[Mars.plot("smelter")] = 1
@@ -155,17 +143,18 @@ func test_cargo_drones_run_crates_smelter_and_storage_then_wait_at_hub() -> void
 		.override_failure_message("ждут в хабе").is_true()
 
 
-# Шахта L1 сплошь порода, кроме ствола; блоки ниже — относительно левой стенки ствола.
-func solid_mine() -> void:
-	var left := mars.shaft_left
+# Шахта сплошь порода, кроме приямка и тоннеля аватара под ним шириной в устье до глубины depth;
+# блоки ниже — относительно левого столбца устья.
+func solid_mine(depth := 30) -> void:
+	var left := mars.mouth_left
 	for x in state.width:
 		for y in state.height:
-			if x < left or x >= left + mars.shaft_width or y >= state.shaft_depth(mars):
-				state.mine[state.cell(x, y)] = Block.ROCK
+			var rock := x < left or x >= left + mars.mouth_width or y >= maxi(depth, mars.pit_depth)
+			state.mine[state.cell(x, y)] = Block.ROCK if rock else Block.EMPTY
 
 
 func cell(dx: int, y: int) -> Vector2i:
-	return Vector2i(mars.shaft_left + dx, y)
+	return Vector2i(mars.mouth_left + dx, y)
 
 
 func block(c: Vector2i) -> int:
@@ -176,37 +165,65 @@ func put(c: Vector2i, b: int) -> void:
 	state.mine[state.cell(c.x, c.y)] = b
 
 
-func test_miner_breaks_nearest_ore_connected_to_shaft_every_thirty_seconds() -> void: # GDD §6: Mk I — 3 ед. за 30 с
+func test_miner_breaks_nearest_ore_connected_to_mouth_every_thirty_seconds() -> void: # GDD §6: Mk I — 3 ед. за 30 с
 	solid_mine()
-	var wall := cell(-1, 20)
-	var behind := cell(-2, 20)
-	var tunnel_end := cell(-5, 5)
+	var wall := cell(-1, 4)
+	var behind := cell(-2, 4)
+	var tunnel_end := cell(-5, 15)
 	var closed := cell(-8, 12)
 	for dx in range(-1, -5, -1):
-		put(cell(dx, 5), Block.EMPTY) # тоннель аватара
+		put(cell(dx, 15), Block.EMPTY) # боковой тоннель аватара
 	for c in [wall, behind, tunnel_end, closed]:
 		put(c, Block.IRON)
 	var iron := Mars.resource("iron_ore")
 	var unit := add(miner, 1, "iron_ore")
 
 	Mars.run(sim, 1) # без блока ищет раз в секунду
-	assert_vector(unit.cell).override_failure_message("стенка ствола ближе конца тоннеля").is_equal(wall)
+	assert_vector(unit.cell).override_failure_message("по пустоте от устья стенка ближе конца тоннеля").is_equal(wall)
 	Mars.run(sim, 29.9)
 	assert_int(block(wall)).is_equal(Block.IRON)
 	Mars.run(sim, 0.2)
-	assert_array([block(wall), state.cage[iron]]).override_failure_message("руда сразу в клеть").is_equal([Block.EMPTY, 3])
+	assert_array([block(wall), piled(iron)]).override_failure_message("руда — кучей на пол").is_equal([Block.EMPTY, 3])
 	assert_vector(unit.cell).override_failure_message("вскрытая за ней руда — ближе тоннеля").is_equal(behind)
 
 	Mars.run(sim, 70)
-	assert_array([block(tunnel_end), block(closed)]).override_failure_message("руда без связи со стволом не тронута") \
+	assert_array([block(tunnel_end), block(closed)]).override_failure_message("руда без связи с устьем не тронута") \
 		.is_equal([Block.EMPTY, Block.IRON])
-	assert_array([unit.cell, state.cage[iron] + state.crates[iron]]).is_equal([NONE, 9])
+	assert_array([unit.cell, piled(iron)]).override_failure_message("шахтёр не стоит").is_equal([NONE, 9])
+
+
+func piled(r: int) -> int:
+	var n := 0
+	for p in state.piles:
+		if p.resource == r:
+			n += p.amount
+	return n
+
+
+func test_miner_ore_falls_to_floor_and_avatar_picks_it_up() -> void: # GDD §6, §8
+	solid_mine()
+	var ore := cell(-1, 3)
+	var floor_ := cell(-1, 4)
+	put(ore, Block.IRON)
+	put(floor_, Block.EMPTY) # под блоком пусто — руда падает до пола
+	var iron := Mars.resource("iron_ore")
+	add(miner, 1, "iron_ore")
+	Mars.run(sim, 31.1)
+	assert_int(state.piles.size()).is_equal(1)
+	assert_array([state.piles[0].cell, state.piles[0].amount]).override_failure_message("лежит на полу под блоком") \
+		.is_equal([floor_, 3])
+
+	state.avatar.place = GameState.Place.MINE
+	state.avatar.pos = Vector2(floor_) + Vector2(0.1, 0.1)
+	Mars.run(sim, Simulation.STEP)
+	assert_array([state.avatar.backpack[iron], state.piles.size()]).override_failure_message("аватар подобрал касанием") \
+		.is_equal([3, 0])
 
 
 func test_two_miners_take_different_blocks() -> void:
 	solid_mine()
 	var a := cell(-1, 20)
-	var b := cell(mars.shaft_width, 25)
+	var b := cell(mars.mouth_width, 25)
 	for c in [a, b]:
 		put(c, Block.IRON)
 	add(miner, 1, "iron_ore")
@@ -215,65 +232,29 @@ func test_two_miners_take_different_blocks() -> void:
 	assert_array(state.units.map(func(u: GameState.Unit) -> Vector2i: return u.cell)).contains_exactly_in_any_order([a, b])
 
 
-func test_miner_stands_while_cage_buffer_is_full() -> void: # GDD §6: места нет — шахтёр стоит
-	solid_mine()
-	var ore := cell(-1, 20)
-	put(ore, Block.IRON)
-	add(miner, 1, "iron_ore")
-	state.crates[Mars.resource("stone")] = 78 # свободно 2 из 80 — блоку нужно 3
-	Mars.run(sim, 32)
-	assert_int(block(ore)).is_equal(Block.IRON)
-	state.crates[Mars.resource("stone")] = 0
-	Mars.run(sim, Simulation.STEP)
-	assert_int(block(ore)).is_equal(Block.EMPTY)
-
-
-func test_miner_below_lift_depth_works_at_half_rate() -> void: # GDD §6: Mk II медь 3 ед. / 10 в мин = 18 с, ниже лифта ×0.5
+func test_miner_on_l2_through_avatar_tunnel_works_at_full_rate() -> void: # GDD §6: Mk II медь 3 ед. / 10 в мин = 18 с
 	solid_mine()
 	state.researched[Mars.tech("drill_2")] = true # L2 бурится
 	for c in [cell(-1, 29), cell(-1, 30)]:
-		put(c, Block.EMPTY) # тоннель аватара в L2
+		put(c, Block.EMPTY) # тоннель аватара через замок L2
 	var copper := cell(-1, 31)
 	put(copper, Block.COPPER)
 	var unit := add(miner, 2, "copper_ore")
 	unit.level = 1
 	Mars.run(sim, 1)
 	assert_vector(unit.cell).is_equal(copper)
-	Mars.run(sim, 35.9)
+	Mars.run(sim, 17.9)
 	assert_int(block(copper)).is_equal(Block.COPPER)
 	Mars.run(sim, 0.2)
 	assert_int(block(copper)).is_equal(Block.EMPTY)
 
 
-func test_first_energy_point_with_two_miners_is_gdd() -> void: # GDD §4, ~5 мин: ЦК1, 2 ветряка; лифт, плавильня, лаборатория, хаб + 2 дрона, 2 турели
+# Лифта нет (M5.6): давление ~5 мин без него возвращает замер шага 4 стадии.
+func test_first_energy_point_with_two_miners_is_gdd() -> void: # GDD §4, ~5 мин: ЦК1, 2 ветряка; плавильня, лаборатория, хаб + 2 дрона, 2 турели
 	Mars.first_level_base(state)
 	add(miner)
 	add(miner)
 	add(cargo) # грузовой над базой энергию не ест
 	var power := Power.of(state, mars)
-	assert_array([power.generation, power.consumption]).is_equal([19.0, 22.0])
-	assert_float(power.other_k).is_equal_approx(0.864, 1e-3)
-
-
-# Замер для итога стадии: сколько добирают два шахтёра Mk I на L1 без тоннелей аватара — только
-# руду в стенках ствола и связанную с ней, за партию 30 мин при пустой клети.
-func test_miners_haul_from_shaft_alone(seed_: int, test_parameters := [[1], [7], [42]]) -> void:
-	state = GameState.new(mars, seed_)
-	var miners := Miners.new(state, mars)
-	add(miner, 1, "stone")
-	add(miner, 1, "iron_ore")
-	var haul: Array[int] = []
-	haul.resize(mars.resources.size())
-	haul.fill(0)
-	var last := 0
-	for t in 30 * 60 * Simulation.RATE:
-		state.tick += 1
-		miners.tick()
-		for r in haul.size():
-			if state.cage[r] > 0:
-				last = state.tick
-			haul[r] += state.cage[r]
-			state.cage[r] = 0
-	print("[замер G2] seed %d: Кам %d, Fe %d, последний блок на %d с"
-		% [seed_, haul[Mars.resource("stone")], haul[Mars.resource("iron_ore")], last / Simulation.RATE])
-	assert_int(haul.reduce(func(s: int, n: int) -> int: return s + n, 0)).is_greater(0)
+	assert_array([power.generation, power.consumption]).is_equal([19.0, 19.0])
+	assert_float(power.other_k).is_equal_approx(1.0, 1e-3)

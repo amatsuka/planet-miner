@@ -1,16 +1,16 @@
 ## 3D-база (GDD §5, §16): на застроенном участке — модель его здания, появляется по готовности;
-## на пустом — плита по площадке, запертая темнее; над стройкой — полоса прогресса. Над базой летают
-## грузовые дроны (с грузом — с ящиком), у устья лифта стоят ящики поднятого клетью (GDD §5, §6).
-## В 2D база становится полосой над шахтой: здания съезжают в слоты, дроны — по сдвигу между слотами
-## соседних зданий, ящики стоят у лифта (он не сдвигается); за полосой — ряды гор.
+## на пустом — плита по площадке, запертая темнее; над стройкой — полоса прогресса. Устье — кратер
+## с экскаватором, всегда на месте; у него стоят ящики поднятого из шахты. Над базой летают грузовые
+## дроны (с грузом — с ящиком) (GDD §5, §6). В 2D база становится полосой над шахтой: здания съезжают
+## в слоты, дроны — по сдвигу между слотами соседних зданий, устье и ящики не сдвигаются; за полосой — ряды гор.
 class_name SurfaceView
 extends Node3D
 
-## Здания и юниты — копии узлов MarsBase.glb (PROJECT_FACTS §8): корень здания — центр bounds на земле,
+## Здания, устье и юниты — копии узлов MarsBase.glb (PROJECT_FACTS §8): корень здания — центр bounds на земле,
 ## юнита — центр меша корпуса; без поворота. У грузового дрона ящик — Body/Crate, у шахтёра ящика нет.
 const MODELS := {
 	"command_center": ["Dome"],
-	"lift": ["Crater", "Excavator", "Excavator_Pad"],
+	"mouth": ["Crater", "Excavator", "Excavator_Pad"],
 	"storage": ["Hangar_Main"],
 	"smelter": ["ChemPlant"],
 	"lab": ["Outpost"],
@@ -27,10 +27,10 @@ const CRATE_SCALE := 0.55 # ящик дрона из glb — в размер д�
 @export var bar_lift := 1.0 # её зазор над верхом стройки, м
 @export var drone_height := 5.0 # полёт грузовых дронов над землёй, м
 @export var crate_size := 5 # единиц груза в ящике у устья
-@export var crate_offset := Vector3(3, 0, 5) # угол штабеля от оси лифта, м
+@export var crate_offset := Vector3(3, 0, 5) # угол штабеля от устья, м
 @export var crate_row := 4 # ящиков в ряду штабеля
 
-## Полуширина полосы от оси ствола с зазором на краях, м: по ней база вписывается в кадр 2D.
+## Полуширина полосы от устья с зазором на краях, м: по ней база вписывается в кадр 2D.
 var reach: float
 ## Верх самого высокого здания над землёй, м в масштабе базы: по нему — вписывание по высоте.
 var height: float
@@ -39,7 +39,7 @@ var _state: GameState
 var _planet: PlanetDef
 var _models := {} # id здания или юнита → образец модели вне дерева
 var _bounds := {} # id здания → габарит модели в осях её корня
-var _sites: Array[Site] = []
+var _sites: Array[Site] = [] # по участкам, последнее — устье
 var _open_plate: ArrayMesh
 var _locked_plate: ArrayMesh
 var _bar_back: ArrayMesh
@@ -71,6 +71,12 @@ func bind(state: GameState, planet: PlanetDef, glb: Node, view: Camera3D) -> voi
 		_models[def.id] = _unit(glb, def.type == UnitDef.Type.CARGO)
 	for p in planet.plots:
 		_sites.append(Site.new())
+	var mouth := Site.new()
+	mouth.building = model("mouth")
+	add_child(mouth.building)
+	mouth.building.position = planet.mouth
+	mouth.bounds = _bounds["mouth"]
+	_sites.append(mouth)
 	var cube := [PaletteMesh.part(PaletteMesh.cube)]
 	_open_plate = PaletteMesh.build(cube, 7, 7) # серый камень
 	_locked_plate = PaletteMesh.build(cube, 5, 7) # тёмный: место откроет ЦК
@@ -80,7 +86,7 @@ func bind(state: GameState, planet: PlanetDef, glb: Node, view: Camera3D) -> voi
 		Basis.from_scale(bar_size * Vector3(1, 1.2, 1.2)), Vector3.RIGHT * bar_size.x / 2))], 1, 6)
 	_bar_yaw = view.rotation.y # полоса прогресса — вдоль экрана базы
 	sync()
-	_mountains(planet.lift.position)
+	_mountains(planet.mouth)
 
 
 ## Свежая модель здания или юнита по id: точка входа и виды ставят её сами.
@@ -93,7 +99,7 @@ func _exit_tree() -> void:
 		sample.free() # образцы вне дерева сами не уходят
 
 
-## Модели зданий на участках.
+## Модели зданий на участках и устья.
 func buildings() -> Array[Node3D]:
 	var all: Array[Node3D] = []
 	for site in _sites:
@@ -106,7 +112,7 @@ func buildings() -> Array[Node3D]:
 func sync() -> void:
 	var built := false
 	var cc := _state.level(_planet, _planet.command_center)
-	for i in _sites.size():
+	for i in _planet.plots.size():
 		var plot := _planet.plots[i]
 		var site := _sites[i]
 		if _state.plots[i] > 0 and site.building == null:
@@ -133,7 +139,7 @@ func to_strip(t: float) -> void:
 	for i in _sites.size():
 		var building := _sites[i].building
 		if building: # корень уменьшается в 2D (WorldTransition)
-			building.position.x = _planet.plots[i].position.x + _sites[i].shift * t
+			building.position.x = _x(i) + _sites[i].shift * t
 	_strip = t
 	_sync_drones()
 
@@ -226,7 +232,7 @@ func _progress(i: int, site: Site) -> void:
 
 
 # Слоты полосы (GDD §2): проекция центра здания на ось разреза, порядок сохраняется,
-# перекрытия разводятся зазором. Лифт стоит на оси ствола, остальные раздвигаются от него.
+# перекрытия разводятся зазором. Устье стоит на оси разреза, здания раздвигаются от него.
 func _slot() -> void:
 	var order: Array[int] = []
 	var slot: Array[float] = []
@@ -235,7 +241,7 @@ func _slot() -> void:
 			order.append(i)
 		slot.append(_center(i) if _sites[i].building else 0.0)
 	order.sort_custom(func(a: int, b: int) -> bool: return _center(a) < _center(b))
-	var anchor := _planet.plots.find(_planet.lift)
+	var anchor := _sites.size() - 1
 	var a := order.find(anchor)
 	for k in range(a + 1, order.size()):
 		var i := order[k]
@@ -250,21 +256,26 @@ func _slot() -> void:
 	height = 0.0
 	for i in order:
 		_sites[i].shift = slot[i] - _center(i)
-		_knots.append(Vector2(_planet.plots[i].position.x, _sites[i].shift))
+		_knots.append(Vector2(_x(i), _sites[i].shift))
 		reach = maxf(reach, absf(slot[i] - slot[anchor]) + _half(i))
 		height = maxf(height, _sites[i].bounds.end.y)
 	reach += slot_gap
 
 
 func _center(i: int) -> float:
-	return _planet.plots[i].position.x + _sites[i].bounds.get_center().x
+	return _x(i) + _sites[i].bounds.get_center().x
+
+
+# Корень на базе по x: участка или устья.
+func _x(i: int) -> float:
+	return _planet.plots[i].position.x if i < _planet.plots.size() else _planet.mouth.x
 
 
 func _half(i: int) -> float:
 	return _sites[i].bounds.size.x / 2
 
 
-# Ящики у устья (GDD §5): штабель по crate_row в ряд, ящик на каждые crate_size единиц, меш — при смене числа.
+# Ящики у устья (GDD §6): штабель по crate_row в ряд, ящик на каждые crate_size единиц, меш — при смене числа.
 func _sync_crates() -> void:
 	var units := 0
 	for n in _state.crates:
@@ -280,7 +291,7 @@ func _sync_crates() -> void:
 	var mesh := PaletteMesh.build(boxes, 1, 6) # цвет заливки полосы стройки
 	if _crates == null:
 		_crates = PaletteMesh.spawn(self, mesh, "Crates")
-		_crates.position = _planet.lift.position + crate_offset
+		_crates.position = _planet.mouth + crate_offset
 	else:
 		_crates.mesh = mesh
 

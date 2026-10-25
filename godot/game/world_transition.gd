@@ -93,8 +93,8 @@ func _apply(time: float) -> void:
 
 	RenderingServer.global_shader_parameter_set("df_depth_squash", squash * turn)
 	hills.scale = _hills_scale * Vector3(1, 1 - squash * turn, 1) # ось высоты холмов в glb — y
-	# База уменьшается к устью, пока полоса не влезет в кадр 2D по ширине и по высоте: лифт остаётся
-	# над стволом, линия земли на месте, шахта — в своём масштабе. Здание достроено — вписывается заново.
+	# База уменьшается к устью, пока полоса не влезет в кадр 2D по ширине и по высоте: устье остаётся
+	# над приямком, линия земли на месте, шахта — в своём масштабе. Здание достроено — вписывается заново.
 	var aspect := view.get_viewport().get_visible_rect().size.aspect()
 	var fit := minf(1, minf(size * aspect / _surface.reach, skyline / _surface.height))
 	var scale := lerpf(1, fit, turn)

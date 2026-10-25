@@ -31,9 +31,7 @@ var assembly := -1 # хаб собирает: индекс в PlanetDef.units; �
 var assembly_mk: int # какую модель
 var assembly_unit := -1 # апгрейд: индекс в units; −1 — новый юнит
 var assembly_done: float # собрано секунд при K = 1
-var cage: Array[int] # буфер грузовой клети внизу по PlanetDef.resources, общий объём — lift.buffer (GDD §5)
-var crates: Array[int] # поднятое клетью ждёт у устья ящиками
-var lifted: float # клеть подняла долю единицы сверх целых
+var crates: Array[int] # поднятое из шахты ждёт у устья ящиками, по PlanetDef.resources (GDD §6)
 # Метрики плейтеста (GDD §15).
 var mine_ticks: int # аватар не на базе
 var deficit_ticks: int # выработка меньше потребления
@@ -52,12 +50,11 @@ func _init(planet: PlanetDef, seed_: int) -> void:
 	build = _zeros(planet.plots.size())
 	for r in planet.resources:
 		storage.append(r.start)
-	avatar.pos = Vector2(planet.lift.position.x, planet.lift.position.z) # на базе у устья, как после подъёма (GDD §2)
+	avatar.pos = Vector2(planet.mouth.x, planet.mouth.z) # на базе у устья, как после подъёма (GDD §2)
 	avatar.battery = planet.avatar.battery
 	avatar.backpack = _zeros(n)
 	for t in planet.techs:
 		researched.append(false)
-	cage = _zeros(n)
 	crates = _zeros(n)
 	var smelter := planet.smelter.building
 	for i in int(smelter.stat("lines", smelter.levels.size())): # рецепт по умолчанию: линия 1 — первый, 2 — второй
@@ -66,7 +63,7 @@ func _init(planet: PlanetDef, seed_: int) -> void:
 		lines.append(line)
 
 	width = planet.mine_width
-	mine = MineAssembler.assemble(planet, seed_, shaft_depth(planet))
+	mine = MineAssembler.assemble(planet, seed_)
 	hp = _zeros(mine.size())
 	for y in height:
 		var level := planet.level_at(y)
@@ -79,20 +76,14 @@ func cell(x: int, y: int) -> int:
 	return x + y * width
 
 
-## Глубина ствола — глубина лифта на его уровне (GDD §5, §9).
-func shaft_depth(planet: PlanetDef) -> int:
-	return int(planet.lift.building.stat("depth", level(planet, planet.lift)))
-
-
-## До какой глубины бурится (GDD §5, §9): ствол и ровно один уровень под его дном, если бур берёт его породу.
+## До какой глубины бурится (GDD §9): низ последнего подряд сверху уровня, породу которого берёт бур.
 func drill_depth(planet: PlanetDef) -> int:
-	var shaft := shaft_depth(planet)
 	var bottom := 0
 	for l in planet.depth_levels:
+		if l.hardness > drill_hardness(planet):
+			break
 		bottom += l.chunk_rows * planet.chunk_height
-		if bottom > shaft:
-			return bottom if l.hardness <= drill_hardness(planet) else shaft
-	return shaft
+	return bottom
 
 
 func drill_hardness(planet: PlanetDef) -> float:
@@ -109,14 +100,6 @@ func backpack_free(planet: PlanetDef) -> int:
 	var free_ := backpack(planet)
 	for n in avatar.backpack:
 		free_ -= n
-	return free_
-
-
-## Сколько ещё примет грузовая клеть: внизу и ящики у устья — один буфер (GDD §5).
-func cage_free(planet: PlanetDef) -> int:
-	var free_ := int(planet.lift.building.stat("buffer", level(planet, planet.lift)))
-	for r in cage.size():
-		free_ -= cage[r] + crates[r]
 	return free_
 
 
@@ -143,22 +126,6 @@ func modified(planet: PlanetDef, def: String, stat: String, value: float) -> flo
 	return value * mul
 
 
-## Лифт поднялся на уровень — ствол прорывается с глубины from до новой (GDD §5, §9). Руда,
-## лежавшая в стволе, пропадает: из ствола её не поднять.
-func dig_shaft(planet: PlanetDef, from: int) -> void:
-	var depth := shaft_depth(planet)
-	var left := planet.shaft_left
-	MineAssembler.dig_shaft(mine, planet, from, depth, false)
-	for y in range(from, depth):
-		for x in width:
-			if mine[cell(x, y)] == Block.EMPTY:
-				hp[cell(x, y)] = 0
-	for i in range(piles.size() - 1, -1, -1):
-		var p := piles[i]
-		if p.cell.y < depth and p.cell.x >= left and p.cell.x < left + planet.shaft_width:
-			piles.remove_at(i)
-
-
 func affordable(planet: PlanetDef, cost: Dictionary[ResourceDef, int]) -> bool:
 	for r in cost:
 		if storage[planet.resources.find(r)] < cost[r]:
@@ -183,7 +150,7 @@ static func _zeros(n: int) -> Array[int]:
 
 
 ## Аватар (GDD §8). Позиция — в координатах мира, где он сейчас: на базе — центр на земле (x, z);
-## в шахте и клети — левый верхний угол коллизии: x вправо от левого края, y — глубина вниз
+## в шахте — левый верхний угол коллизии: x вправо от левого края, y — глубина вниз
 ## от поверхности, м.
 class AvatarState:
 	var place: Place
@@ -218,7 +185,7 @@ class Hook:
 	var cell: Vector2i # блок, за который зацепился
 
 
-## Руда на полу шахты: лежит в клетке, пока аватар её не подберёт (GDD §8).
+## Руда на полу шахты: лежит в клетке, пока её не подберут (GDD §6, §8).
 class Pile:
 	var cell: Vector2i
 	var resource: int # индекс в PlanetDef.resources

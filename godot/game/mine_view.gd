@@ -1,8 +1,8 @@
 ## Разрез шахты (GDD §2, §9, §16): блоки — кубы-заглушки в палитре базы, по мешу на ячейку палитры,
 ## уровня в плоскости разреза; лежащая руда — кубик цвета своей руды. Сетка разошлась с показанной —
-## меши пересобираются. Ствол стоит на оси участка лифта, плоскость разреза проходит через неё;
-## клеть едет по состоянию, ниже того, что можно бурить, — темнота (GDD §9). Шахтёр стоит в пустой
-## клетке рядом со своим блоком, бурить нечего — висит в стволе у верха своего уровня (GDD §6).
+## меши пересобираются. Устье — по центру шахты, плоскость разреза проходит через него; ниже того,
+## что можно бурить, — темнота (GDD §9). Шахтёр стоит в пустой клетке рядом со своим блоком, бурить
+## нечего — висит у устья (GDD §6).
 class_name MineView
 extends Node3D
 
@@ -11,7 +11,7 @@ const WIDE := 100.0 # крышка, задник и темнота шире ка
 const PILE_SIZE := 0.4
 const MINER_SIZE := 0.5 # дрон с винтами ≈2.1 м → в блок
 const MINER_TILT := 60.0 # сбоку дрон — полоска: верхом к камере, °
-const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)] # x — к стволу; −1 — ряд выше
+const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)] # x — к устью; −1 — ряд выше
 
 # Ячейка палитры по уровню и Block: порода L1 — тёмный камень холмов, L2 — базальт, сланцево-серый;
 # глыба — серая, железо — ржавое, медь — медно-терракотовая.
@@ -36,13 +36,12 @@ func bind(state: GameState, planet: PlanetDef, surface: SurfaceView) -> void:
 	_planet = planet
 	_surface = surface
 	var width := state.width
-	var lift := planet.lift.position
-	position = Vector3(lift.x - width / 2.0, 0, lift.z)
+	position = Vector3(planet.mouth.x - width / 2.0, 0, planet.mouth.z)
 	_build()
 
 	var wall := PaletteMesh.part(PaletteMesh.quad,
 		Transform3D(Basis.from_scale(Vector3(WIDE, state.height, 1)), Vector3(width / 2.0, -state.height / 2.0, 0)))
-	# Задник за разрезом: в стволе и пещерах видна тёмная порода, а не небо.
+	# Задник за разрезом: в приямке и пещерах видна тёмная порода, а не небо.
 	PaletteMesh.spawn(self, PaletteMesh.build([wall], 7, 6), "Backdrop").position = Vector3(0, 0, -0.6)
 	# Крышка грунта перед разрезом: закрывает шахту, пока база в 3D; на раскрытии уходит вниз.
 	_lid = PaletteMesh.spawn(self, PaletteMesh.build([wall], 0, 7), "Lid")
@@ -72,7 +71,7 @@ func open(t: float, depth: float) -> void:
 func sync() -> void:
 	if _changed():
 		_build()
-	_dark.position = Vector3(0, -_state.drill_depth(_planet), 0.7) # Бур II и лифт её сдвигают
+	_dark.position = Vector3(0, -_state.drill_depth(_planet), 0.7) # Бур II её сдвигает
 	_sync_miners()
 
 
@@ -93,22 +92,19 @@ func _sync_miners() -> void:
 		n += 1
 
 
-# Пустая клетка у блока: сначала со стороны ствола, потом сверху, снизу, с другой стороны.
+# Пустая клетка у блока: сначала со стороны устья, потом сверху, снизу, с другой стороны.
 func _spot(unit: GameState.Unit) -> Vector2:
-	var shaft := _planet.shaft_left + _planet.shaft_width / 2.0
+	var mouth := _planet.mouth_left + _planet.mouth_width / 2.0
 	var c := unit.cell
 	if c.x >= 0:
-		var toward := 1 if c.x < shaft else -1
+		var toward := 1 if c.x < mouth else -1
 		for side in AROUND:
 			var e := c + Vector2i(side.x * toward, side.y)
 			if e.x >= 0 and e.y >= 0 and e.x < _state.width and e.y < _state.height \
 					and _state.mine[_state.cell(e.x, e.y)] == Block.EMPTY:
 				return Vector2(e) + Vector2.ONE * 0.5
 		return Vector2(c) + Vector2.ONE * 0.5
-	var top := 0
-	for i in unit.level:
-		top += _planet.depth_levels[i].chunk_rows * _planet.chunk_height
-	return Vector2(shaft, mini(top, _state.shaft_depth(_planet) - 1) + 0.5)
+	return Vector2(mouth, 0.5)
 
 
 # Количество руды в куче вида не меняет — сравниваются только клетки и ресурсы.

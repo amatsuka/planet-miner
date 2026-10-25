@@ -1,7 +1,6 @@
 ## HUD поверх обоих миров (раскладка visual4): слева вверху таймер партии, справа вверху склад
 ## «ресурс / лимит», под ним энергия «выработка / потребление» (дефицит — цветом) и идущее исследование
-## с процентом (GDD §12), слева внизу батарея и рюкзак аватара, над ними — пока аватар в клети или шахте —
-## заполнение буфера грузовой клети (GDD §5). Строка меняется, только когда число.
+## с процентом (GDD §12), слева внизу батарея и рюкзак аватара. Строка меняется, только когда число.
 class_name HudView
 extends Control
 
@@ -16,7 +15,6 @@ var _shown_generation := -1
 var _shown_consumption := -1
 var _shown_research := -2
 var _shown_percent := -1
-var _shown_cage := -2
 var _shown_storage: Array[int] = []
 
 @onready var _clock: Label = $Clock/Label
@@ -25,8 +23,6 @@ var _shown_storage: Array[int] = []
 @onready var _energy: Label = $Energy/Label
 @onready var _research_panel: Control = $Research # скрыта, когда ничего не изучается
 @onready var _research: Label = $Research/Label
-@onready var _cage_panel: Control = $Cage # скрыта, пока аватар на базе
-@onready var _cage: Label = $Cage/Label
 
 
 func bind(state: GameState, planet: PlanetDef) -> void:
@@ -50,14 +46,6 @@ func sync() -> void:
 		_shown_load = load
 		_avatar.text = "%s %d\n%s %d/%d" % [Texts.battery, battery, Texts.backpack, load, _state.backpack(_planet)]
 
-	var lift := _planet.lift
-	var buffer := int(lift.building.stat("buffer", _state.level(_planet, lift)))
-	var used := -1 if a.place == GameState.Place.SURFACE else buffer - _state.cage_free(_planet)
-	if used != _shown_cage:
-		_shown_cage = used
-		_cage_panel.visible = used >= 0
-		if used >= 0:
-			_cage.text = "%s %d/%d" % [Texts.cage, used, buffer]
 
 	var power := Power.of(_state, _planet)
 	var generation := roundi(power.generation)

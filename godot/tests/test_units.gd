@@ -39,27 +39,22 @@ func test_units_open_with_hub_or_tech() -> void: # GDD §4, §6
 	assert_array([cargo.type, cargo.tech, cargo.power, cargo.mk.size()]).is_equal([UnitDef.Type.CARGO, null, 0.0, 3])
 	assert_array([miner.type, miner.tech.id, miner.power, miner.mk.size()]).is_equal([UnitDef.Type.MINER, "miner_drone", -1.0, 3])
 	assert_float(miner.stat("rate", 1)).is_equal(6.0) # Mk I: блок 3 ед. за 30 с
-	# Апгрейд — 60% цены новой модели; шахтёр ниже глубины лифта — ×0.5.
-	assert_array([mars.mk_upgrade, mars.miner_far]).is_equal([0.6, 0.5])
+	assert_float(mars.mk_upgrade).override_failure_message("апгрейд — 60% цены новой модели").is_equal(0.6)
 
 
-func test_hub_and_lift_levels_match_gdd() -> void: # GDD §5
+func test_hub_levels_match_gdd() -> void: # GDD §5
 	var hub: BuildingDef = mars.drone_hub.building
-	var lift: BuildingDef = mars.lift.building
 	var levels := func(b: BuildingDef, stat: String) -> Array: return [1, 2, 3].map(func(l: int) -> float: return b.stat(stat, l))
 	assert_array(levels.call(hub, "slots")).is_equal([3.0, 6.0, 10.0])
 	assert_array(levels.call(hub, "cargo")).is_equal([3.0, 5.0, 8.0])
 	assert_array(levels.call(hub, "mk")).is_equal([1.0, 2.0, 3.0])
-	assert_array(levels.call(lift, "rate")).is_equal([40.0, 80.0, 150.0])
-	assert_array(levels.call(lift, "buffer")).is_equal([80.0, 160.0, 300.0])
 
 
-func test_new_game_has_no_units_and_empty_cage() -> void: # GDD §5: помощников нет
+func test_new_game_has_no_units_and_empty_crates() -> void: # GDD §5: помощников нет
 	var state := GameState.new(mars, 1)
 	assert_array(state.units).is_empty()
 	assert_array([state.assembly, state.assembly_unit]).is_equal([-1, -1])
 	var zeros := []
 	zeros.resize(mars.resources.size())
 	zeros.fill(0)
-	assert_array(state.cage).is_equal(zeros)
 	assert_array(state.crates).is_equal(zeros)

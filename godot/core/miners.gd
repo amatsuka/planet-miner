@@ -1,8 +1,7 @@
-## Дроны-шахтёры (GDD §6): каждый бурит ближайшую по пустоте к стволу руду своего типа на своём
-## уровне, касающуюся пустоты, связанной со стволом; глубже того, что можно бурить, не лезет.
+## Дроны-шахтёры (GDD §6): каждый бурит ближайшую по пустоте к устью руду своего типа на своём
+## уровне, касающуюся пустоты, связанной с устьем; глубже того, что можно бурить, не лезет.
 ## Блок — за per_block / производительность модели × K остальных потребителей (GDD §4), дорога
-## входит в темп; уровень ниже глубины лифта — × `miner_far`. Руда сразу в буфер грузовой клети,
-## места на весь блок нет — шахтёр стоит. Руды нет — ищет раз в секунду.
+## входит в темп. Руда — кучей на пол под блоком, шахтёр не стоит. Руды нет — ищет раз в секунду.
 class_name Miners
 extends RefCounted
 
@@ -36,21 +35,20 @@ func tick() -> void:
 			if unit.cell == NONE:
 				continue
 
-		var rate := def.stat("rate", unit.mk) * (_planet.miner_far if _top(unit.level) >= _state.shaft_depth(_planet) else 1.0)
-		var time := ore.resource.per_block * 60 / rate
+		var time := ore.resource.per_block * 60 / def.stat("rate", unit.mk)
 		unit.progress = minf(time, unit.progress + k * Simulation.STEP)
-		if unit.progress < time or _state.cage_free(_planet) < ore.resource.per_block:
+		if unit.progress < time:
 			continue
 
 		var c := _state.cell(unit.cell.x, unit.cell.y)
 		_state.mine[c] = Block.EMPTY
 		_state.hp[c] = 0
-		_state.cage[unit.ore] += ore.resource.per_block
+		_state.piles.append(GameState.Pile.new(unit.cell, unit.ore, ore.resource.per_block))
 		_state.drop_piles()
 		unit.cell = NONE # progress > 0: следующий блок ищет сразу, а не через секунду
 
 
-# Обход пустоты от ствола в ширину: первая подходящая руда на краю — ближайшая по дороге.
+# Обход пустоты от устья в ширину: первая подходящая руда на краю — ближайшая по дороге.
 func _find(unit: GameState.Unit, block: int) -> void:
 	var w := _state.width
 	var h := _state.height
@@ -60,11 +58,10 @@ func _find(unit: GameState.Unit, block: int) -> void:
 	var bottom := mini(top + _planet.depth_levels[unit.level].chunk_rows * _planet.chunk_height, _state.drill_depth(_planet))
 
 	_queue.clear()
-	for y in _state.shaft_depth(_planet):
-		for x in range(_planet.shaft_left, _planet.shaft_left + _planet.shaft_width):
-			if _state.mine[_state.cell(x, y)] == Block.EMPTY:
-				_seen[_state.cell(x, y)] = true
-				_queue.append(Vector2i(x, y))
+	for x in range(_planet.mouth_left, _planet.mouth_left + _planet.mouth_width):
+		if _state.mine[_state.cell(x, 0)] == Block.EMPTY:
+			_seen[_state.cell(x, 0)] = true
+			_queue.append(Vector2i(x, 0))
 
 	# Потолок — число клеток: каждая встаёт в очередь не больше раза.
 	var head := 0

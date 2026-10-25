@@ -1,4 +1,4 @@
-# Порт LiftAndStorageTests (Unity). Мир Godot — z Unity с обратным знаком: где тест касается z,
+# Порт LiftAndStorageTests (Unity); лифта нет с M5.6 — устье. Мир Godot — z Unity с обратным знаком: где тест касается z,
 # точка и ожидание зеркальны Unity.
 extends GdUnitTestSuite
 
@@ -14,7 +14,7 @@ func before_test() -> void:
 
 
 func mouth() -> Vector2:
-	return Mars.center(Mars.plot("lift"))
+	return Vector2(Mars.planet.mouth.x, Mars.planet.mouth.z)
 
 
 # Тики симуляции с курсором на смещении offset от центра аватара или в точке мира target —
@@ -30,28 +30,39 @@ func run(seconds: float, offset: Vector2, target: Variant = null) -> void:
 		i += 1
 
 
-# Отойти от устья, чтобы взвести его, и вернуться — аватар в шахте, в устье.
+# Отойти от устья, чтобы взвести его, и вернуться — аватар в шахте, в устье. Под приямком — порода:
+# шахта по seed, а тесту нужно дно.
 func in_mine() -> void:
+	var planet := Mars.planet
+	for x in range(planet.mouth_left, planet.mouth_left + planet.mouth_width):
+		state.mine[state.cell(x, planet.pit_depth)] = DepthLevelDef.Block.ROCK
+		state.hp[state.cell(x, planet.pit_depth)] = planet.level_at(planet.pit_depth).rock_hp
 	run(0.6, Vector2(10, 0))
 	run(1, Vector2.ZERO, mouth())
 	assert_int(state.avatar.place).override_failure_message("вошёл в устье").is_equal(Place.MINE)
 
 
-func test_mouth_enters_mine_only_after_avatar_left_it_and_avatar_sticks_to_shaft_wall() -> void: # GDD §2: зона 2.5 м
+func test_mouth_enters_mine_only_after_avatar_left_it_and_avatar_falls_into_pit() -> void: # GDD §2: зона 2.5 м, приямок 2×2
 	run(1, Vector2.ZERO, mouth() + Vector2(0.5, 0))
 	assert_int(state.avatar.place).override_failure_message("после подъёма устье не взведено").is_equal(Place.SURFACE)
 
 	before_test()
 	in_mine()
-	var pos := state.avatar.pos
-	assert_vector(pos).override_failure_message("у поверхности, у левой стенки ствола") \
-		.is_equal(Vector2(Mars.planet.shaft_left, 0))
+	var planet := Mars.planet
+	assert_vector(state.avatar.pos).override_failure_message("по центру устья у поверхности") \
+		.is_equal(Vector2(planet.mouth_left + (planet.mouth_width - planet.avatar.size.x) / 2, 0))
 	run(1, Vector2.ZERO)
-	assert_vector(state.avatar.pos).override_failure_message("без ввода прилип и стоит").is_equal(pos)
+	var pos := state.avatar.pos
+	assert_array([state.avatar.stuck, state.avatar.face]).override_failure_message("упал и прилип к дну приямка") \
+		.is_equal([true, Vector2i(0, -1)])
+	assert_float(pos.y).is_equal_approx(planet.pit_depth - planet.avatar.size.y, 1e-4)
+	run(1, Vector2.ZERO)
+	assert_vector(state.avatar.pos).override_failure_message("без ввода стоит").is_equal(pos)
 
 
-func test_climbs_shaft_wall_out_of_mouth_to_base() -> void: # GDD §2, §8: наверх — вылетом из устья
+func test_pushes_off_pit_floor_out_of_mouth_to_base() -> void: # GDD §2, §8: наверх — вылетом из устья
 	in_mine()
+	run(1, Vector2.ZERO)
 	run(1, Vector2(0, -10))
 	assert_int(state.avatar.place).override_failure_message("вылез из устья — на базе").is_equal(Place.SURFACE)
 	assert_vector(state.avatar.pos).is_equal(mouth())

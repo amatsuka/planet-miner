@@ -38,9 +38,7 @@ func tick(intent: AvatarIntent) -> void:
 		_move(1, step.y)
 
 	# Устье (GDD §2): ближе зоны — в шахту, но только когда аватар отошёл от него после подъёма.
-	var lift := _planet.lift
-	var mouth := Vector2(lift.position.x, lift.position.z)
-	if a.pos.distance_to(mouth) >= lift.building.stat("mouth_zone", _state.level(_planet, lift)):
+	if a.pos.distance_to(Vector2(_planet.mouth.x, _planet.mouth.z)) >= _planet.mouth_zone:
 		a.armed = true
 	elif a.armed:
 		AvatarInMine.enter(_state, _planet)

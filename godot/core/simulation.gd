@@ -18,7 +18,6 @@ var in_mine: AvatarInMine # превью крюка в виде — тем же 
 var _state: GameState
 var _on_surface: AvatarOnSurface
 var _miners: Miners
-var _lift_cargo: LiftCargo
 var _cargo_drones: CargoDrones
 var _pending: float
 
@@ -30,7 +29,6 @@ func _init(state: GameState, planet: PlanetDef) -> void:
 	construction = Construction.new(state, planet)
 	hub = Hub.new(state, planet)
 	_miners = Miners.new(state, planet)
-	_lift_cargo = LiftCargo.new(state, planet)
 	smelting = Smelting.new(state, planet)
 	_cargo_drones = CargoDrones.new(state, planet, smelting)
 	research = Research.new(state, planet)
@@ -57,7 +55,6 @@ func _tick() -> void:
 	construction.tick()
 	hub.tick()
 	_miners.tick()
-	_lift_cargo.tick()
 	_cargo_drones.tick()
 	smelting.tick()
 	research.tick()
