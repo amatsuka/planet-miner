@@ -9,6 +9,7 @@ const NONE := Vector2i(-1, -1)
 var mars := Mars.planet
 var cargo := mars.units.find(mars.units.filter(func(u: UnitDef) -> bool: return u.id == "cargo_drone")[0])
 var miner := mars.units.find(mars.units.filter(func(u: UnitDef) -> bool: return u.id == "miner_drone")[0])
+var lift := mars.units.find(mars.units.filter(func(u: UnitDef) -> bool: return u.id == "lift_drone")[0])
 var state: GameState
 var sim: Simulation
 
@@ -258,3 +259,86 @@ func test_first_energy_point_with_two_miners_is_gdd() -> void: # GDD §4, ~5 м�
 	var power := Power.of(state, mars)
 	assert_array([power.generation, power.consumption]).is_equal([19.0, 19.0])
 	assert_float(power.other_k).is_equal_approx(1.0, 1e-3)
+
+
+# Подъёмный у устья, как из хаба.
+func add_lift(mk := 1) -> GameState.Unit:
+	var unit := add(lift, mk)
+	unit.pos = LiftDrones.center(LiftDrones.mouth(mars))
+	return unit
+
+
+func test_hub_builds_lift_drone_at_mouth_in_shared_slots_eating_one_power() -> void: # GDD §4, §6
+	at_hub(1)
+	assert_int(sim.hub.check(lift, 1)).override_failure_message("подъёмный — с T1 «Дрон-шахтёр»").is_equal(Refusal.TECH)
+	state.researched[Mars.tech("miner_drone")] = true
+	var consumption := Power.of(state, mars).consumption
+	assert_bool(sim.hub.build(lift, 1)).is_true()
+	Mars.run(sim, mars.units[lift].mk[0].build_time / Power.of(state, mars).other_k + 0.1)
+	assert_int(state.units.size()).is_equal(1)
+	assert_vector(state.units[0].pos).override_failure_message("появился в устье").is_equal(LiftDrones.center(LiftDrones.mouth(mars)))
+	assert_float(Power.of(state, mars).consumption - consumption).override_failure_message("+1 ⚡ за дрон").is_equal(1.0)
+
+	add(miner)
+	add(miner)
+	assert_int(sim.hub.count(UnitDef.Type.LIFT)).override_failure_message("слоты — вместе с шахтёрами").is_equal(3)
+	assert_int(sim.hub.check(lift, 1)).is_equal(Refusal.SLOTS)
+
+
+# Готово когда (M5.6, шаг 2): дрон по пустоте поднимает кучу в ящики у устья, грузовой довозит их на склад.
+func test_lift_drone_flies_through_void_to_crates_and_cargo_takes_them_to_storage() -> void: # GDD §6
+	solid_mine(10)
+	for dx in range(-1, -6, -1):
+		put(cell(dx, 9), Block.EMPTY) # боковой тоннель по дну
+	var pile := cell(-5, 9)
+	var pocket := cell(-8, 4) # пещера без связи с устьем
+	put(pocket, Block.EMPTY)
+	var iron := Mars.resource("iron_ore")
+	var stone := Mars.resource("stone")
+	state.piles.append(GameState.Pile.new(pile, iron, 25))
+	state.piles.append(GameState.Pile.new(pocket, stone, 3))
+	var unit := add_lift()
+	var k := Power.of(state, mars).other_k
+	var leg := 14 / (mars.units[lift].stat("speed", 1) * k) # 9 вниз и 5 вбок по пустоте, в темпе × K
+
+	Mars.run(sim, 1 + leg - 0.1) # ищет раз в секунду
+	assert_array([unit.trip.loaded, piled(iron)]).override_failure_message("летит по пустоте, ещё не у кучи").is_equal([false, 25])
+	Mars.run(sim, 0.2)
+	assert_array([unit.trip.amount, piled(iron)]).override_failure_message("за рейс — до ёмкости Mk I").is_equal([10, 15])
+	Mars.run(sim, leg)
+	assert_int(state.crates[iron]).override_failure_message("сдал в ящики у устья").is_equal(10)
+
+	Mars.run(sim, 4 * leg)
+	assert_array([state.crates[iron], piled(iron), piled(stone)]).override_failure_message("куча поднята, пещера без связи не тронута") \
+		.is_equal([25, 0, 3])
+	assert_vector(unit.pos).override_failure_message("работы нет — висит у устья").is_equal(LiftDrones.center(LiftDrones.mouth(mars)))
+
+	state.plots[Mars.plot("drone_hub")] = 1
+	add(cargo)
+	var stored := state.storage[iron]
+	Mars.run(sim, 60)
+	assert_array([state.crates[iron], state.storage[iron]]).override_failure_message("грузовой довёз ящики на склад") \
+		.is_equal([0, stored + 25])
+
+
+func test_free_lift_drones_take_biggest_pile_minus_claimed_nearest_on_tie() -> void: # GDD §6
+	solid_mine(10)
+	var far := cell(0, 9)
+	var near := cell(0, 5)
+	var iron := Mars.resource("iron_ore")
+	state.piles.append(GameState.Pile.new(far, iron, 12))
+	state.piles.append(GameState.Pile.new(near, iron, 3))
+	add_lift()
+	add_lift()
+	Mars.run(sim, 1)
+	# 12 → 2 за вычетом первого < 3.
+	assert_array(state.units.map(func(u: GameState.Unit) -> Vector2i: return u.cell)).is_equal([far, near])
+	assert_array(state.units.map(func(u: GameState.Unit) -> int: return u.trip.amount)).is_equal([10, 3])
+
+	state.units.clear()
+	state.piles.clear()
+	state.piles.append(GameState.Pile.new(far, iron, 3))
+	state.piles.append(GameState.Pile.new(near, iron, 3))
+	add_lift()
+	Mars.run(sim, 1)
+	assert_vector(state.units[0].cell).override_failure_message("поровну — ближняя").is_equal(near)

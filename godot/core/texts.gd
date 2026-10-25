@@ -40,6 +40,7 @@ static var lab := Text.new("Лаборатория", "Laboratory")
 static var drone_hub := Text.new("Дрон-хаб", "Drone Hub")
 static var gun_turret := Text.new("Пулемётная турель", "Gun Turret")
 static var cargo_drone := Text.new("Грузовой дрон", "Cargo Drone") # юниты хаба (GDD §6)
+static var lift_drone := Text.new("Подъёмный дрон", "Lift Drone")
 
 # Дерево технологий (GDD §12).
 static var mining := Text.new("Добыча", "Mining")
@@ -67,7 +68,7 @@ static var smelting_automation := Text.new("Автоматизация плав�
 # Эффекты технологий: {0}, {1}… — модификаторы TechDef по порядку (tech_effect), {0:0%} — долей в процентах.
 # Без модификаторов числа — из GDD §8, §12; эффект стадии, где у технологии появятся модификаторы, переходит на них.
 static var drill_2_effect := Text.new("Бур быстрее и берёт базальт L2", "Faster drill that cuts L2 basalt")
-static var miner_drone_effect := Text.new("Открывает дрона-шахтёра", "Unlocks the miner drone")
+static var miner_drone_effect := Text.new("Открывает дрона-шахтёра и подъёмного дрона", "Unlocks the miner and lift drones")
 static var drill_3_effect := Text.new("Бур ещё быстрее и берёт породу L4", "Even faster drill that cuts L4 rock")
 static var drilling_rig_effect := Text.new("Установка на крупное месторождение", "A rig for large deposits")
 static var resonant_drill_effect := Text.new("Бур быстрее, шанс двойной добычи 25%", "Faster drill, 25% chance of double yield")
@@ -134,6 +135,7 @@ static func unit_name(id: String) -> Text:
 	match id:
 		"cargo_drone": return cargo_drone
 		"miner_drone": return miner_drone
+		"lift_drone": return lift_drone
 	return _missing(id)
 
 

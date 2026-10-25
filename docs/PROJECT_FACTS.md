@@ -102,7 +102,7 @@
   GDScript захватывает локальные по значению — замыкание, которое меняет локальную (`Offer` в `CargoDrones`), —
   методом с возвратом. `Texts` — статические поля `Texts.Text` (ru, en): строка — `str(Texts.battery)`, подстановка
   `{0}` — `String.format`, `{0:0%}` — только в `tech_effect`; целое в тексте — `"%d"` (`String.num(30.0)` — «30.0»).
-- Дефы — `defs/**/*.tres`, 39 (планета, аватар, 8 зданий, 2 уровня, 7 ресурсов, 18 технологий, 2 юнита);
+- Дефы — `defs/**/*.tres`, 39 (планета, аватар, 7 зданий, 2 уровня, 7 ресурсов, 18 технологий, 3 юнита; лифт ушёл и подъёмный дрон пришёл в M5.6);
   классы — `core/defs/*.gd`, `Resource` с `class_name`. Перенесены из Unity 23.10.2026 разовым конвертером
   (YAML → JSON → `ResourceSaver`), сверка всех чисел и строк каждого дефа — 39/39 (в плане было «42» — это
   со шрифтами и ассетом сцены). Отличия от Unity: поля и id статов — snake_case, и в модификаторах
@@ -186,6 +186,7 @@
   и добавляет ЛКМ с `device` 0 от каждого пальца — не как Godot; касания в тестах — `Input.parse_input_event`
   и `Input.flush_buffered_events()`, точка — в координатах окна, как у мыши. Нажатие над интерфейсом до
   `_unhandled_input` ввода аватара не доходит, если панель STOP: `Panel` и `PanelContainer` — STOP по умолчанию,
-  `HBoxContainer`/`VBoxContainer` — PASS. Сценовый набор `test_avatar_cycle.gd` (7 тестов) — ~41 с без окна.
+  `HBoxContainer`/`VBoxContainer` — PASS. Сценовый набор `test_avatar_cycle.gd` (8 тестов) — ~34 с без окна. Первый кадр сцены `scene_runner` идёт без `_process`:
+  вид после правки состояния проверять через два `simulate_frames(1)`.
 - Шаблоны экспорта 4.7.2 ставит человек из редактора: Editor → Manage Export Templates (стоят с 23.10.2026,
   `~/Library/Application Support/Godot/export_templates/4.7.2.stable`).

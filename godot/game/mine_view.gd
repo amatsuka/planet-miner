@@ -2,7 +2,8 @@
 ## уровня в плоскости разреза; лежащая руда — кубик цвета своей руды. Сетка разошлась с показанной —
 ## меши пересобираются. Устье — по центру шахты, плоскость разреза проходит через него; ниже того,
 ## что можно бурить, — темнота (GDD §9). Шахтёр стоит в пустой клетке рядом со своим блоком, бурить
-## нечего — висит у устья (GDD §6).
+## нечего — висит у устья; подъёмный — где летит, с грузом под ним голубой луч-трос и кусок руды её цвета
+## (GDD §6, `docs/art/README.md` §8).
 class_name MineView
 extends Node3D
 
@@ -11,6 +12,9 @@ const WIDE := 100.0 # крышка, задник и темнота шире ка
 const PILE_SIZE := 0.4
 const MINER_SIZE := 0.5 # дрон с винтами ≈2.1 м → в блок
 const MINER_TILT := 60.0 # сбоку дрон — полоска: верхом к камере, °
+const BEAM := Vector3(0.06, 0.35, 0.06) # луч-трос подъёмного: от центра дрона вниз, в своей клетке, м
+const CHUNK := 0.2 # кусок руды на конце луча, м
+const BEAM_CELL := Vector2i(5, 6) # голубой визора, как путь крюка
 const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)] # x — к устью; −1 — ряд выше
 
 # Ячейка палитры по уровню и Block: порода L1 — тёмный камень холмов, L2 — базальт, сланцево-серый;
@@ -29,6 +33,8 @@ var _piles := [] # [клетка, ресурс] показанных куч
 var _lid: MeshInstance3D
 var _dark: MeshInstance3D
 var _miners: Array[Node3D] = [] # по шахтёрам в state.units по порядку
+var _lifts: Array[Node3D] = [] # по подъёмным в state.units по порядку: Drone, Beam, Chunk
+var _chunks := {} # ячейка палитры → меш куска руды
 
 
 func bind(state: GameState, planet: PlanetDef, surface: SurfaceView) -> void:
@@ -73,6 +79,7 @@ func sync() -> void:
 		_build()
 	_dark.position = Vector3(0, -_state.drill_depth(_planet), 0.7) # Бур II её сдвигает
 	_sync_miners()
+	_sync_lifts()
 
 
 func _sync_miners() -> void:
@@ -90,6 +97,42 @@ func _sync_miners() -> void:
 		var spot := _spot(unit)
 		_miners[n].position = Vector3(spot.x, -spot.y, 0)
 		n += 1
+
+
+func _sync_lifts() -> void:
+	var n := 0
+	for unit in _state.units:
+		var def := _planet.units[unit.def]
+		if def.type != UnitDef.Type.LIFT:
+			continue
+		if n == _lifts.size():
+			_lifts.append(_lift(def.id))
+		var lift := _lifts[n]
+		lift.position = Vector3(unit.pos.x, -unit.pos.y, 0)
+		var chunk: MeshInstance3D = lift.get_node("Chunk")
+		lift.get_node("Beam").visible = unit.trip.loaded
+		chunk.visible = unit.trip.loaded
+		if unit.trip.loaded:
+			var cell: Vector2i = CELLS[_level(unit.cell.y)][_ore_of(unit.trip.resource)]
+			if not _chunks.has(cell):
+				_chunks[cell] = PaletteMesh.build([PaletteMesh.part(PaletteMesh.cube, Transform3D(Basis.from_scale(Vector3.ONE * CHUNK)))], cell.x, cell.y)
+			chunk.mesh = _chunks[cell]
+		n += 1
+
+
+# Дрон в размер шахтёра, под ним луч-трос и кусок руды — их цвет и видимость ставит _sync_lifts.
+func _lift(id: String) -> Node3D:
+	var root := Node3D.new()
+	var drone := _surface.model(id)
+	drone.name = "Drone"
+	drone.scale = Vector3.ONE * MINER_SIZE
+	drone.rotation_degrees.x = MINER_TILT
+	root.add_child(drone)
+	PaletteMesh.spawn(root, PaletteMesh.build([PaletteMesh.part(PaletteMesh.cube, Transform3D(Basis.from_scale(BEAM),
+		Vector3.DOWN * BEAM.y / 2))], BEAM_CELL.x, BEAM_CELL.y), "Beam")
+	PaletteMesh.spawn(root, null, "Chunk").position = Vector3.DOWN * BEAM.y
+	add_child(root)
+	return root
 
 
 # Пустая клетка у блока: сначала со стороны устья, потом сверху, снизу, с другой стороны.

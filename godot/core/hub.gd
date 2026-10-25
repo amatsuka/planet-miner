@@ -1,7 +1,7 @@
 ## Дрон-хаб (GDD §6): в меню у участка — сборка юнита и апгрейд модели, по одному юниту за раз,
 ## цена на старте, без закладки, время × K остальных потребителей (GDD §4). Модель не выше `mk`
 ## уровня хаба; апгрейд — `mk_upgrade` цены новой модели, дробное вверх, юнит тем временем работает
-## на прежней. Шахтёры делят `slots`, грузовые — свой счёт `cargo`. Там же — уровень и руда шахтёра.
+## на прежней. Шахтёры и подъёмные делят `slots`, грузовые — свой счёт `cargo`. Там же — уровень и руда шахтёра.
 class_name Hub
 extends RefCounted
 
@@ -96,7 +96,8 @@ func tick() -> void:
 		unit.def = _state.assembly
 		unit.mk = _state.assembly_mk
 		unit.ore = _planet.resources.find(_planet.depth_levels[0].ores[0].resource) # шахтёр по умолчанию — первая руда L1
-		unit.pos = Vector2(plot.x, plot.z)
+		var lift := _planet.units[unit.def].type == Type.LIFT # подъёмный — сразу в устье шахты
+		unit.pos = LiftDrones.center(LiftDrones.mouth(_planet)) if lift else Vector2(plot.x, plot.z)
 		_state.units.append(unit)
 	_state.assembly = -1
 	_state.assembly_unit = -1

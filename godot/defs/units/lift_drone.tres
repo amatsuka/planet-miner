@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="UnitDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/unit_mk.gd" id="1_lmk01"]
+[ext_resource type="Script" path="res://core/defs/resource_def.gd" id="2_lres1"]
+[ext_resource type="Resource" path="res://defs/resources/stone.tres" id="3_lsto1"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="4_liro1"]
+[ext_resource type="Resource" path="res://defs/resources/steel.tres" id="5_lste1"]
+[ext_resource type="Resource" path="res://defs/resources/cable.tres" id="6_lcab1"]
+[ext_resource type="Resource" path="res://defs/resources/titanium.tres" id="7_ltit1"]
+[ext_resource type="Script" path="res://core/defs/unit_def.gd" id="8_ldef1"]
+[ext_resource type="Resource" path="res://defs/techs/miner_drone.tres" id="9_ltec1"]
+
+[sub_resource type="Resource" id="Resource_lift1"]
+script = ExtResource("1_lmk01")
+cost = Dictionary[ExtResource("2_lres1"), int]({
+ExtResource("3_lsto1"): 6,
+ExtResource("4_liro1"): 8
+})
+build_time = 8.0
+hp = 40
+stats = Dictionary[String, float]({
+"capacity": 10.0,
+"speed": 3.0
+})
+
+[sub_resource type="Resource" id="Resource_lift2"]
+script = ExtResource("1_lmk01")
+cost = Dictionary[ExtResource("2_lres1"), int]({
+ExtResource("5_lste1"): 5,
+ExtResource("6_lcab1"): 2
+})
+build_time = 10.0
+hp = 60
+stats = Dictionary[String, float]({
+"capacity": 15.0,
+"speed": 4.0
+})
+
+[sub_resource type="Resource" id="Resource_lift3"]
+script = ExtResource("1_lmk01")
+cost = Dictionary[ExtResource("2_lres1"), int]({
+ExtResource("5_lste1"): 7,
+ExtResource("6_lcab1"): 4,
+ExtResource("7_ltit1"): 2
+})
+build_time = 12.0
+hp = 90
+stats = Dictionary[String, float]({
+"capacity": 20.0,
+"speed": 5.0
+})
+
+[resource]
+script = ExtResource("8_ldef1")
+id = "lift_drone"
+type = 4
+tech = ExtResource("9_ltec1")
+power = -1.0
+mk = Array[ExtResource("1_lmk01")]([SubResource("Resource_lift1"), SubResource("Resource_lift2"), SubResource("Resource_lift3")])

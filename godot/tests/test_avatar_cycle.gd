@@ -350,9 +350,14 @@ func test_assemble_cargo_drone_carries_crates_to_storage() -> void:
 	await _frame() # меню увидело хаб
 	var stored := state.storage.duplicate()
 	var build: Button
+	var lift: Button
 	for row in _session.get_node("UI/HubMenu/List").get_children():
 		if row.visible and row.has_node("Build") and row.get_node("Name").text.begins_with(str(Texts.unit_name(planet.units[cargo].id))):
 			build = row.get_node("Build")
+		if row.visible and row.has_node("Build") and row.get_node("Name").text.begins_with(str(Texts.lift_drone)):
+			lift = row.get_node("Build")
+	assert_array([lift != null and lift.disabled, lift.text if lift else ""]).override_failure_message("строка подъёмного — ждёт «Дрон-шахтёр»") \
+		.is_equal([true, str(Texts.need_tech).format([Texts.miner_drone])])
 	await _click(build)
 	assert_int(state.assembly).override_failure_message("кнопка начала сборку, без закладки").is_equal(cargo)
 	for r in mk1.cost:
@@ -378,6 +383,36 @@ func test_assemble_cargo_drone_carries_crates_to_storage() -> void:
 		return
 	_runner.set_time_factor(1)
 	assert_int(state.crates.reduce(func(s: int, n: int) -> int: return s + n, 0)).override_failure_message("ящики пусты").is_equal(0)
+
+
+# Готово когда (M5.6, шаг 2): подъёмный в шахте — дрон там, где летит; с грузом под ним голубой луч-трос и кусок руды.
+func test_lift_drone_in_mine_carries_ore_on_beam() -> void:
+	var state := _session.state
+	var planet := _session.planet
+	var mine: MineView = _session.get_node("Mine")
+	var unit := GameState.Unit.new()
+	unit.def = planet.units.find(planet.units.filter(func(u: UnitDef) -> bool: return u.type == UnitDef.Type.LIFT)[0])
+	unit.mk = 1
+	unit.pos = LiftDrones.center(LiftDrones.mouth(planet))
+	state.units.append(unit)
+	await _frame() # первый кадр сцены — ещё без _process
+	await _frame()
+	var lifts := mine.get_children().filter(func(n: Node) -> bool: return n.has_node("Beam"))
+	assert_int(lifts.size()).is_equal(1)
+	var lift: Node3D = lifts[0]
+	assert_vector(lift.position).override_failure_message("дрон в устье").is_equal(Vector3(unit.pos.x, -unit.pos.y, 0))
+	assert_bool(lift.get_node("Beam").visible).override_failure_message("пустой — без луча").is_false()
+
+	unit.trip.resource = planet.resources.find(planet.depth_levels[0].ores[0].resource)
+	unit.trip.amount = 3
+	unit.trip.loaded = true
+	unit.cell = Vector2i(planet.mouth_left, planet.pit_depth - 1)
+	for y in range(1, 10):
+		unit.path.append(Vector2i(planet.mouth_left, y)) # летит ~3 с: сдать не успеет
+	await _frame()
+	var chunk: MeshInstance3D = lift.get_node("Chunk")
+	assert_array([lift.get_node("Beam").visible, chunk.visible, chunk.mesh != null]).override_failure_message("с грузом — луч и кусок руды") \
+		.is_equal([true, true, true])
 
 
 # Тоннель под устьем шириной в устье до глубины depth: стенки по бокам — порода, дно — floor_ во всю ширину

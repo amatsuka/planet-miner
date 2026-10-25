@@ -205,19 +205,21 @@ class Line:
 	var progress: float # секунд партии при скорости ×1
 
 
-## Юнит Дрон-хаба (GDD §6): модель; у шахтёра — назначение из меню хаба и блок, у грузового — рейс.
+## Юнит Дрон-хаба (GDD §6): модель; у шахтёра — назначение из меню хаба и блок, у грузового и подъёмного — рейс.
 class Unit:
 	var def: int # индекс в PlanetDef.units
 	var mk: int # 1…
 	var level: int # шахтёр: индекс в PlanetDef.depth_levels
 	var ore: int # шахтёр: индекс в PlanetDef.resources
-	var cell := Vector2i(-1, -1) # шахтёр: блок, который бурит; (−1, −1) — нет
+	var cell := Vector2i(-1, -1) # шахтёр: блок, который бурит; подъёмный: клетка кучи рейса; (−1, −1) — нет
 	var progress: float # шахтёр: секунд на этом блоке при K = 1
-	var pos: Vector2 # грузовой: x, z базы
-	var trip := Trip.new() # грузовой
+	var pos: Vector2 # грузовой: x, z базы; подъёмный: центр в шахте, как AvatarState.pos
+	var trip := Trip.new() # грузовой и подъёмный
+	var path: Array[Vector2i] = [] # подъёмный: клетки пути по пустоте, ближняя — первой
 
 
 ## Рейс грузового дрона (GDD §6): один ресурс от from к to; amount 0 — рейса нет, летит в хаб.
+## У подъёмного from и to — HUB, грузовые таких точек не спрашивают: рейс — от кучи cell к устью.
 class Trip:
 	var from: Spot
 	var to: Spot

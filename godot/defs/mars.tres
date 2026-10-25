@@ -45,6 +45,7 @@
 [ext_resource type="Script" path="res://core/defs/unit_def.gd" id="44_klxuw"]
 [ext_resource type="Resource" path="res://defs/units/cargo_drone.tres" id="45_yyvqx"]
 [ext_resource type="Resource" path="res://defs/units/miner_drone.tres" id="46_v2mxn"]
+[ext_resource type="Resource" path="res://defs/units/lift_drone.tres" id="47_lift1"]
 
 [sub_resource type="Resource" id="Resource_b7m2y"]
 script = ExtResource("14_yxg5o")
@@ -166,7 +167,7 @@ plots = Array[ExtResource("14_yxg5o")]([SubResource("Resource_b7m2y"), SubResour
 recipes = Array[ExtResource("15_ed7d1")]([SubResource("Resource_pw3hd"), SubResource("Resource_omffc")])
 techs = Array[ExtResource("25_2ot3n")]([ExtResource("26_0y8da"), ExtResource("27_ohnyu"), ExtResource("28_ell24"), ExtResource("29_x5t74"), ExtResource("30_pl4wx"), ExtResource("31_pnoqg"), ExtResource("32_di73r"), ExtResource("33_4u8bw"), ExtResource("34_vrdr2"), ExtResource("35_o4tew"), ExtResource("36_we31l"), ExtResource("37_dc6q1"), ExtResource("38_ws2pd"), ExtResource("39_v0t6u"), ExtResource("40_4wi00"), ExtResource("41_nysga"), ExtResource("42_xvvya"), ExtResource("43_e7pqa")])
 tech_gate = 2
-units = Array[ExtResource("44_klxuw")]([ExtResource("45_yyvqx"), ExtResource("46_v2mxn")])
+units = Array[ExtResource("44_klxuw")]([ExtResource("45_yyvqx"), ExtResource("46_v2mxn"), ExtResource("47_lift1")])
 avatar = ExtResource("1_2p1lm")
 base_margin = 4.0
 lay_time = 2.0

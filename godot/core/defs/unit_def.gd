@@ -3,8 +3,8 @@
 class_name UnitDef
 extends Resource
 
-## Шахтёры и боевые дроны делят слоты хаба, грузовые и буровые — свой счёт (GDD §6).
-enum Type { CARGO, MINER, RIG, COMBAT }
+## Шахтёры, подъёмные и боевые дроны делят слоты хаба, грузовые и буровые — свой счёт (GDD §6).
+enum Type { CARGO, MINER, RIG, COMBAT, LIFT }
 
 @export var id: String
 @export var type: Type

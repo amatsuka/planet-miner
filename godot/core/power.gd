@@ -26,7 +26,7 @@ static func of(state: GameState, planet: PlanetDef) -> Power:
 			turrets -= power
 		else:
 			others -= power
-	for unit in state.units: # в M5 все шахтёры в подземелье; «выбит» и в хабе — M6
+	for unit in state.units: # шахтёры и подъёмные все в подземелье; «выбит» и в хабе — M6
 		others -= planet.units[unit.def].power
 	return Power.new(generation_, turrets, others, planet.turret_floor)
 
