@@ -36,7 +36,7 @@ func _ready() -> void:
 	_mine.bind(state, planet, _surface)
 	_avatar.bind(state, planet, _mine, _transition)
 	_transition.bind(_surface, _mine, _avatar, planet.lift.position)
-	_input.bind($Camera, state, _mine, _avatar)
+	_input.bind($Camera, state, _mine, _avatar, $UI)
 	_hooks.bind(state, planet, _mine, _input, simulation.in_mine, _transition)
 	_hud.bind(state, planet)
 	_menu.bind(state, planet, simulation.construction)

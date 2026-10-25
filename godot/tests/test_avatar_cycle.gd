@@ -123,6 +123,73 @@ func test_fly_out_of_mouth_on_hook() -> void:
 	assert_array(a.hooks).override_failure_message("крюки убраны").is_empty()
 
 
+# Готово когда (M5.5, телефон): на базе палец ведёт к себе, как мышь; в шахте палец слева — стик вниз: ползёт
+# по стенке ствола, а мышь, которую Godot сделал из этого касания, — не ЛКМ-крюк; палец справа — крюк к пальцу, висит;
+# второй палец справа с «Двойным крюком» — второй крюк; стик вверх на тросе — трос короче; поднял палец — его крюк
+# отцепился.
+func test_phone_stick_and_hook_fingers() -> void:
+	var state := _session.state
+	var planet := _session.planet
+	var a := state.avatar
+	var transition: WorldTransition = _session.get_node("Transition")
+	var mine: MineView = _session.get_node("Mine")
+	var camera: Camera3D = _session.get_node("Camera")
+	var mouth := planet.lift.position
+	for target: Array in [[mouth + Vector3.FORWARD * 4, func() -> bool: return a.armed],
+			[mouth, func() -> bool: return transition.playing]]:
+		var at := func() -> Vector2: return camera.unproject_position(target[0])
+		_touch(0, at.call(), true)
+		if not await _finger(0, at, target[1], 2):
+			return
+		_touch(0, at.call(), false)
+	await _transit(transition, state, 1.5)
+
+	var size := _session.get_viewport().get_visible_rect().size
+	var stick := Vector2(size.x * 0.2, size.y * 0.6)
+	var reach := Vector2(0, size.y * AvatarInput.STICK_RADIUS)
+	var battery := a.battery
+	_touch(0, stick, true)
+	if not await _finger(0, func() -> Vector2: return stick + reach, func() -> bool: return a.pos.y >= 6, 3):
+		return
+	_touch(0, stick + reach, false)
+	assert_bool(a.stuck).override_failure_message("стик вниз — ползёт прилипшим").is_true()
+	assert_array(a.hooks).override_failure_message("касание стика — не крюк").is_empty()
+	assert_float(a.battery).override_failure_message("крюк не стрелял").is_equal(battery)
+
+	var wall := planet.shaft_left + planet.shaft_width
+	for y in 10: # правая стенка ствола — порода, за неё цепляются оба крюка
+		state.mine[state.cell(wall, y)] = Block.ROCK
+		state.hp[state.cell(wall, y)] = planet.level_at(y).hp(Block.ROCK)
+	state.researched[Mars.tech("double_hook")] = true
+	var on := func() -> Array: return a.hooks.filter(func(h: GameState.Hook) -> bool: return h.stage == GameState.Hook.Stage.ON)
+	var top := mine.to_world(Vector2(wall + 0.5, -3))
+	_touch(1, camera.unproject_position(top), true)
+	if not await _finger(1, func() -> Vector2: return camera.unproject_position(top), func() -> bool: return on.call().size() == 1, 1):
+		return
+	assert_bool(a.stuck).override_failure_message("палец справа — висит").is_false()
+	var side := mine.to_world(Vector2(wall + 0.5, a.pos.y + planet.avatar.size.y / 2))
+	_touch(2, camera.unproject_position(side), true)
+	if not await _finger(2, func() -> Vector2: return camera.unproject_position(side), func() -> bool: return on.call().size() == 2, 1):
+		return
+
+	var rope := func() -> float: return on.call().reduce(func(s: float, h: GameState.Hook) -> float: return s + h.rope, 0.0)
+	var slack: float = rope.call()
+	_touch(0, stick, true)
+	var t := 0.0
+	while t < 0.3:
+		_drag(0, stick - reach)
+		t += await _frame()
+	_touch(0, stick - reach, false)
+	assert_float(rope.call()).override_failure_message("стик вверх — трос короче").is_less(slack)
+
+	_touch(2, camera.unproject_position(side), false)
+	if not await _wait(func() -> bool: return on.call().size() == 1, 0.5, "второй палец поднят — его крюк отцепился"):
+		return
+	assert_int(on.call()[0].button).override_failure_message("висит на первом пальце").is_equal(0)
+	_touch(1, camera.unproject_position(top), false)
+	await _wait(func() -> bool: return on.call().is_empty(), 0.5, "первый палец поднят — отцепился")
+
+
 # Готово когда (M3): аватар у пустого участка → меню, кнопка → закладка 2 с → списание → таймер → здание
 # на участке. Нажатие кнопки не ведёт аватара — иначе он ушёл бы с участка и закладка сбросилась бы.
 func test_lay_and_build_on_empty_plot() -> void:
@@ -364,6 +431,37 @@ func _hold(world: Callable, done: Callable, seconds: float, button := MOUSE_BUTT
 		_runner.simulate_mouse_move(_screen(world.call()))
 		t += await _frame()
 	_runner.simulate_mouse_button_release(button)
+	return true
+
+
+# Палец index лёг (pressed) или поднялся в точке вьюпорта. Через Input, как на телефоне: Godot сам делает
+# из первого пальца мышь (`emulate_mouse_from_touch`); точка — в координатах окна, как у мыши.
+func _touch(index: int, at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = _session.get_viewport().get_final_transform() * at
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _drag(index: int, at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = _session.get_viewport().get_final_transform() * at
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+# Ведёт лёгший палец index к точке вьюпорта, пока не done; точка пересчитывается каждый кадр — камера едет.
+func _finger(index: int, at: Callable, done: Callable, seconds: float) -> bool:
+	var t := 0.0
+	while not done.call():
+		if t >= seconds:
+			fail("палец %d: не дождался за %.1f с" % [index, seconds])
+			return false
+		_drag(index, at.call())
+		t += await _frame()
 	return true
 
 

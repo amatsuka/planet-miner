@@ -1,5 +1,5 @@
 ## Крюки в шахте (GDD §8, M5.5): трос от центра аватара к крюку — провисает, если длиннее расстояния, натянут —
-## толще и светлее; крюк — янтарная точка (`docs/art/README.md` §7). Превью выстрела к курсору — точки пути,
+## толще и светлее; крюк — янтарная точка (`docs/art/README.md` §7). Превью выстрела к курсору мыши — точки пути,
 ## кружок там, где зацепится, крестик — промах (решение 25.10.2026). Квады палитры в плоскости разреза,
 ## меши — заново каждый кадр. Корень — в начале координат шахты, как MineView.
 class_name HookView
@@ -52,7 +52,7 @@ func sync() -> void:
 		for h in a.hooks:
 			_rope(parts, center, h)
 			_dot(parts[HOOK], h.pos, DOT * (2 if h.stage == Stage.ON else 1.5))
-		var shot := _rules.aim(_input.cursor())
+		var shot: AvatarInMine.Shot = null if _input.touch else _rules.aim(_input.cursor())
 		if shot != null:
 			for i in range(1, shot.path.size() - 1, 2):
 				_dot(parts[PATH], shot.path[i], DOT)

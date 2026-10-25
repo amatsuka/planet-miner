@@ -117,7 +117,8 @@
   её не заводит). Фильтр пресета — `tests/*, addons/gdUnit4/*, reports/*`: в pck только `assets`, `core`, `defs`,
   `game`, `shaders`. `build/.gdignore` (в git, `build/*` с исключением) — иначе Godot импортирует картинки сборки
   (`index.png` …) и тянет их в следующий pck. Без площадки (окружение В, gh-pages) в консоли одна красная строка —
-  404 на `/sdk.js`, штатно.
+  404 на `/sdk.js`, штатно. Встроенный браузер со скрытой панелью — окно 0×0, WebGL сыплет `Attachment has zero size`:
+  `resize_window` 1280×720 и перезагрузка; мышь — синтетическими `MouseEvent` на canvas.
 - Размер веба (G4, игра, 23.10.2026): `index.wasm` 37.7 МиБ, gzip 9.6; `index.pck` 0.54, gzip 0.47; `index.js` 0.27,
   gzip 0.07; всего gzip ~10.1 против 17.5 у Unity M5 (wasm 10.8 + data 6.7). Локально (встроенный браузер,
   localhost) `Load` — 30–320 мс, wasm скачан к 0.1–0.4 с; время до кадра и FPS — ручной GP3. Godot отдаёт файлы несжатыми — сжатие на сервере
@@ -178,8 +179,13 @@
   вариант `TintButton`: белые стили с тинтами Unity × `self_modulate`, как цвет Image × ColorTint; надписи-дети
   `self_modulate` не наследуют. Рамка выбранной карточки — `ReferenceRect` (Outline Unity). Автоподбора кегля TMP
   нет — длинная подпись кнопки переносится (`autowrap_mode`). Цена в меню — `BuildMenuView.costs`.
-- Касание Godot сам переводит в мышь (`emulate_mouse_from_touch` по умолчанию). Нажатие над интерфейсом до
+- Касание Godot сам переводит в мышь (`emulate_mouse_from_touch` по умолчанию): только первый палец, ЛКМ и движение
+  приходят раньше самого касания, у них `device == InputEvent.DEVICE_ID_EMULATION` (−1). В шахте `AvatarInput` такую
+  мышь не слушает и читает `InputEventScreenTouch`/`ScreenDrag` сам (стик слева, крюки справа), на базе она ведёт
+  аватара, как раньше. **Ловушка:** `simulate_screen_touch_*` gdUnit4 толкает касание в вьюпорт мимо `Input`
+  и добавляет ЛКМ с `device` 0 от каждого пальца — не как Godot; касания в тестах — `Input.parse_input_event`
+  и `Input.flush_buffered_events()`, точка — в координатах окна, как у мыши. Нажатие над интерфейсом до
   `_unhandled_input` ввода аватара не доходит, если панель STOP: `Panel` и `PanelContainer` — STOP по умолчанию,
-  `HBoxContainer`/`VBoxContainer` — PASS. Сценовый набор `test_avatar_cycle.gd` (6 тестов) — ~36 с без окна.
+  `HBoxContainer`/`VBoxContainer` — PASS. Сценовый набор `test_avatar_cycle.gd` (7 тестов) — ~41 с без окна.
 - Шаблоны экспорта 4.7.2 ставит человек из редактора: Editor → Manage Export Templates (стоят с 23.10.2026,
   `~/Library/Application Support/Godot/export_templates/4.7.2.stable`).

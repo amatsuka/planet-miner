@@ -297,6 +297,8 @@
   выхода 0. В сводке `Overall Summary` обязательно `0 skipped`. → `PROJECT_FACTS.md` §10
 - gdUnit4 `scene_runner` без окна: окно 64×36, вьюпорт растянут ×30 — мышь подавать в координатах окна
   (`get_final_transform()`), иначе курсор улетает. → `PROJECT_FACTS.md` §10
+- Godot: мышь из касания — `device == InputEvent.DEVICE_ID_EMULATION`, в шахте её не слушать; `simulate_screen_touch_*`
+  gdUnit4 так не делает — касания в тестах через `Input.parse_input_event`. → `PROJECT_FACTS.md` §10
 - Godot: Control, созданный кодом, — `set_anchors_and_offsets_preset`; `set_anchors_preset` оставляет нулевой
   размер. Шрифт TTF — без системного запасного, иначе редактор рисует знак, которого нет в вебе. → `PROJECT_FACTS.md` §10
 - Godot, веб: объект SDK — `JavaScriptBridge.get_interface("window").YaGames`; `get_interface("YaGames")` без SDK
