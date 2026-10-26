@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/defs/enemy_def.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="2_iron"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "beetle"
+size = Vector2(0.9, 0.6)
+hp = 30
+damage = 8
+interval = 1.0
+speed = 1.5
+aggro = 8.0
+loot = ExtResource("2_iron")
+loot_min = 1
+loot_max = 2

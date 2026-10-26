@@ -32,6 +32,9 @@ var assembly_mk: int # какую модель
 var assembly_unit := -1 # апгрейд: индекс в units; −1 — новый юнит
 var assembly_done: float # собрано секунд при K = 1
 var crates: Array[int] # поднятое из шахты ждёт у устья ящиками, по PlanetDef.resources (GDD §6)
+var enemies: Array[Enemy] = [] # враги подземелья (GDD §10)
+var spawn_wait: float # недостающий враг около аватара ждёт появления столько, с
+var rng := RandomNumberGenerator.new() # спавн и добыча врагов — по seed партии
 # Метрики плейтеста (GDD §15).
 var mine_ticks: int # аватар не на базе
 var deficit_ticks: int # выработка меньше потребления
@@ -56,6 +59,8 @@ func _init(planet: PlanetDef, seed_: int) -> void:
 		storage.append(r.start)
 	avatar.pos = Vector2(planet.mouth.x, planet.mouth.z) # на базе у устья, как после подъёма (GDD §2)
 	avatar.battery = planet.avatar.battery
+	avatar.hp = planet.avatar.hp
+	rng.seed = seed_
 	avatar.backpack = _zeros(n)
 	for t in planet.techs:
 		researched.append(false)
@@ -97,6 +102,30 @@ func drill_hardness(planet: PlanetDef) -> float:
 ## Рюкзак аватара после технологий (GDD §8, §12).
 func backpack(planet: PlanetDef) -> int:
 	return int(modified(planet, "avatar", "backpack", planet.avatar.backpack))
+
+
+## Полное HP аватара после технологий (GDD §8, §12).
+func max_hp(planet: PlanetDef) -> float:
+	return modified(planet, "avatar", "hp", planet.avatar.hp)
+
+
+## Нет породы на отрезке from → to по сетке шахты: клетки, которые он пересекает, пусты (луч бластера, GDD §8).
+func sees(from: Vector2, to: Vector2) -> bool:
+	var c := Vector2i(from.floor())
+	var end := Vector2i(to.floor())
+	var d := to - from
+	var step := Vector2i(int(signf(d.x)), int(signf(d.y)))
+	var span := Vector2(absf(1 / d.x) if d.x != 0 else INF, absf(1 / d.y) if d.y != 0 else INF) # доля отрезка на клетку
+	var next := Vector2(
+		((c.x + 1 - from.x) if d.x > 0 else (from.x - c.x)) * span.x if d.x != 0 else INF,
+		((c.y + 1 - from.y) if d.y > 0 else (from.y - c.y)) * span.y if d.y != 0 else INF)
+	for i in absi(end.x - c.x) + absi(end.y - c.y): # потолок: клеток между концами не больше
+		var axis := 0 if next.x < next.y else 1
+		next[axis] += span[axis]
+		c[axis] += step[axis]
+		if c.x < 0 or c.y < 0 or c.x >= width or c.y >= height or mine[cell(c.x, c.y)] != Block.EMPTY:
+			return false
+	return true
 
 
 ## Сколько ещё влезет в рюкзак.
@@ -169,6 +198,11 @@ class AvatarState:
 	var hooks: Array[Hook] = [] # крюки в шахте, старые — первыми
 	var grab: bool # крюки отцеплены: прилипнет к первой поверхности на любой скорости (GDD §8)
 	var battery: float
+	var hp: float
+	var respawn: float # погиб: столько с до возрождения на базе; 0 — жив (GDD §8)
+	var reload: float # бластер: до следующего выстрела, с
+	var shot: Vector2 # куда бил последний выстрел, координаты шахты
+	var shot_tick := -1 # тик последнего выстрела; −1 — не стрелял
 	var backpack: Array[int] # по PlanetDef.resources
 	var drill: Vector2i # блок под буром
 	var drill_ticks: int # сколько тиков его бурим
@@ -195,12 +229,24 @@ class Pile:
 	var resource: int # индекс в PlanetDef.resources
 	var amount: int
 	var dropped: bool # выброшена из рюкзака: аватар её не подбирает, только подъёмные дроны
+	var expires: int # тик, когда исчезнет (рюкзак погибшего, GDD §8); 0 — лежит, пока не подберут
 
 	func _init(cell_: Vector2i, resource_: int, amount_: int, dropped_ := false) -> void:
 		cell = cell_
 		resource = resource_
 		amount = amount_
 		dropped = dropped_
+
+
+## Враг подземелья (GDD §10). Позиция — как AvatarState.pos в шахте: левый верхний угол коллизии.
+class Enemy:
+	var def: int # индекс в PlanetDef.enemies
+	var scale: float # × HP и урону: уровень ниже родного
+	var hp: float
+	var pos: Vector2
+	var vel: Vector2 # м/с
+	var cooldown: float # до следующего удара, с
+	var hit_tick := -1 # тик последнего попадания — вспышка вида; −1 — не попадали
 
 
 ## Линия плавильни (GDD §3): рецепт, буферы руды и продукта, ход текущей партии.

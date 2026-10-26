@@ -41,6 +41,7 @@ func bind(state: GameState, planet: PlanetDef, mine: MineView, transition: World
 func sync() -> void:
 	var a := _state.avatar
 	var def := _planet.avatar
+	visible = a.respawn <= 0 # погибший ждёт возрождения (GDD §8)
 	var at := Vector3(a.pos.x, 0, a.pos.y) if a.place == GameState.Place.SURFACE \
 		else _mine.to_world(a.pos + Vector2(def.size.x / 2, def.size.y))
 	if a.place != _shown_place:

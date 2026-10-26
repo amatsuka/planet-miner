@@ -31,7 +31,8 @@ func _init(state: GameState, planet: PlanetDef) -> void:
 
 func tick(intent: AvatarIntent) -> void:
 	var a := _state.avatar
-	a.battery = minf(_def.battery, a.battery + _def.charge * Simulation.STEP) # зарядка — только на поверхности
+	a.battery = minf(_def.battery, a.battery + _def.charge * Simulation.STEP) # зарядка и лечение — только на поверхности
+	a.hp = minf(_state.max_hp(_planet), a.hp + _def.heal * Simulation.STEP)
 	if intent.held:
 		var step := (intent.target - a.pos).limit_length(_def.surface_speed * Simulation.STEP)
 		_move(0, step.x)

@@ -3,7 +3,8 @@
 ## меши пересобираются. Устье — по центру шахты, плоскость разреза проходит через него; ниже того,
 ## что можно бурить, — темнота (GDD §9). Шахтёр стоит в пустой клетке рядом со своим блоком, бурить
 ## нечего — висит у устья; подъёмный — где летит, с грузом под ним голубой луч-трос и кусок руды её цвета
-## (GDD §6, `docs/art/README.md` §8).
+## (GDD §6, `docs/art/README.md` §8). Враг — бокс в тон породы родного уровня с красными глазами, над раненым — красные
+## сегменты HP, попадание — белая вспышка; выстрел бластера — голубой штрих от аватара к цели (GDD §8, §10, `docs/art/README.md` §9, §10).
 class_name MineView
 extends Node3D
 
@@ -15,6 +16,14 @@ const MINER_TILT := 60.0 # сбоку дрон — полоска: верхом 
 const BEAM := Vector3(0.06, 0.35, 0.06) # луч-трос подъёмного: от центра дрона вниз, в своей клетке, м
 const CHUNK := 0.2 # кусок руды на конце луча, м
 const BEAM_CELL := Vector2i(5, 6) # голубой визора, как путь крюка
+const ENEMY_DEPTH := 0.8 # толщина бокса врага к камере, м
+const EYE := Vector3(0.1, 0.08, 0.04) # глаз на передней грани, м
+const SEGMENTS := 5 # строка HP над раненым
+const SEGMENT := Vector3(0.14, 0.06, 0.04) # сегмент HP, м; между ними — зазор в треть сегмента
+const FLASH := 4 # тиков белой вспышки после попадания
+const STREAK := 3 # тиков держится штрих выстрела
+const STREAK_WIDTH := 0.06 # м
+const SHOT_CELL := Vector2i(5, 6) # голубой нашей техники, как путь крюка
 const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)] # x — к устью; −1 — ряд выше
 
 # Ячейка палитры по уровню и Block: порода L1 — тёмный камень холмов, L2 — базальт, сланцево-серый;
@@ -35,6 +44,12 @@ var _dark: MeshInstance3D
 var _miners: Array[Node3D] = [] # по шахтёрам в state.units по порядку
 var _lifts: Array[Node3D] = [] # по подъёмным в state.units по порядку: Drone, Beam, Chunk
 var _chunks := {} # ячейка палитры → меш куска руды
+var _enemies: Array[Node3D] = [] # по state.enemies по порядку: Body, Eyes, Hp
+var _bodies := {} # индекс PlanetDef.enemies → меш тела
+var _shot: MeshInstance3D
+# Красного в палитре нет — красное и вспышка своим материалом цветом `docs/art/README.md` §2 (решение 26.10.2026).
+var _red := _unshaded(Color("#ff3a3a"))
+var _white := _unshaded(Color.WHITE)
 
 
 func bind(state: GameState, planet: PlanetDef, surface: SurfaceView) -> void:
@@ -55,6 +70,7 @@ func bind(state: GameState, planet: PlanetDef, surface: SurfaceView) -> void:
 	var box := Transform3D(Basis.from_scale(Vector3(WIDE, WIDE, 1)), Vector3(width / 2.0, -WIDE / 2, 0))
 	_dark = PaletteMesh.spawn(self, PaletteMesh.build([PaletteMesh.part(PaletteMesh.quad, box)], 2, 5), "Dark")
 	open(0, 0)
+	_shot = PaletteMesh.spawn(self, PaletteMesh.build([PaletteMesh.part(PaletteMesh.cube)], SHOT_CELL.x, SHOT_CELL.y), "Shot")
 
 
 ## Координаты шахты (x вправо, y — глубина вниз) → мир.
@@ -80,6 +96,82 @@ func sync() -> void:
 	_dark.position = Vector3(0, -_state.drill_depth(_planet), 0.7) # Бур II её сдвигает
 	_sync_miners()
 	_sync_lifts()
+	_sync_enemies()
+	_sync_shot()
+
+
+func _sync_enemies() -> void:
+	while _enemies.size() > _state.enemies.size():
+		_enemies.pop_back().queue_free()
+	for i in _state.enemies.size():
+		var e := _state.enemies[i]
+		var def := _planet.enemies[e.def]
+		if i == _enemies.size():
+			_enemies.append(_enemy())
+		var node := _enemies[i]
+		var body: MeshInstance3D = node.get_node("Body")
+		if not _bodies.has(e.def):
+			var cell: Vector2i = CELLS[_planet.home(def)][Block.ROCK]
+			_bodies[e.def] = PaletteMesh.build([PaletteMesh.part(PaletteMesh.cube,
+				Transform3D(Basis.from_scale(Vector3(def.size.x, def.size.y, ENEMY_DEPTH))))], cell.x, cell.y)
+		body.mesh = _bodies[e.def]
+		body.material_override = _white if e.hit_tick >= 0 and _state.tick - e.hit_tick < FLASH else PaletteMesh.PALETTE
+		node.position = Vector3(e.pos.x + def.size.x / 2, -e.pos.y - def.size.y / 2, 0)
+		node.get_node("Eyes").position = Vector3(0, def.size.y / 4, ENEMY_DEPTH / 2)
+		var hp: Node3D = node.get_node("Hp")
+		var whole := def.hp * e.scale
+		hp.visible = e.hp < whole
+		hp.position = Vector3(0, def.size.y / 2 + SEGMENT.y * 2, 0)
+		for s in SEGMENTS:
+			hp.get_child(s).visible = s < ceili(SEGMENTS * e.hp / whole)
+
+
+# Тело — меш ставит _sync_enemies, два красных глаза, строка сегментов HP по центру.
+func _enemy() -> Node3D:
+	var root := Node3D.new()
+	PaletteMesh.spawn(root, null, "Body")
+	var eyes := Node3D.new()
+	eyes.name = "Eyes"
+	for side in [-1, 1]:
+		eyes.add_child(_box(EYE, _red, Vector3(side * EYE.x, 0, 0)))
+	root.add_child(eyes)
+	var hp := Node3D.new()
+	hp.name = "Hp"
+	var pitch := SEGMENT.x * 4 / 3
+	for s in SEGMENTS:
+		hp.add_child(_box(SEGMENT, _red, Vector3((s - (SEGMENTS - 1) / 2.0) * pitch, 0, 0)))
+	root.add_child(hp)
+	add_child(root)
+	return root
+
+
+# Штрих выстрела: куб, растянутый от центра аватара до цели.
+func _sync_shot() -> void:
+	var a := _state.avatar
+	_shot.visible = a.shot_tick >= 0 and _state.tick - a.shot_tick < STREAK and a.place == GameState.Place.MINE
+	if not _shot.visible:
+		return
+	var from := a.pos + _planet.avatar.size / 2
+	var line := a.shot - from
+	_shot.transform = Transform3D(Basis(Vector3.BACK, -line.angle()) * Basis.from_scale(Vector3(line.length(), STREAK_WIDTH, STREAK_WIDTH)),
+		Vector3(from.x + line.x / 2, -from.y - line.y / 2, 0.5))
+
+
+static func _box(size: Vector3, material: Material, at: Vector3) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = material
+	node.position = at
+	return node
+
+
+static func _unshaded(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	return material
 
 
 func _sync_miners() -> void:

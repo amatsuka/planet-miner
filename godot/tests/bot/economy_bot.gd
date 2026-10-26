@@ -57,6 +57,7 @@ func _init(planet_: PlanetDef, seed_: int) -> void:
 	planet = planet_
 	state = GameState.new(planet, seed_)
 	sim = Simulation.new(state, planet)
+	sim.fights = false # бой бот не моделирует (решение 26.10.2026)
 	_cc = planet.plots.find(planet.command_center)
 	for l in planet.depth_levels:
 		for o in l.ores:

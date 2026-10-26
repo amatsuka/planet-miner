@@ -111,17 +111,22 @@ func tick(intent: AvatarIntent) -> void:
 
 	_pick_up()
 
-	# Вылетел из устья — на базе у устья (GDD §2).
 	if a.pos.y + _def.size.y / 2 < 0:
-		a.place = GameState.Place.SURFACE
-		a.armed = false
-		a.pos = Vector2(_planet.mouth.x, _planet.mouth.z)
-		a.vel = Vector2.ZERO
-		a.stuck = false
-		a.face = Vector2i.ZERO
-		a.crawl = Vector2.ZERO
-		a.hooks.clear()
-		a.grab = false
+		leave(_state, _planet)
+
+
+## Вылетел из устья или возродился — на базе у устья (GDD §2, §8).
+static func leave(state: GameState, planet: PlanetDef) -> void:
+	var a := state.avatar
+	a.place = GameState.Place.SURFACE
+	a.armed = false
+	a.pos = Vector2(planet.mouth.x, planet.mouth.z)
+	a.vel = Vector2.ZERO
+	a.stuck = false
+	a.face = Vector2i.ZERO
+	a.crawl = Vector2.ZERO
+	a.hooks.clear()
+	a.grab = false
 
 
 ## Выстрел крюка кнопкой button к точке target (GDD §8): 0.5 ед. батареи, меньше — не стреляет; крюков

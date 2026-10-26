@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="DepthLevelDef" format=3]
 
+[ext_resource type="Script" path="res://core/defs/enemy_def.gd" id="enemy_def"]
+[ext_resource type="Resource" path="res://defs/enemies/beetle.tres" id="beetle"]
 [ext_resource type="Script" path="res://core/defs/ore_def.gd" id="1_0j2vf"]
 [ext_resource type="Resource" path="res://defs/resources/stone.tres" id="2_lrhpy"]
 [ext_resource type="Resource" path="res://defs/resources/iron_ore.tres" id="3_63n38"]
@@ -35,3 +37,6 @@ chunks = Array[PackedStringArray]([PackedStringArray("################", "######
 rock_hp = 50
 hardness = 2
 ores = Array[ExtResource("1_0j2vf")]([SubResource("Resource_m7vfk"), SubResource("Resource_4oapv"), SubResource("Resource_owyab")])
+enemies = Array[ExtResource("enemy_def")]([ExtResource("beetle")])
+enemy_cap = 4
+spawn_interval = 16.0

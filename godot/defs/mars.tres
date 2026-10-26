@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="PlanetDef" format=3]
 
+[ext_resource type="Script" path="res://core/defs/enemy_def.gd" id="enemy_def"]
+[ext_resource type="Resource" path="res://defs/enemies/beetle.tres" id="beetle"]
 [ext_resource type="Resource" path="res://defs/avatar.tres" id="1_2p1lm"]
 [ext_resource type="Script" path="res://core/defs/building_def.gd" id="2_nwnat"]
 [ext_resource type="Resource" path="res://defs/buildings/command_center.tres" id="3_7xg6g"]
@@ -180,3 +182,7 @@ pit_depth = 2
 mine_width = 32
 chunk_width = 16
 chunk_height = 10
+enemies = Array[ExtResource("enemy_def")]([ExtResource("beetle")])
+enemy_scale = 1.25
+enemy_radius = 20.0
+enemy_hidden = 10.0

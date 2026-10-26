@@ -11,6 +11,9 @@ enum Block { EMPTY, ROCK, BOULDER, IRON, COPPER }
 @export var rock_hp: int
 @export var hardness: int # нужная твёрдость бура, для породы и руд уровня
 @export var ores: Array[OreDef]
+@export var enemies: Array[EnemyDef] # появляются на уровне (GDD §10)
+@export var enemy_cap: int # живых около игрока не больше
+@export var spawn_interval: float # недостающий появляется раз в столько, с
 
 
 ## Полная прочность блока этого уровня; пусто — 0.

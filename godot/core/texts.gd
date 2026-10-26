@@ -8,6 +8,7 @@ const ROMAN: PackedStringArray = ["I", "II", "III"]
 
 static var english := false # язык ставит площадка (SDK — M10), до неё русский
 
+static var health := Text.new("Здоровье", "Health")
 static var battery := Text.new("Батарея", "Battery")
 static var backpack := Text.new("Рюкзак", "Backpack")
 static var drop := Text.new("Выбросить", "Drop") # рюкзак на пол шахты (GDD §8)

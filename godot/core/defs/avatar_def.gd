@@ -36,3 +36,10 @@ extends Resource
 @export var charge: float # зарядка на поверхности, ед./с
 @export var hp: int
 @export var armor: float # доля входящего урона, которую гасит броня
+@export var heal: float # лечение на поверхности, HP/с
+@export var respawn: float # погибший возрождается на базе у устья через, с
+@export var death_pile: float # рюкзак погибшего лежит кучей, с
+@export var blaster_damage: int # за выстрел
+@export var blaster_rate: float # выстрелов в секунду
+@export var blaster_range: float # м
+@export var shot_drain: float # ед. батареи за выстрел

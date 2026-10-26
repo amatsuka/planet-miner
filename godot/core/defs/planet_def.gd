@@ -28,6 +28,12 @@ extends Resource
 @export var chunk_width: int
 @export var chunk_height: int
 
+@export_group("Враги подземелья (GDD §10)")
+@export var enemies: Array[EnemyDef]
+@export var enemy_scale: float # × HP и урону за каждый уровень ниже родного
+@export var enemy_radius: float # «около игрока»: лимит уровня считается в этом радиусе, новые — не дальше, м
+@export var enemy_hidden: float # новый — дальше этого от аватара по вертикали: за кадром шахты (половина кадра 18.75 м и враг), м
+
 var storage: Plot:
 	get: return plot_of("storage")
 var command_center: Plot:
@@ -50,6 +56,19 @@ func plot_of(building: String) -> Plot:
 		if plot.building.id == building:
 			return plot
 	return null
+
+
+## × HP и урону врага enemy на уровне level: enemy_scale за каждый уровень ниже родного (GDD §10).
+func enemy_scale_at(enemy: EnemyDef, level: DepthLevelDef) -> float:
+	return pow(enemy_scale, depth_levels.find(level) - home(enemy))
+
+
+## Родной уровень врага: первый сверху, в чьём списке enemies он есть.
+func home(enemy: EnemyDef) -> int:
+	var i := 0
+	while not depth_levels[i].enemies.has(enemy):
+		i += 1
+	return i
 
 
 ## Уровень глубины, в который попадает ряд шахты y (0 — под поверхностью).

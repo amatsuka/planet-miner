@@ -14,9 +14,12 @@ var smelting: Smelting
 var research: Research
 var metrics: Metrics
 var in_mine: AvatarInMine # превью крюка в виде — тем же расчётом
+var combat: AvatarCombat
+var fights := true # враги и бластер; бот экономики — без боя (решение 26.10.2026)
 
 var _state: GameState
 var _on_surface: AvatarOnSurface
+var _enemies: Enemies
 var _miners: Miners
 var _lift_drones: LiftDrones
 var _cargo_drones: CargoDrones
@@ -27,6 +30,8 @@ func _init(state: GameState, planet: PlanetDef) -> void:
 	_state = state
 	_on_surface = AvatarOnSurface.new(state, planet)
 	in_mine = AvatarInMine.new(state, planet)
+	combat = AvatarCombat.new(state, planet)
+	_enemies = Enemies.new(state, planet, combat)
 	construction = Construction.new(state, planet)
 	hub = Hub.new(state, planet)
 	_miners = Miners.new(state, planet)
@@ -49,9 +54,13 @@ func advance(dt: float) -> void:
 func _tick() -> void:
 	_state.tick += 1
 	var place := _state.avatar.place
-	match place:
-		GameState.Place.SURFACE: _on_surface.tick(intent)
-		GameState.Place.MINE: in_mine.tick(intent)
+	if _state.avatar.respawn <= 0: # погибший ждёт возрождения
+		match place:
+			GameState.Place.SURFACE: _on_surface.tick(intent)
+			GameState.Place.MINE: in_mine.tick(intent)
+	if fights:
+		combat.tick()
+		_enemies.tick()
 	if _state.avatar.place != place:
 		intent = AvatarIntent.new() # курсор был в координатах прежнего мира
 	construction.tick()
