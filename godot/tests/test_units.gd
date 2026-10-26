@@ -24,9 +24,9 @@ func test_unit_mk_matches_gdd(id: String, mk: int, cost: Dictionary, build_time:
 			["miner_drone", 1, {"stone": 6, "iron_ore": 10}, 10.0, 40, {"rate": 6.0, "hardness": 1.0}],
 			["miner_drone", 2, {"steel": 6, "cable": 3}, 12.0, 70, {"rate": 10.0, "hardness": 2.0}],
 			["miner_drone", 3, {"steel": 10, "cable": 5, "titanium": 4}, 15.0, 110, {"rate": 15.0, "hardness": 3.0}],
-			["lift_drone", 1, {"stone": 6, "iron_ore": 8}, 8.0, 40, {"capacity": 10.0, "speed": 3.0}],
-			["lift_drone", 2, {"steel": 5, "cable": 2}, 10.0, 60, {"capacity": 15.0, "speed": 4.0}],
-			["lift_drone", 3, {"steel": 7, "cable": 4, "titanium": 2}, 12.0, 90, {"capacity": 20.0, "speed": 5.0}],
+			["lift_drone", 1, {"stone": 6, "iron_ore": 8}, 8.0, 40, {"capacity": 30.0, "speed": 5.0}],
+			["lift_drone", 2, {"steel": 5, "cable": 2}, 10.0, 60, {"capacity": 45.0, "speed": 6.0}],
+			["lift_drone", 3, {"steel": 7, "cable": 4, "titanium": 2}, 12.0, 90, {"capacity": 60.0, "speed": 7.0}],
 		]) -> void:
 	var m := unit(id).mk[mk - 1]
 	assert_dict(costs(m.cost)).is_equal(cost)
@@ -43,7 +43,7 @@ func test_units_open_with_hub_or_tech() -> void: # GDD §4, §6
 	assert_array([cargo.type, cargo.tech, cargo.power, cargo.mk.size()]).is_equal([UnitDef.Type.CARGO, null, 0.0, 3])
 	assert_array([miner.type, miner.tech.id, miner.power, miner.mk.size()]).is_equal([UnitDef.Type.MINER, "miner_drone", -1.0, 3])
 	assert_array([lift.type, lift.tech.id, lift.power, lift.mk.size()]).override_failure_message("подъёмный — с «Дрон-шахтёром»") \
-		.is_equal([UnitDef.Type.LIFT, "miner_drone", -1.0, 3])
+		.is_equal([UnitDef.Type.LIFT, "miner_drone", -3.0, 3]) # −3 ⚡ — замер M5.6, шаг 4
 	assert_float(miner.stat("rate", 1)).is_equal(6.0) # Mk I: блок 3 ед. за 30 с
 	assert_float(mars.mk_upgrade).override_failure_message("апгрейд — 60% цены новой модели").is_equal(0.6)
 

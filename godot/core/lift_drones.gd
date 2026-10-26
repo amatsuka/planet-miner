@@ -46,6 +46,7 @@ func tick() -> void:
 
 		if t.loaded:
 			_state.crates[t.resource] += t.amount
+			_state.lifted += t.amount
 			t.amount = 0
 		else:
 			t.amount = _take(unit.cell, t.resource, t.amount)

@@ -28,12 +28,43 @@ func test_deficit_feeds_turrets_first(generation: float, turrets: float, others:
 	assert_float(minf(spent, generation)).is_equal_approx(spent, 1e-3) # тратится не больше выработки
 
 
-func test_first_level_base_power() -> void: # все места ЦК 1, ур. 1, без дронов: 19 против 17 — лифта нет (M5.6), замер — шаг 4
+func test_first_level_base_power() -> void: # все места ЦК 1, ур. 1, без дронов: 19 против 17 — лифта нет (M5.6)
 	Mars.first_level_base(state)
 	var power := Power.of(state, Mars.planet)
 	assert_array([power.generation, power.consumption]).is_equal([19.0, 17.0])
 	assert_float(power.turret_k).is_equal_approx(1.0, 1e-4)
 	assert_float(power.other_k).is_equal_approx(1.0, 1e-4)
+
+
+# Точки GDD §4 без лифта (замер M5.6, шаг 4): ~5 мин — 2 шахтёра и подъёмный, ~13 мин — ЦК 2, 3 ветряка ур. 2
+# с «Аэродинамикой», плавильня, лаборатория и хаб ур. 2, 4 шахтёра и 2 подъёмных, 4 турели.
+func test_energy_points_without_lift() -> void:
+	Mars.first_level_base(state)
+	_drones(2, 1)
+	var power := Power.of(state, Mars.planet)
+	assert_array([power.generation, power.consumption]).is_equal([19.0, 22.0])
+	assert_float(power.other_k).override_failure_message("давление ~5 мин").is_equal_approx(0.86, 0.01)
+
+	for id in ["command_center", "smelter", "lab", "drone_hub"]:
+		state.plots[Mars.plot(id)] = 2
+	for n in 3:
+		state.plots[Mars.plot("wind_turbine", n)] = 2
+	for n in 4:
+		state.plots[Mars.plot("gun_turret", n)] = 1
+	state.researched[Mars.tech("aerodynamics")] = true
+	state.units.clear()
+	_drones(4, 2)
+	power = Power.of(state, Mars.planet)
+	assert_array([power.generation, power.consumption]).is_equal([51.25, 37.0])
+
+
+func _drones(miners: int, lifts: int) -> void:
+	for id in ["miner_drone", "lift_drone"]:
+		for i in miners if id == "miner_drone" else lifts:
+			var unit := GameState.Unit.new()
+			unit.def = Mars.planet.units.find(Mars.planet.units.filter(func(u: UnitDef) -> bool: return u.id == id)[0])
+			unit.mk = 1
+			state.units.append(unit)
 
 
 func test_laying_charges_after_two_seconds_then_timer_builds() -> void: # GDD §5: Плавильня 1 — 25 Кам, 20 Fe, 15 с

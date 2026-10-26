@@ -268,7 +268,7 @@ func add_lift(mk := 1) -> GameState.Unit:
 	return unit
 
 
-func test_hub_builds_lift_drone_at_mouth_in_shared_slots_eating_one_power() -> void: # GDD §4, §6
+func test_hub_builds_lift_drone_at_mouth_in_shared_slots_eating_three_power() -> void: # GDD §4, §6
 	at_hub(1)
 	assert_int(sim.hub.check(lift, 1)).override_failure_message("подъёмный — с T1 «Дрон-шахтёр»").is_equal(Refusal.TECH)
 	state.researched[Mars.tech("miner_drone")] = true
@@ -277,7 +277,7 @@ func test_hub_builds_lift_drone_at_mouth_in_shared_slots_eating_one_power() -> v
 	Mars.run(sim, mars.units[lift].mk[0].build_time / Power.of(state, mars).other_k + 0.1)
 	assert_int(state.units.size()).is_equal(1)
 	assert_vector(state.units[0].pos).override_failure_message("появился в устье").is_equal(LiftDrones.center(LiftDrones.mouth(mars)))
-	assert_float(Power.of(state, mars).consumption - consumption).override_failure_message("+1 ⚡ за дрон").is_equal(1.0)
+	assert_float(Power.of(state, mars).consumption - consumption).override_failure_message("+3 ⚡ за подъёмного").is_equal(3.0)
 
 	add(miner)
 	add(miner)
@@ -295,22 +295,22 @@ func test_lift_drone_flies_through_void_to_crates_and_cargo_takes_them_to_storag
 	put(pocket, Block.EMPTY)
 	var iron := Mars.resource("iron_ore")
 	var stone := Mars.resource("stone")
-	state.piles.append(GameState.Pile.new(pile, iron, 25))
+	state.piles.append(GameState.Pile.new(pile, iron, 40))
 	state.piles.append(GameState.Pile.new(pocket, stone, 3))
 	var unit := add_lift()
 	var k := Power.of(state, mars).other_k
 	var leg := 14 / (mars.units[lift].stat("speed", 1) * k) # 9 вниз и 5 вбок по пустоте, в темпе × K
 
 	Mars.run(sim, 1 + leg - 0.1) # ищет раз в секунду
-	assert_array([unit.trip.loaded, piled(iron)]).override_failure_message("летит по пустоте, ещё не у кучи").is_equal([false, 25])
+	assert_array([unit.trip.loaded, piled(iron)]).override_failure_message("летит по пустоте, ещё не у кучи").is_equal([false, 40])
 	Mars.run(sim, 0.2)
-	assert_array([unit.trip.amount, piled(iron)]).override_failure_message("за рейс — до ёмкости Mk I").is_equal([10, 15])
+	assert_array([unit.trip.amount, piled(iron)]).override_failure_message("за рейс — до ёмкости Mk I").is_equal([30, 10])
 	Mars.run(sim, leg)
-	assert_int(state.crates[iron]).override_failure_message("сдал в ящики у устья").is_equal(10)
+	assert_int(state.crates[iron]).override_failure_message("сдал в ящики у устья").is_equal(30)
 
 	Mars.run(sim, 4 * leg)
 	assert_array([state.crates[iron], piled(iron), piled(stone)]).override_failure_message("куча поднята, пещера без связи не тронута") \
-		.is_equal([25, 0, 3])
+		.is_equal([40, 0, 3])
 	assert_vector(unit.pos).override_failure_message("работы нет — висит у устья").is_equal(LiftDrones.center(LiftDrones.mouth(mars)))
 
 	state.plots[Mars.plot("drone_hub")] = 1
@@ -318,7 +318,7 @@ func test_lift_drone_flies_through_void_to_crates_and_cargo_takes_them_to_storag
 	var stored := state.storage[iron]
 	Mars.run(sim, 60)
 	assert_array([state.crates[iron], state.storage[iron]]).override_failure_message("грузовой довёз ящики на склад") \
-		.is_equal([0, stored + 25])
+		.is_equal([0, stored + 40])
 
 
 func test_free_lift_drones_take_biggest_pile_minus_claimed_nearest_on_tie() -> void: # GDD §6
@@ -326,14 +326,14 @@ func test_free_lift_drones_take_biggest_pile_minus_claimed_nearest_on_tie() -> v
 	var far := cell(0, 9)
 	var near := cell(0, 5)
 	var iron := Mars.resource("iron_ore")
-	state.piles.append(GameState.Pile.new(far, iron, 12))
+	state.piles.append(GameState.Pile.new(far, iron, 32))
 	state.piles.append(GameState.Pile.new(near, iron, 3))
 	add_lift()
 	add_lift()
 	Mars.run(sim, 1)
-	# 12 → 2 за вычетом первого < 3.
+	# 32 → 2 за вычетом первого < 3.
 	assert_array(state.units.map(func(u: GameState.Unit) -> Vector2i: return u.cell)).is_equal([far, near])
-	assert_array(state.units.map(func(u: GameState.Unit) -> int: return u.trip.amount)).is_equal([10, 3])
+	assert_array(state.units.map(func(u: GameState.Unit) -> int: return u.trip.amount)).is_equal([30, 3])
 
 	state.units.clear()
 	state.piles.clear()

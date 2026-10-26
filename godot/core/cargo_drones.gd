@@ -43,6 +43,7 @@ func tick() -> void:
 			continue
 		var put := mini(t.amount, _room(t.to, t.line, t.resource))
 		_move(t.to, t.line, t.resource, put)
+		_state.hauled += put
 		t.amount -= put
 		if t.amount > 0:
 			t.to = Spot.STORAGE

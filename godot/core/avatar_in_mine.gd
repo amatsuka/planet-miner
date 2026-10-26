@@ -335,7 +335,7 @@ func _stick(faces: Array[Vector2i], intent: AvatarIntent) -> bool:
 		if faces.has(-into):
 			var block: Variant = _near(into.x, into.y)
 			if block != null:
-				_drill(block)
+				drill(block)
 			return false
 		var steep := sin(deg_to_rad(_def.jump_angle))
 		if faces.all(func(n: Vector2i) -> bool: return u.dot(Vector2(n)) > steep):
@@ -494,11 +494,12 @@ func _near(dx: int, dy: int) -> Variant:
 	return null
 
 
-# Удары по 1/drill_rate с: первый — через интервал после начала, как время на блок в GDD §9.
-# Дробный прогресс удара копится на цели и сбрасывается, только когда цель сменилась.
-func _drill(c: Vector2i) -> void:
+## Бур по блоку c на один тик: удары по 1/drill_rate с, первый — через интервал после начала, как время на блок
+## в GDD §9. Дробный прогресс удара копится на цели и сбрасывается, только когда цель сменилась. Бот экономики
+## бурит им напрямую, без ввода.
+func drill(c: Vector2i) -> void:
 	var a := _state.avatar
-	if a.battery <= 0 or not _drillable(c):
+	if a.battery <= 0 or not drillable(c):
 		return
 	a.battery = maxf(0, a.battery - _def.drill_drain * Simulation.STEP)
 	if c != a.drill:
@@ -517,8 +518,8 @@ func _hits(ticks: int) -> int:
 	return int(ticks * _state.modified(_planet, "avatar", "drill_rate", _def.drill_rate) / Simulation.RATE)
 
 
-# Глубже того, что берёт бур, не бурится по всей ширине шахты (GDD §9); бур слабее породы уровня — тоже.
-func _drillable(c: Vector2i) -> bool:
+## Глубже того, что берёт бур, не бурится по всей ширине шахты (GDD §9); бур слабее породы уровня — тоже.
+func drillable(c: Vector2i) -> bool:
 	return _in_mine(c) and _state.mine[_state.cell(c.x, c.y)] != Block.EMPTY and c.y < _state.drill_depth(_planet) \
 		and _planet.level_at(c.y).hardness <= _state.drill_hardness(_planet)
 

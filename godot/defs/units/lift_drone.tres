@@ -19,8 +19,8 @@ ExtResource("4_liro1"): 8
 build_time = 8.0
 hp = 40
 stats = Dictionary[String, float]({
-"capacity": 10.0,
-"speed": 3.0
+"capacity": 30.0,
+"speed": 5.0
 })
 
 [sub_resource type="Resource" id="Resource_lift2"]
@@ -32,8 +32,8 @@ ExtResource("6_lcab1"): 2
 build_time = 10.0
 hp = 60
 stats = Dictionary[String, float]({
-"capacity": 15.0,
-"speed": 4.0
+"capacity": 45.0,
+"speed": 6.0
 })
 
 [sub_resource type="Resource" id="Resource_lift3"]
@@ -46,8 +46,8 @@ ExtResource("7_ltit1"): 2
 build_time = 12.0
 hp = 90
 stats = Dictionary[String, float]({
-"capacity": 20.0,
-"speed": 5.0
+"capacity": 60.0,
+"speed": 7.0
 })
 
 [resource]
@@ -55,5 +55,5 @@ script = ExtResource("8_ldef1")
 id = "lift_drone"
 type = 4
 tech = ExtResource("9_ltec1")
-power = -1.0
+power = -3.0
 mk = Array[ExtResource("1_lmk01")]([SubResource("Resource_lift1"), SubResource("Resource_lift2"), SubResource("Resource_lift3")])

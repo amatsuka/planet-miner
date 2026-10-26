@@ -44,6 +44,7 @@ func tick() -> void:
 		_state.mine[c] = Block.EMPTY
 		_state.hp[c] = 0
 		_state.piles.append(GameState.Pile.new(unit.cell, unit.ore, ore.resource.per_block))
+		_state.mined += ore.resource.per_block
 		_state.drop_piles()
 		unit.cell = NONE # progress > 0: следующий блок ищет сразу, а не через секунду
 
